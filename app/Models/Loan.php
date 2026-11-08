@@ -161,7 +161,10 @@ class Loan extends Model
      */
     public function getRemainingCapitalAtEndOfYear(int $year): int
     {
+        // reorder() : la relation trie déjà par month_number ASC, et ce tri passerait avant
+        // les orderByDesc() ci-dessous — first() renverrait alors toujours l'échéance n° 1.
         $lastPayment = $this->payments()
+            ->reorder()
             ->whereYear('payment_date', '<=', $year)
             ->orderByDesc('payment_date')
             ->orderByDesc('month_number')

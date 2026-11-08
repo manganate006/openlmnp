@@ -2,6 +2,17 @@
 
 Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/).
 
+## [Non publiée]
+
+### Corrections
+
+- **Liasse : le capital restant dû au 31 décembre (case 156 du 2033-A) était celui de la
+  première échéance du prêt**, quelle que soit l'année, donc faux dès la deuxième année et
+  figé ensuite. Le tri de l'échéancier par numéro de mois passait avant le tri « dernière
+  échéance de l'année ». Le serveur MCP (`get_loan`) renvoyait la même valeur. Le résultat
+  fiscal n'est pas touché : intérêts et assurance étaient lus et additionnés correctement.
+  Signalé par @alexandrebru83 (#22)
+
 ## [1.6.11] - 2026-10-23
 
 ### Sécurité
