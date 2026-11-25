@@ -111,7 +111,7 @@ class FurnitureForm
                     ->minValue(1)
                     ->maxValue(50)
                     ->validationMessages([
-                        'min' => 'Un meuble s\'amortit sur 1 an au moins. Un achat de moins de 600 € TTC ne s\'amortit pas : enregistrez-le dans Dépenses, il sera déduit l\'année de l\'achat.',
+                        'min' => 'Un meuble amorti l\'est sur 1 an au moins. Pour déduire en une fois un achat de moins de 600 € TTC, enregistrez-le plutôt dans Dépenses.',
                     ])
                     ->default(5)
                     ->live(onBlur: true)
