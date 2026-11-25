@@ -107,6 +107,12 @@ class FurnitureForm
                     ->suffix('ans')
                     ->required()
                     ->numeric()
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(50)
+                    ->validationMessages([
+                        'min' => 'Un meuble s\'amortit sur 1 an au moins. Un achat de moins de 600 € TTC ne s\'amortit pas : enregistrez-le dans Dépenses, il sera déduit l\'année de l\'achat.',
+                    ])
                     ->default(5)
                     ->live(onBlur: true)
                     ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Durées usuelles : Literie, linge, petits meubles → 5 ans · TV, réfrigérateur, lave-vaisselle → 7 ans · Cuisine équipée, climatisation, jacuzzi, bac à douche → 10 ans · Mobilier d\'occasion → 3 ans. En cas de contrôle, ces durées doivent refléter la durée réelle d\'utilisation.'),

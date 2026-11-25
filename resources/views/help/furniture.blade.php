@@ -5,7 +5,7 @@
     <h3>Règle des 600 EUR</h3>
     <ul>
         <li data-icon="&#x2B06;"><strong>Plus de 600 EUR TTC</strong> &mdash; Le meuble est <strong>amorti</strong> sur sa durée de vie (généralement 5 à 10 ans)</li>
-        <li data-icon="&#x2B07;"><strong>Moins de 600 EUR TTC</strong> &mdash; Le meuble passe directement en <strong>charge</strong> déductible l'année d'achat</li>
+        <li data-icon="&#x2B07;"><strong>Moins de 600 EUR TTC</strong> &mdash; Le meuble passe directement en <strong>charge</strong> déductible l'année d'achat : enregistrez-le dans <strong>Dépenses</strong>, pas ici. Un meuble saisi dans cet écran s'amortit sur 1 an au moins, la durée 0 est refusée.</li>
     </ul>
 
     <h3>Durées d'amortissement courantes</h3>
