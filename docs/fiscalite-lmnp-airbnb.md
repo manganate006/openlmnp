@@ -37,6 +37,10 @@ reste fixé à 15 000 € par la loi elle-même, hors révision triennale.
 ### Autres changements 2026
 
 - Prélèvements sociaux : **18,6 %** (au lieu de 17,2 %, CSG +1,4 point)
+  - sauf si vos recettes de courte durée dépassent **23 000 €** : vous êtes alors affilié à la sécurité
+    sociale des indépendants (CSS art. L. 611-1, 6°), vos revenus supportent des cotisations sociales à la
+    place des prélèvements sociaux, et se déclarent en 5NM / 5WE (réel) ou 5NJ à 5NL (micro-BIC) sur la
+    2042-C-PRO, au lieu de 5NA / 5NY ou 5NG à 5NI. Au réel, OpenLMNP le détecte et indique la bonne case.
 - Réintégration des amortissements dans le calcul de la plus-value à la revente
 - Possible réduction de la durée max de location à **90 jours/an** par décision municipale
 

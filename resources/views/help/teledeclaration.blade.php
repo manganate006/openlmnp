@@ -7,10 +7,21 @@
 
     <h3>Formulaire 2042-C-PRO</h3>
     <ul>
-        <li data-icon="&#x2705;"><strong>Case 5NA</strong> &mdash; Si votre résultat est un <strong>bénéfice</strong> (5NK sans adhésion à un organisme de gestion agréé)</li>
-        <li data-icon="&#x274C;"><strong>Case 5NY</strong> &mdash; Si votre résultat est un <strong>déficit</strong> (5NZ sans organisme de gestion agréé)</li>
+        <li data-icon="&#x2705;"><strong>Case 5NA</strong> &mdash; Si votre résultat est un <strong>bénéfice</strong>.</li>
+        <li data-icon="&#x274C;"><strong>Case 5NY</strong> &mdash; Si votre résultat est un <strong>déficit</strong>.</li>
     </ul>
     <p>L'écran vous indique la case retenue et le montant à y porter : recopiez-les tels quels.</p>
+    <p>Les cases 5NK et 5NZ ne servent plus à distinguer l'adhésion à un organisme de gestion agréé. Sur la déclaration des revenus 2025, la 5NK est une case du micro-BIC, réservée aux loueurs soumis aux cotisations sociales (voir ci-dessous).</p>
+
+    <h3>Location de courte durée au-delà de 23 000 € : les cases 5NM et 5WE</h3>
+    <p>Si vous louez en courte durée (Airbnb, meublé de tourisme classé ou non, chambres d'hôtes) et que vos recettes de l'année dépassent <strong>23 000 €</strong>, vous êtes affilié à la sécurité sociale des indépendants, même si vous restez loueur non professionnel pour les impôts. Vos revenus supportent alors des <strong>cotisations sociales</strong>, et non les prélèvements sociaux de 18,6 %.</p>
+    <ul>
+        <li data-icon="&#x2705;"><strong>Case 5NM</strong> &mdash; votre bénéfice, au lieu de la 5NA.</li>
+        <li data-icon="&#x274C;"><strong>Case 5WE</strong> &mdash; votre déficit, au lieu de la 5NY.</li>
+    </ul>
+    <p>OpenLMNP fait le calcul tout seul : il additionne les recettes brutes de vos biens loués en saisonnier ou en mixte, commissions comprises, sans les loyers tirés d'un bail. Au-delà de 23 000 €, l'écran affiche 5NM ou 5WE et le rappelle sous la case. Au micro-BIC, les cases équivalentes sont 5NJ (meublé classé, chambres d'hôtes), 5NK (meublé non classé) et 5NL (autres locations).</p>
+    <p>Le calcul peut se tromper dans un cas : un bien <strong>mixte</strong>, dont toutes les recettes sont comptées comme de la courte durée. Si votre situation est différente de ce que l'écran affiche, ou si l'Urssaf vous a déjà affilié, cliquez sur <strong>« Cotisations sociales »</strong> en haut de l'écran et choisissez « Oui » ou « Non » pour cet exercice. « Automatique » revient au calcul.</p>
+    <p>La location meublée de longue durée n'est pas concernée par ce seuil seul : elle n'entraîne l'affiliation que si les recettes dépassent aussi vos autres revenus d'activité, c'est-à-dire dans la situation du loueur professionnel.</p>
 
     <h3>Montants à l'euro</h3>
     <p>Les formulaires se déclarent en euros entiers : l'écran et le PDF arrondissent chaque ligne à l'euro, puis recalculent chaque total à partir des lignes arrondies. Un total est donc toujours la somme de ce qui est affiché au-dessus. Le montant à reporter sur la 2042-C-PRO peut ainsi différer d'un euro du résultat au centime affiché dans votre exercice. Les annexes de détail du PDF restent au centime, pour que vous puissiez refaire chaque ligne à la main.</p>

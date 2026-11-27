@@ -9,6 +9,7 @@ use App\Services\DepreciationService;
 use App\Services\FiscalYearService;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
+use App\Support\SocialContributions;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
@@ -17,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Compare le régime micro-BIC et le régime réel pour une année donnée. Retourne : revenus bruts, résultats micro-BIC (50% ou 30% selon classement), résultat réel (après charges et amortissements), avantage fiscal, recommandation, et économie d\'impôt estimée pour différentes TMI. Tous les montants sont en euros. Inclut aussi, à titre de simple repère et bien par bien, le loyer de marché d\'une location NON MEUBLÉE (« Carte des loyers » ANIL) quand la commune du bien est connue — jamais utilisé dans le calcul ci-dessus, jamais comparable tel quel à une recette de meublé.')]
+#[Description('Compare le régime micro-BIC et le régime réel pour une année donnée. Retourne : revenus bruts, résultats micro-BIC (50% ou 30% selon classement), résultat réel (après charges et amortissements), avantage fiscal, recommandation, et économie d\'impôt estimée pour différentes TMI (sans économie de prélèvements sociaux si le loueur, en courte durée au-delà de 23 000 € de recettes, est soumis aux cotisations sociales : champ social_contributions). Tous les montants sont en euros. Inclut aussi, à titre de simple repère et bien par bien, le loyer de marché d\'une location NON MEUBLÉE (« Carte des loyers » ANIL) quand la commune du bien est connue — jamais utilisé dans le calcul ci-dessus, jamais comparable tel quel à une recette de meublé.')]
 #[IsReadOnly]
 class GetSimulation extends Tool
 {
@@ -111,6 +112,8 @@ class GetSimulation extends Tool
             }
         }
 
+        $socialContributions = SocialContributions::isSubject((int) $user->id, (int) $year);
+
         return Response::json([
             'empty'          => false,
             'year'           => $year,
@@ -131,7 +134,10 @@ class GetSimulation extends Tool
             'tax_saving_11pct_euros'  => round((int) bcmul((string) $advantage, '0.11', 0) / 100, 2),
             'tax_saving_30pct_euros'  => round((int) bcmul((string) $advantage, '0.30', 0) / 100, 2),
             'tax_saving_41pct_euros'  => round((int) bcmul((string) $advantage, '0.41', 0) / 100, 2),
-            'ps_saving_euros'         => round((int) bcmul((string) $advantage, '0.186', 0) / 100, 2),
+            // Loueur de courte durée au-delà de 23 000 € : cotisations sociales, pas de PS (OP 2941).
+            'social_contributions'    => $socialContributions,
+            'ps_saving_euros'         => $socialContributions ? 0.0 : round((int) bcmul((string) $advantage, '0.186', 0) / 100, 2),
+            'social_contributions_notice' => $socialContributions ? SocialContributions::noSocialLeviesNotice() : null,
         ]);
     }
 

@@ -12,6 +12,7 @@ use App\Models\RentMapIndicator;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
 use App\Support\MicroBicRules;
+use App\Support\SocialContributions;
 use BackedEnum;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -188,7 +189,11 @@ class Simulator extends Page implements HasForms
         $advantage = (int) $comparison['advantage'];
         $taxSaving11 = (int) bcmul((string) $advantage, '0.11', 0);
         $taxSaving30 = (int) bcmul((string) $advantage, '0.30', 0);
-        $psSaving = (int) bcmul((string) $advantage, '0.186', 0);
+        // Loueur de courte durée au-delà de 23 000 € (CSS art. L. 611-1, 6°) : ses revenus
+        // supportent des cotisations sociales, pas les prélèvements sociaux de 18,6 % — aucune
+        // économie de PS à afficher (OP 2941).
+        $socialContributions = SocialContributions::isSubject((int) $user->id, $this->year, $fiscalYear);
+        $psSaving = $socialContributions ? 0 : (int) bcmul((string) $advantage, '0.186', 0);
 
         return [
             'empty' => false,
@@ -227,6 +232,8 @@ class Simulator extends Page implements HasForms
             'tax_saving_11' => $this->fmt($taxSaving11),
             'tax_saving_30' => $this->fmt($taxSaving30),
             'ps_saving' => $this->fmt($psSaving),
+            'social_contributions' => $socialContributions,
+            'social_contributions_notice' => $socialContributions ? SocialContributions::noSocialLeviesNotice() : null,
             // Raw values for charts (centimes) — données fiables du fiscal year
             'chart_data' => [
                 'micro_bic' => (int) $comparison['micro_bic_result'],
