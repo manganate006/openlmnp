@@ -154,3 +154,32 @@ it('prorates acquisition fees from the rental start without overstating', functi
     // 25 000 € sur 25 ans = 1 000 € par an, sans réduction pour une année pleine.
     expect($firstYear)->toBe($fullYear)->and($firstYear)->toBe(100000);
 });
+
+it('rounds the first-year prorata to the nearest cent instead of truncating it', function () {
+    // OpenProject n° 2945 : 1 200 € sur 5 ans, mis en service le 15/12/2026.
+    // 24 000 c × 17/365 = 1 117,8 c : 11,18 €, et non 11,17 € comme le tronquait bcmul(…, 0).
+    $property = prorataProperty($this->user, '2020-01-01');
+
+    Furniture::create([
+        'property_id' => $property->id,
+        'description' => 'Canapé',
+        'purchase_date' => '2026-12-15',
+        'amount' => 120000,
+        'tva_rate' => 0,
+        'duration_years' => 5,
+        'is_dedicated' => true,
+    ]);
+
+    $years = [];
+    foreach (range(2026, 2032) as $year) {
+        $years[$year] = (int) $this->service->calculateAnnualDepreciation($property->fresh(), $year)['furniture'];
+    }
+
+    expect($years[2026])->toBe(1118)
+        ->and($years[2027])->toBe(24000)
+        ->and($years[2030])->toBe(24000)
+        // Le reliquat se calcule par différence : le cumul retombe sur la base, au centime.
+        ->and($years[2031])->toBe(22882)
+        ->and($years[2032])->toBe(0)
+        ->and(array_sum($years))->toBe(120000);
+});

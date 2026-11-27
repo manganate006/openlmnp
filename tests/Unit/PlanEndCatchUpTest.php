@@ -67,8 +67,8 @@ it('carries the first-year remainder of furniture to the year after the nominal 
 
     $series = planEndSeries($this->service, $property, 'furniture', 2025, 2038);
 
-    // 15 000 c par an ; 184 jours sur 365 la première année.
-    $firstYear = (int) floor(15000 * 184 / 365);
+    // 15 000 c par an ; 184 jours sur 365 la première année, arrondi au centime (OpenProject n° 2945).
+    $firstYear = (int) bcadd(bcdiv(bcmul('15000', '184', 0), '365', 10), '0.5', 0);
 
     expect($series[2025])->toBe(0)
         ->and($series[2026])->toBe($firstYear)

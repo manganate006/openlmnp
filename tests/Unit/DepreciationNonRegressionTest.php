@@ -139,9 +139,13 @@ it('keeps every yearly depreciation unchanged', function (int $year, array $expe
     //
     // année      bâti       travaux    mobilier  notaire   total
     'travaux avant la mise en location : rien' => [2022, ['0', '0', '0', '0', '0']],
-    'première année, au prorata'               => [2023, ['233288', '42874', '0', '23678', '299840']],
-    'première année pleine, avec mobilier'     => [2024, ['291612', '53593', '57066', '29598', '431869']],
-    'rattrapage du mobilier'                   => [2029, ['291612', '53593', '28534', '29598', '403337']],
+    // Trois valeurs recalées le 2026-11-27 (OpenProject n° 2945) : le prorata de première année
+    // est arrondi au centime au lieu d'être tronqué, d'où +1 ou +2 c la première année et -1 c
+    // au rattrapage, le cumul restant identique. Réparation des exercices en brouillon déjà en
+    // base : `openlmnp:repair-orphan-fiscal-years --fix` (les clôturés restent en l'état).
+    'première année, au prorata'               => [2023, ['233290', '42874', '0', '23678', '299842']],
+    'première année pleine, avec mobilier'     => [2024, ['291612', '53593', '57067', '29598', '431870']],
+    'rattrapage du mobilier'                   => [2029, ['291612', '53593', '28533', '29598', '403336']],
     'mobilier arrivé à terme'                  => [2030, ['291612', '53593', '0', '29598', '374803']],
     'rattrapage des travaux'                   => [2033, ['291612', '10719', '0', '29598', '331929']],
     'rattrapage des composants de 15 ans'      => [2038, ['168828', '0', '0', '29598', '198426']],

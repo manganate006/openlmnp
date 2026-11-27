@@ -112,8 +112,8 @@ it('starts works done before the first rental on the first rental as well', func
     ]);
     $property->refresh();
 
-    // Du 1er juillet au 31 décembre : 184 jours sur 365.
-    $expected = (int) bcmul((string) $work->annual_depreciation, bcdiv('184', '365', 10), 0);
+    // Du 1er juillet au 31 décembre : 184 jours sur 365, arrondi au centime (OpenProject n° 2945).
+    $expected = (int) bcadd(bcdiv(bcmul((string) $work->annual_depreciation, '184', 0), '365', 10), '0.5', 0);
 
     expect((int) $this->depreciation->calculateAnnualDepreciation($property, 2023)['works'])->toBe($expected);
 });
