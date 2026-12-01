@@ -62,6 +62,36 @@ return [
          * propre demande de confirmation (double opt-in), qui seule fait foi.
          */
         'lead' => env('DEMO_LEAD_URL', ''),
+
+        /*
+         * Page des tarifs, proposée au bac à sable à un moment clé (liasse générée,
+         * exercice clos, déclaration préparée, ou après quelques actions) par
+         * App\Livewire\DemoUpsellPrompt.
+         *
+         * ⚠️ Vide par défaut, comme `pro` : ce dépôt ne porte ni tarif ni argumentaire, et
+         * une instance auto-hébergée ne sollicite personne. Vide, elle retombe sur
+         * `feedback.links.pro` (la même page, déjà renseignée par l'exploitant du cloud
+         * pour l'invitation à donner son avis) ; les deux vides, la proposition n'existe pas.
+         * Pointer la page des TARIFS, jamais le paiement direct : sauter la page des tarifs
+         * sauterait aussi l'étape `begin_checkout` qu'on cherche à faire progresser.
+         */
+        'pricing' => env('DEMO_URL_PRICING', ''),
+    ],
+
+    /*
+    |---------------------------------------------------------------------------
+    | Proposition d'abonnement au moment clé
+    |---------------------------------------------------------------------------
+    |
+    | `triggers` : événements analytics (ceux que les écrans émettent déjà par
+    | `dispatch('analytics', …)`) qui ouvrent la proposition d'eux-mêmes, parce qu'ils
+    | marquent l'aboutissement du travail. `min_actions` : à défaut, nombre d'actions
+    | produit (liste `feedback.actions`) au-delà duquel elle s'ouvre quand même ; 0 la
+    | réserve aux seuls moments clés. Une seule fois par bac à sable.
+    */
+    'upsell' => [
+        'triggers' => env('DEMO_UPSELL_TRIGGERS', 'cerfa_generated,fiscal_year_closed,teledeclaration_generated,fec_exported'),
+        'min_actions' => (int) env('DEMO_UPSELL_MIN_ACTIONS', 3),
     ],
 
     /*

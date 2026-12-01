@@ -145,6 +145,18 @@ tout le quota pendant une semaine.
 `DEMO_URL_PRO` est **vide par défaut** : aucune offre commerciale n'est proposée, et « garder
 mes données » propose alors directement la prolongation. Rien à désactiver.
 
+### Proposition d'abonnement au moment clé
+
+Quand le bac à sable aboutit à quelque chose (liasse 2031 générée, exercice clôturé,
+déclaration préparée, FEC exporté), ou à défaut après quelques actions, une carte présente
+l'offre en ligne avec un lien vers la page des tarifs. Une seule fois par bac à sable, jamais
+pour un compte ordinaire ni pour le compte de démonstration fixe.
+
+Elle n'existe que si une page de tarifs est renseignée (`DEMO_URL_PRICING`, à défaut
+`FEEDBACK_URL_PRO`), toutes deux **vides par défaut** : une instance auto-hébergée n'affiche
+rien. Mesure : événements `demo_upsell_prompted` et `demo_upsell_click`, paramètre
+`demo_trigger`.
+
 ## Purge automatique des comptes expirés
 
 Les comptes démo étant éphémères, une commande les supprime une fois expirés,
@@ -175,6 +187,9 @@ session démo est refusée temporairement (le service reste protégé contre l'a
 | `DEMO_EXTENDED_TTL_DAYS` | `7` | Durée de la prolongation accordée contre une adresse |
 | `DEMO_URL_PRO` | *(vide)* | Cible commerciale de « garder mes données ». Vide = pas d'offre |
 | `DEMO_IFRAME_TIMEOUT_MS` | `4000` | Délai avant de considérer que le cadre d'offre ne s'affichera pas |
+| `DEMO_URL_PRICING` | *(vide)* | Page des tarifs proposée au moment clé. Vide = repli sur `FEEDBACK_URL_PRO`, puis pas de proposition |
+| `DEMO_UPSELL_TRIGGERS` | `cerfa_generated,fiscal_year_closed,teledeclaration_generated,fec_exported` | Événements qui ouvrent la proposition |
+| `DEMO_UPSELL_MIN_ACTIONS` | `3` | À défaut de moment clé, nombre d'actions avant la proposition (`0` = jamais) |
 
 ---
 

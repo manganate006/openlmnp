@@ -41,6 +41,11 @@
         @endif
         <p>Choisir <strong>Continuer la démonstration</strong> ne fait que repousser la question&nbsp;: le compte à rebours continue de tourner.</p>
 
+        @if (\App\Support\DemoUpsell::pricingUrl() !== '')
+            <h3>La carte «&nbsp;Voir les tarifs&nbsp;»</h3>
+            <p>Quand votre essai aboutit &mdash; une <strong>liasse 2031 générée</strong>, un <strong>exercice clôturé</strong>, une <strong>déclaration préparée</strong> ou un <strong>FEC exporté</strong>, ou à défaut après quelques actions &mdash; une carte apparaît en bas de l'écran pour vous présenter l'offre en ligne. Elle ne s'affiche <strong>qu'une fois</strong> par bac à sable et ne bloque rien&nbsp;: <strong>Continuer la démonstration</strong> la referme, et la page des tarifs s'ouvre dans un nouvel onglet, sans quitter votre bac à sable.</p>
+        @endif
+
         @if (filled(config('demo.links.lead')))
             <p>Le formulaire de prolongation propose une <strong>seconde case, facultative</strong>&nbsp;: recevoir les rappels d'échéances fiscales. Elle est <em>indépendante</em> du consentement au-dessus, qui ne sert qu'à vous renvoyer votre lien de reprise. La laisser décochée ne change rien à votre prolongation, et la cocher ne vous inscrit pas encore&nbsp;: vous recevez d'abord un e-mail de confirmation, et <strong>rien ne part tant que vous ne l'avez pas cliqué</strong>.</p>
         @endif
