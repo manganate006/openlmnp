@@ -17,6 +17,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -510,6 +511,14 @@ class PropertyForm
                 ])
                 ->helperText('À renseigner seulement si vous avez loué ce bien au micro-BIC avant de passer au réel. Laissé vide, il vaut la date de début au réel.')
                 ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Les amortissements partent de cette date. Ceux des années passées au micro-BIC sont « réputés pratiqués » : ils comptent dans le cumul du bilan, mais ne se déduisent jamais.'),
+            // Issue #27 : sans cette case, les intérêts de toute l'année de mise en location
+            // étaient déduits, période privée comprise. Décochée par défaut, parce qu'un bien
+            // acheté pour être loué garde ses intérêts intercalaires déductibles.
+            Toggle::make('private_use_before_rental')
+                ->label('Occupé à titre privé avant la location')
+                ->default(false)
+                ->helperText('À cocher si vous avez habité ce bien (résidence principale ou secondaire) avant de le louer. Les intérêts, l\'assurance emprunteur et les frais d\'emprunt de cette période ne sont alors pas déduits.')
+                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Cochée, les échéances payées avant la première mise en location sont exclues et celle qui la chevauche est retenue au prorata des jours loués. Laissez décochée pour un bien acheté pour être loué : les intérêts payés pendant les travaux, avant la première location, restent déductibles.'),
             Select::make('tourism_classification')
                 ->label('Classement micro-BIC')
                 ->options(Property::tourismClassificationLabels())

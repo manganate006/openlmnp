@@ -25,6 +25,9 @@
     <p>Si vous avez remboursé un emprunt par anticipation, saisissez-le (date et capital remboursé) sur la fiche de l'emprunt. Cette saisie ne joue que sur les <strong>frais d'emprunt étalés</strong> : le solde qui restait à déduire devient déductible au prorata du capital remboursé par rapport au capital restant dû avant le remboursement (un remboursement intégral rend donc tout le solde déductible l'année même du remboursement). Le reste, s'il y en a, continue d'être étalé sur la durée restante.</p>
     <p>Un remboursement anticipé ne régénère pas le tableau d'amortissement théorique : les intérêts et l'assurance des échéances déjà calculées restent ceux du plan initial, à corriger vous-même si besoin (page de détail de l'emprunt).</p>
 
+    <h3>Bien habité avant d'être loué</h3>
+    <p>Si vous avez occupé le logement avant de le louer, cochez <strong>« Occupé à titre privé avant la location »</strong> sur la fiche du bien. Les intérêts, l'assurance et les frais d'emprunt de la période privée ne sont alors plus déduits, et l'échéance qui chevauche la mise en location l'est au prorata des jours loués. Sans cette case, toutes les échéances de l'année comptent, ce qui convient à un bien acheté pour être loué.</p>
+
     <h3>Emprunt dédié</h3>
     <p>Si un emprunt finance <strong>exclusivement</strong> le logement loué (ex : prêt travaux du studio indépendant, distinct du prêt de la résidence principale), cochez <strong>« Emprunt dédié à ce logement »</strong> &mdash; les intérêts et l'assurance sont alors déduits à 100 %, sans quote-part. Un emprunt qui finance l'achat de toute la propriété reste proratisé.</p>
 

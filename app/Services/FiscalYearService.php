@@ -140,18 +140,15 @@ class FiscalYearService
             }
 
             // Intérêts d'emprunt (quote-part, sauf emprunt dédié) — pas de TVA sur les intérêts
+            // Bornés à la mise en location d'un bien occupé à titre privé avant (issue #27,
+            // LoanService::deductiblePaymentsForYear()).
             foreach ($property->loans as $loan) {
-                $yearlyInterest = $loan->payments()
-                    ->whereYear('payment_date', $year)
-                    ->sum('interest_amount');
-                $interestProrata = $loan->prorate((string) $yearlyInterest, $property->quota_share);
+                $charges = $this->loanService->financialChargesForYear($loan, $year);
+                $interestProrata = $loan->prorate($charges['interest'], $property->quota_share);
                 $totalExpenses = bcadd($totalExpenses, $interestProrata, 0);
 
                 // Assurance emprunteur (quote-part, sauf emprunt dédié)
-                $yearlyInsurance = $loan->payments()
-                    ->whereYear('payment_date', $year)
-                    ->sum('insurance_amount');
-                $insuranceProrata = $loan->prorate((string) $yearlyInsurance, $property->quota_share);
+                $insuranceProrata = $loan->prorate($charges['insurance'], $property->quota_share);
                 $totalExpenses = bcadd($totalExpenses, $insuranceProrata, 0);
 
                 // Frais d'emprunt (art. 39-1-1° quater CGI) : la fraction déduite cette

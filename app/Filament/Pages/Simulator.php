@@ -9,6 +9,7 @@ use App\Services\FiscalYearService;
 use App\Models\Expense;
 use App\Models\Property;
 use App\Models\RentMapIndicator;
+use App\Services\LoanService;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
 use App\Support\MicroBicRules;
@@ -146,11 +147,9 @@ class Simulator extends Page implements HasForms
         $loanInsurance = 0;
         foreach ($properties as $property) {
             foreach ($property->loans as $loan) {
-                $interest = $loan->payments()->whereYear('payment_date', $this->year)->sum('interest_amount');
-                $loanInterest += (int) $loan->prorate((string) $interest, $property->quota_share);
-
-                $insurance = $loan->payments()->whereYear('payment_date', $this->year)->sum('insurance_amount');
-                $loanInsurance += (int) $loan->prorate((string) $insurance, $property->quota_share);
+                $charges = app(LoanService::class)->financialChargesForYear($loan, $this->year);
+                $loanInterest += (int) $loan->prorate($charges['interest'], $property->quota_share);
+                $loanInsurance += (int) $loan->prorate($charges['insurance'], $property->quota_share);
             }
         }
 

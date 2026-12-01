@@ -134,6 +134,7 @@
         <ul>
             <li data-icon="&#x1F4C5;"><strong>Date de début de location au réel</strong> &mdash; le début de votre activité au régime réel. C'est la première année dont la dotation d'amortissement se déduit. Si vous avez toujours été au réel, c'est simplement la date de votre première location.</li>
             <li data-icon="&#x1F4C6;"><strong>Première mise en location (micro-BIC compris)</strong> &mdash; à renseigner <strong>seulement</strong> si vous avez loué ce bien au micro-BIC avant de passer au réel. Laissée vide, elle vaut la date de début au réel.</li>
+            <li data-icon="&#x1F3E0;"><strong>Occupé à titre privé avant la location</strong> &mdash; à cocher si vous avez habité ce bien (résidence principale ou secondaire) avant de le louer. Voir plus bas.</li>
             <li data-icon="&#x23F3;"><strong>D'où partent les amortissements</strong> &mdash; de la première mise en location, pour l'immeuble comme pour les frais d'acquisition. Un meuble ou des travaux payés <strong>avant</strong> cette date démarrent eux aussi à la première location&nbsp;: rien ne s'amortit avant que l'activité existe. La première année est calculée au prorata des jours restants, et la part non déduite se reprend à la fin du plan, qui dure alors une année de plus.</li>
             <li data-icon="&#x1F517;"><strong>Liens d'annonces</strong> &mdash; Ajoutez les URLs de vos annonces Airbnb, Booking, etc. pour les retrouver facilement.</li>
         </ul>
@@ -160,6 +161,20 @@
         au réel (&sect;&nbsp;480)&nbsp;: elle reste <strong>à faire valider</strong> par votre conseil.
         Si vous la retenez, laissez la première mise en location vide et datez vos composants au début
         du réel dans l'éditeur d'amortissements.</p>
+
+        <h3>Vous habitiez le bien avant de le louer</h3>
+        <p>Les échéances de votre emprunt payées pendant que vous occupiez le logement financent un
+        usage privé&nbsp;: leurs intérêts et leur assurance ne sont pas des charges de la location.
+        Cochez <strong>« Occupé à titre privé avant la location »</strong> et l'application ne retient,
+        l'année de la première mise en location, que ce qui suit cette date&nbsp;:</p>
+        <ul>
+            <li data-icon="&#x2702;"><strong>Échéances antérieures</strong> &mdash; exclues, comme celles des années précédentes.</li>
+            <li data-icon="&#x1F4CF;"><strong>Échéance à cheval</strong> &mdash; retenue au prorata des jours loués de la période qu'elle rémunère (de l'échéance précédente à la sienne).</li>
+            <li data-icon="&#x1F4B6;"><strong>Frais d'emprunt</strong> &mdash; une fraction étalée est retenue au prorata des jours restant dans l'année&nbsp;; des frais déduits en une fois ne le sont que s'ils ont été payés après la mise en location.</li>
+        </ul>
+        <p>Laissez la case <strong>décochée</strong> pour un bien acheté pour être loué&nbsp;: les intérêts
+        payés pendant les travaux, avant la première location (intérêts intercalaires), restent
+        déductibles. Le tableau d'amortissement de l'emprunt, lui, affiche toujours toutes les échéances.</p>
 
         <div class="ctx-tip">
             <strong>Astuce :</strong> ces deux dates fixent le prorata de la première année et la part de vos amortissements qui se déduit. Une erreur d'un an déplace toute la liasse.

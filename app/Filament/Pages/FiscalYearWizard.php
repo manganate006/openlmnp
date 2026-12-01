@@ -8,6 +8,7 @@ use App\Models\Income;
 use App\Models\Expense;
 use App\Models\Property;
 use App\Services\FiscalYearService;
+use App\Services\LoanService;
 use App\Support\DossierContext;
 use App\Support\MicroBicRules;
 use BackedEnum;
@@ -416,9 +417,8 @@ class FiscalYearWizard extends Page
 
             // Intérêts et assurances d'emprunt (quote-part, sauf emprunt dédié)
             foreach ($property->loans as $loan) {
-                $interest  = $loan->payments()->whereYear('payment_date', $year)->sum('interest_amount');
-                $insurance = $loan->payments()->whereYear('payment_date', $year)->sum('insurance_amount');
-                $total    += (int) $loan->prorate((string) ($interest + $insurance), $property->quota_share);
+                $charges = app(LoanService::class)->financialChargesForYear($loan, $year);
+                $total  += (int) $loan->prorate(bcadd($charges['interest'], $charges['insurance'], 0), $property->quota_share);
             }
         }
 

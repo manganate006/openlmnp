@@ -84,6 +84,10 @@ class UpdateProperty extends Tool
             $updates['activity_start_date'] = $request->get('activity_start_date') ?: null;
         }
 
+        if ($request->has('private_use_before_rental')) {
+            $updates['private_use_before_rental'] = (bool) $request->get('private_use_before_rental');
+        }
+
         $effectiveActivity = array_key_exists('activity_start_date', $updates)
             ? $updates['activity_start_date']
             : $property->activity_start_date?->format('Y-m-d');
@@ -150,6 +154,7 @@ class UpdateProperty extends Tool
             'acquisition_date'     => $schema->string()->description('Date d\'acquisition (YYYY-MM-DD)'),
             'rental_start_date'    => $schema->string()->description('Début du régime réel (YYYY-MM-DD)'),
             'activity_start_date'  => $schema->string()->description('Première mise en location, micro-BIC compris (YYYY-MM-DD) ; chaîne vide pour l\'effacer (= rental_start_date)'),
+            'private_use_before_rental' => $schema->boolean()->description('Bien occupé à titre privé (résidence principale ou secondaire) avant sa mise en location : les intérêts, l\'assurance emprunteur et les frais d\'emprunt antérieurs à la première location ne sont pas déduits, l\'échéance à cheval est proratisée. false (défaut) pour un bien acheté pour être loué, dont les intérêts intercalaires restent déductibles'),
             'rental_type'          => $schema->string()->description('seasonal, long_term ou mixed'),
             'tourism_classification' => $schema->string()->description('Classement micro-BIC : furnished_tourism_unclassified, furnished_tourism_classified, long_term'),
             'tva_regime'           => $schema->string()->description('exempt ou liable'),

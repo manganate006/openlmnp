@@ -4,6 +4,21 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Charges financières d'un bien habité avant d'être loué** : l'année de la mise en location,
+  les intérêts et l'assurance emprunteur de toute l'année civile étaient déduits, y compris les
+  échéances de la période où vous occupiez le logement, ce qui pouvait faire apparaître un
+  déficit fictif sur la 2033 (#27). Une nouvelle case sur la fiche du bien, **« Occupé à titre
+  privé avant la location »**, exclut ces échéances, retient celle qui chevauche la mise en
+  location au prorata des jours loués et applique la même borne aux frais d'emprunt (fraction
+  étalée proratisée, frais déduits en une fois retenus seulement s'ils ont été payés après la
+  mise en location). Le résultat fiscal, la liasse, le FEC, l'assistant d'exercice et le
+  simulateur suivent la même règle. La case est décochée par défaut et rien ne change pour les
+  dossiers existants : un bien acheté pour être loué garde ses intérêts intercalaires (travaux
+  avant la première location) déductibles. Disponible aussi dans les outils MCP
+  `create_property` et `update_property`, et dans l'archive du dossier (format 7).
+
 ## [2.3.0] - 2026-11-26
 
 ### Baux de location meublée à l'année

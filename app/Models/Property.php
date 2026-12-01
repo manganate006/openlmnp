@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float       $land_percentage        % terrain non amortissable (décimales admises)
  * @property \Carbon\Carbon $rental_start_date      début du régime RÉEL (premier exercice au réel)
  * @property \Carbon\Carbon|null $activity_start_date  première mise en location, micro-BIC compris — voir activityStartDate()
+ * @property bool        $private_use_before_rental  occupé à titre privé avant la location — voir financialChargesStartDate()
  * @property string      $rental_type
  * @property string      $tourism_classification classement micro-BIC (CGI art. 50-0)
  * @property bool        $is_primary_residence   ⚠️ dérivée, lecture seule — voir residence_situation
@@ -142,6 +143,7 @@ class Property extends Model
         'land_percentage',
         'rental_start_date',
         'activity_start_date',
+        'private_use_before_rental',
         'airbnb_commission_rate',
         'rental_type',
         'tourism_classification',
@@ -162,6 +164,7 @@ class Property extends Model
             'dpe_valid_until'     => 'date',
             'rental_start_date'   => 'date',
             'activity_start_date' => 'date',
+            'private_use_before_rental' => 'boolean',
             'is_primary_residence' => 'boolean',
             'listing_urls'        => 'array',
         ];
@@ -258,6 +261,21 @@ class Property extends Model
         }
 
         return $activity->lessThan($real) ? $activity : $real;
+    }
+
+    /**
+     * Date à partir de laquelle les charges financières de l'emprunt (intérêts, assurance
+     * emprunteur, fraction des frais étalés) sont des charges de l'activité, ou `null`
+     * s'il n'y a pas de borne.
+     *
+     * Une borne seulement pour un bien OCCUPÉ À TITRE PRIVÉ avant la location (résidence
+     * principale, secondaire) : les échéances de cette période financent un usage privé.
+     * Sans la case, aucune borne — un bien acheté pour être loué garde ses intérêts
+     * intercalaires (travaux avant la première location) déductibles, comme avant.
+     */
+    public function financialChargesStartDate(): ?CarbonInterface
+    {
+        return $this->private_use_before_rental ? $this->activityStartDate() : null;
     }
 
     /**

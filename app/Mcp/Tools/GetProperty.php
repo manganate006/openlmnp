@@ -48,6 +48,7 @@ class GetProperty extends Tool
             'rental_start_date'     => $property->rental_start_date?->toDateString(),
             // Première mise en location (micro-BIC compris) ; null = début du réel.
             'activity_start_date'   => $property->activity_start_date?->toDateString(),
+            'private_use_before_rental' => (bool) $property->private_use_before_rental,
             'rental_type'           => $property->rental_type,
             'rental_type_label'     => $property->getRentalTypeLabel(),
             'tourism_classification' => $property->tourism_classification,

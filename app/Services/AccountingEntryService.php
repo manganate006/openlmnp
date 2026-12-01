@@ -334,10 +334,13 @@ class AccountingEntryService
     private function generateInterestEntries(FiscalYear $fiscalYear, Property $property, int $year, int $pieceNum): int
     {
         foreach ($property->loans as $loan) {
-            $payments = $loan->payments()->whereYear('payment_date', $year)->get();
+            // Part déductible de chaque échéance : bornée à la mise en location d'un bien
+            // occupé à titre privé avant (issue #27), la même que le résultat fiscal.
+            $rows = $this->loanService->deductiblePaymentsForYear($loan, $year);
 
-            foreach ($payments as $payment) {
-                $interestProrata = (int) $loan->prorate((string) $payment->interest_amount, $property->quota_share);
+            foreach ($rows as $row) {
+                $payment = $row['payment'];
+                $interestProrata = (int) $loan->prorate($row['interest'], $property->quota_share);
 
                 if ($interestProrata <= 0) {
                     continue;
@@ -377,8 +380,9 @@ class AccountingEntryService
             // Assurance emprunteur : une prime d'assurance, 616 débit / 512 crédit (repère 242
             // du 2033-B), et non une charge financière. Sans ces écritures, le FEC omettait une
             // charge que le résultat fiscal déduit.
-            foreach ($payments as $payment) {
-                $insuranceProrata = (int) $loan->prorate((string) $payment->insurance_amount, $property->quota_share);
+            foreach ($rows as $row) {
+                $payment = $row['payment'];
+                $insuranceProrata = (int) $loan->prorate($row['insurance'], $property->quota_share);
 
                 if ($insuranceProrata <= 0) {
                     continue;

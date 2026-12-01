@@ -69,8 +69,11 @@ class DossierArchive
      *     qu'elle comprend (`charges_amount`), sa date d'encaissement (`paid_date`) et le
      *     bail qui l'a générée (`lease_index`). Une version qui ne lit que le format 5
      *     perdrait les baux en silence, et leurs loyers ne s'y rattacheraient plus.
+     * 7 - 2026-12-01 : bien occupé à titre privé avant la location
+     *     (`private_use_before_rental`, issue #27). Une version qui ne lit que le format 6
+     *     l'ignorerait, et les intérêts de la période privée redeviendraient déductibles.
      */
-    public const SCHEMA_VERSION = 6;
+    public const SCHEMA_VERSION = 7;
 
     /** Colonnes d'une échéance, pour un tableau importé (un tableau calculé se régénère). */
     private const PAYMENT_COLUMNS = [
@@ -91,7 +94,7 @@ class DossierArchive
             'acquisition_date', 'acquisition_price', 'notary_fees', 'agency_fees',
             'acquisition_fees_treatment', 'acquisition_fees_duration',
             'market_value', 'market_value_date', 'land_percentage', 'rental_start_date',
-            'activity_start_date', 'airbnb_commission_rate', 'rental_type', 'tva_regime', 'is_primary_residence',
+            'activity_start_date', 'private_use_before_rental', 'airbnb_commission_rate', 'rental_type', 'tva_regime', 'is_primary_residence',
             'residence_situation', 'tourism_classification', 'notes',
         ],
         'components' => [

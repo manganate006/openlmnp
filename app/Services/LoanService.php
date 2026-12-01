@@ -94,9 +94,8 @@ class LoanService
 
     public function getDeductibleInterest(Loan $loan, int $year): int
     {
-        $totalInterest = $loan->payments()->whereYear('payment_date', $year)->sum('interest_amount');
-        $totalInsurance = $loan->payments()->whereYear('payment_date', $year)->sum('insurance_amount');
-        $total = $totalInterest + $totalInsurance;
+        $charges = $this->financialChargesForYear($loan, $year);
+        $total = bcadd($charges['interest'], $charges['insurance'], 0);
         $quotaShare = $loan->property->quota_share;
 
         return (int) $loan->prorate((string) $total, $quotaShare);
@@ -136,7 +135,136 @@ class LoanService
      *
      * @return array{deducted: string, remaining_end: string, mode: string} centimes (bcmath, non proratés)
      */
+    /**
+     * Intérêts et assurance emprunteur déductibles au titre d'une année, avant quote-part
+     * (l'appelant applique `Loan::prorate()`). Somme de `deductiblePaymentsForYear()`.
+     *
+     * @return array{interest: string, insurance: string} centimes (bcmath, non proratés)
+     */
+    public function financialChargesForYear(Loan $loan, int $year): array
+    {
+        $charges = ['interest' => '0', 'insurance' => '0'];
+
+        foreach ($this->deductiblePaymentsForYear($loan, $year) as $row) {
+            $charges['interest'] = bcadd($charges['interest'], $row['interest'], 0);
+            $charges['insurance'] = bcadd($charges['insurance'], $row['insurance'], 0);
+        }
+
+        return $charges;
+    }
+
+    /**
+     * Échéances payées dans l'année, avec la part d'intérêts et d'assurance qui est une
+     * charge de l'activité. Une seule définition pour le résultat fiscal, le FEC,
+     * l'assistant d'exercice et le simulateur, qui sommaient chacun `whereYear()`.
+     *
+     * Sans borne (`Property::financialChargesStartDate()` nulle, le cas de presque tous
+     * les dossiers), chaque échéance de l'année compte en entier, comme toujours.
+     * Pour un bien occupé à titre privé avant la location (issue #27) :
+     * - les années antérieures à la mise en location ne portent aucune charge ;
+     * - l'année de la mise en location, une échéance payée le jour de la borne ou avant
+     *   est exclue, une échéance dont toute la période suit la borne compte en entier, et
+     *   l'échéance à cheval est proratisée en jours sur la période qu'elle rémunère (de
+     *   l'échéance précédente à la sienne ; un mois avant pour la toute première) ;
+     * - les années suivantes ne changent pas.
+     *
+     * @return list<array{payment: LoanPayment, interest: string, insurance: string}> centimes (bcmath, non proratés)
+     */
+    public function deductiblePaymentsForYear(Loan $loan, int $year): array
+    {
+        $start = $loan->property?->financialChargesStartDate();
+        $full = fn (LoanPayment $payment): array => [
+            'payment' => $payment,
+            'interest' => (string) (int) $payment->interest_amount,
+            'insurance' => (string) (int) $payment->insurance_amount,
+        ];
+
+        if ($start === null || $year > (int) $start->year) {
+            return $loan->payments()->whereYear('payment_date', $year)->get()->map($full)->all();
+        }
+
+        if ($year < (int) $start->year) {
+            return [];
+        }
+
+        $start = $start->copy()->startOfDay();
+        $previous = null;
+        $rows = [];
+
+        $payments = $loan->payments()->reorder()
+            ->whereYear('payment_date', '<=', $year)
+            ->orderBy('payment_date')->orderBy('month_number')
+            ->get();
+
+        foreach ($payments as $payment) {
+            $paidOn = $payment->payment_date->copy()->startOfDay();
+            $periodStart = $previous ?? $paidOn->copy()->subMonthNoOverflow();
+            $previous = $paidOn;
+
+            if ((int) $paidOn->year !== $year || $paidOn->lessThanOrEqualTo($start)) {
+                continue;
+            }
+
+            if ($periodStart->greaterThanOrEqualTo($start)) {
+                $rows[] = $full($payment);
+
+                continue;
+            }
+
+            $rentedDays = (string) (int) $start->diffInDays($paidOn);
+            $periodDays = (string) max(1, (int) $periodStart->diffInDays($paidOn));
+
+            $rows[] = [
+                'payment' => $payment,
+                'interest' => bcdiv(bcmul((string) $payment->interest_amount, $rentedDays, 0), $periodDays, 0),
+                'insurance' => bcdiv(bcmul((string) $payment->insurance_amount, $rentedDays, 0), $periodDays, 0),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * `feesForYearUnbounded()` borné à la mise en location d'un bien occupé à titre
+     * privé avant (issue #27, voir `financialChargesForYear()`) :
+     * - avant l'année de la mise en location, rien n'est déductible ;
+     * - l'année de la mise en location, des frais en déduction immédiate ne le sont que
+     *   s'ils ont été payés à partir de la borne, et une fraction étalée est proratisée
+     *   en jours (de la borne au 31 décembre, sur les jours de l'année).
+     *
+     * `remaining_end` ne change pas : la part de la période privée n'est ni déduite ni
+     * reportée, elle est perdue — le reste à étaler au bilan n'en dépend pas.
+     *
+     * @return array{deducted: string, remaining_end: string, mode: string} centimes (bcmath, non proratés)
+     */
     public function feesForYear(Loan $loan, int $year): array
+    {
+        $result = $this->feesForYearUnbounded($loan, $year);
+        $start = $loan->property?->financialChargesStartDate();
+
+        if ($start === null || $year > (int) $start->year || bccomp($result['deducted'], '0', 0) === 0) {
+            return $result;
+        }
+
+        if ($year < (int) $start->year) {
+            return ['deducted' => '0'] + $result;
+        }
+
+        $start = $start->copy()->startOfDay();
+
+        if ($result['mode'] === 'immediate') {
+            return $loan->feesEffectiveDate()->copy()->startOfDay()->lessThan($start)
+                ? ['deducted' => '0'] + $result
+                : $result;
+        }
+
+        $rentedDays = (string) ((int) $start->diffInDays($start->copy()->endOfYear()->startOfDay()) + 1);
+        $result['deducted'] = bcdiv(bcmul($result['deducted'], $rentedDays, 0), (string) $start->daysInYear, 0);
+
+        return $result;
+    }
+
+    private function feesForYearUnbounded(Loan $loan, int $year): array
     {
         $fees = (string) $loan->fees_amount;
 
@@ -424,8 +552,9 @@ class LoanService
         $total = 0;
 
         foreach ($property->loans as $loan) {
-            $interest = $loan->getInterestsForYear($year);
-            $insurance = $loan->getInsuranceForYear($year);
+            $charges = $this->financialChargesForYear($loan, $year);
+            $interest = (int) $charges['interest'];
+            $insurance = (int) $charges['insurance'];
             $fees = (int) $this->feesForYear($loan, $year)['deducted'];
 
             $total += (int) $loan->prorate((string) ($interest + $insurance + $fees), $property->quota_share);

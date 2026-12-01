@@ -43,6 +43,7 @@ class ListProperties extends Tool
                 'depreciable_base_eur'   => $property->depreciable_base_euros,
                 'rental_start_date'      => $property->rental_start_date?->toDateString(),
                 'activity_start_date'    => $property->activity_start_date?->toDateString(),
+                'private_use_before_rental' => (bool) $property->private_use_before_rental,
                 'rental_type'            => $property->rental_type,
                 'rental_type_label'      => $property->getRentalTypeLabel(),
                 'tourism_classification' => $property->tourism_classification,

@@ -469,9 +469,9 @@ it('reads a format 4 archive that lacks the method and early repayment columns, 
  * Baux (format 6) : un bail voyage avec ses loyers, et chaque loyer retrouve le sien à
  * l'import. Une version qui ne lirait que le format 5 perdrait les baux en silence.
  */
-it('stamps the archive with schema version 6', function () {
-    expect(DossierArchive::SCHEMA_VERSION)->toBe(6)
-        ->and($this->archive->export($this->user)['schema_version'])->toBe(6);
+it('stamps the archive with schema version 7', function () {
+    expect(DossierArchive::SCHEMA_VERSION)->toBe(7)
+        ->and($this->archive->export($this->user)['schema_version'])->toBe(7);
 });
 
 /** Un bail d'un an et ses douze loyers, dont le premier encaissé quatre jours après l'échéance. */

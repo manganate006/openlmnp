@@ -39,6 +39,7 @@ class CreateProperty extends Tool
         $landPercentage   = (int) $request->get('land_percentage', 15);
         $rentalStartDate  = $request->get('rental_start_date', $acquisitionDate);
         $activityStartDate = $request->get('activity_start_date') ?: null;
+        $privateUseBeforeRental = (bool) $request->get('private_use_before_rental', false);
         $rentalType       = $request->get('rental_type', Property::RENTAL_SEASONAL);
         $tvaRegime        = $request->get('tva_regime', Property::TVA_EXEMPT);
         // ⚠️ `is_primary_residence` reste accepté pour rétrocompatibilité mais est
@@ -119,6 +120,7 @@ class CreateProperty extends Tool
             'land_percentage'      => $landPercentage,
             'rental_start_date'    => $rentalStartDate,
             'activity_start_date'  => $activityStartDate,
+            'private_use_before_rental' => $privateUseBeforeRental,
             'rental_type'          => $rentalType,
             'tourism_classification' => $tourismClassification,
             'tva_regime'           => $tvaRegime,
@@ -168,6 +170,7 @@ class CreateProperty extends Tool
             'land_percentage'     => $schema->integer()->description('Quote-part terrain non amortissable en % (défaut : 15)'),
             'rental_start_date'   => $schema->string()->description('Début du régime réel (YYYY-MM-DD) : ouverture du premier exercice au réel. Défaut : date d\'acquisition'),
             'activity_start_date' => $schema->string()->description('Première mise en location, micro-BIC compris (YYYY-MM-DD). À renseigner seulement si le bien a été loué au micro-BIC avant le réel : les annuités de ces années sont réputées pratiquées (dans le cumul, jamais déduites). Vide = rental_start_date'),
+            'private_use_before_rental' => $schema->boolean()->description('Bien occupé à titre privé (résidence principale ou secondaire) avant sa mise en location : les intérêts, l\'assurance emprunteur et les frais d\'emprunt antérieurs à la première location ne sont pas déduits, l\'échéance à cheval est proratisée. false (défaut) pour un bien acheté pour être loué, dont les intérêts intercalaires restent déductibles'),
             'rental_type'         => $schema->string()->description('Type de location : seasonal, long_term, mixed'),
             'tourism_classification' => $schema->string()->description('Classement micro-BIC : furnished_tourism_unclassified (30 %), furnished_tourism_classified (50 %), long_term (50 %). Défaut dérivé de rental_type.'),
             'tva_regime'          => $schema->string()->description('Régime TVA : exempt, liable'),

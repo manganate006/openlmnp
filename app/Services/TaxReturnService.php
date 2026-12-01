@@ -336,8 +336,10 @@ class TaxReturnService
             $retainedFeesImmediate = 0; // 6272 -> 242
             $retainedFeesSpread = 0;    // 6862 -> 294
             foreach ($prop->loans as $loan) {
-                $interest = $loan->getInterestsForYear($year);
-                $insurance = $loan->getInsuranceForYear($year);
+                // Bornés à la mise en location d'un bien occupé à titre privé avant (#27).
+                $charges = $this->loanService->financialChargesForYear($loan, $year);
+                $interest = (int) $charges['interest'];
+                $insurance = (int) $charges['insurance'];
                 $interestRetained = (int) $loan->prorate((string) $interest, $quota);
                 $insuranceRetained = (int) $loan->prorate((string) $insurance, $quota);
                 $retainedInterest += $interestRetained;
