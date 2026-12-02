@@ -2,9 +2,9 @@
 
 OpenLMNP est un logiciel **libre** que vous hébergez vous-même. **Aucune donnée
 comptable, personnelle ou fiscale ne quitte jamais votre serveur.** Le logiciel envoie
-seulement, une fois par jour, un compteur anonyme d'installation (un identifiant aléatoire
-et le numéro de version, rien d'autre) — entièrement désactivable
-(voir [Télémétrie anonyme](#télémétrie-anonyme)).
+seulement, une fois par jour, un signal anonyme d'installation (un identifiant aléatoire,
+le numéro de version et quelques compteurs d'usage agrégés, sans aucun montant, nom ni
+adresse) — entièrement désactivable (voir [Télémétrie anonyme](#télémétrie-anonyme)).
 
 > Seule exception, **désactivée par défaut** : si vous activez les
 > [fonctions d'intelligence artificielle](#intelligence-artificielle-optionnel), les
@@ -546,7 +546,7 @@ L'image utilise le fichier `.env.docker` fourni. Les variables non sensibles uti
 | `GTM_SCRIPT_PATH` | Chemin du script GTM (utile si renommé côté serveur) | `/gtm.js` |
 | `OPENLMNP_WEBSITE_URL` | Lien « Découvrir OpenLMNP » affiché sur la page de connexion. Vide = lien masqué | `https://openlmnp.fr` |
 | `OPENLMNP_SIGNUP_URL` | Page où obtenir un compte quand l'inscription est fermée : `/register` y redirige et la page de connexion gagne un lien « Créer un compte ». Vide = renvoi vers la page de connexion avec une explication | *(vide)* |
-| `TELEMETRY_ENABLED` | Check-in anonyme quotidien (identifiant aléatoire + version) pour compter les instances installées. Aucune donnée comptable/personnelle. `false` = désactivé, aucune requête émise | `true` |
+| `TELEMETRY_ENABLED` | Check-in anonyme quotidien (identifiant aléatoire + version + compteurs d'usage agrégés, détaillés dans [Télémétrie anonyme](#télémétrie-anonyme)) pour compter les instances installées et savoir quelles fonctions servent. Aucune donnée comptable/personnelle. `false` = désactivé, aucune requête émise, compteurs compris | `true` |
 | `TELEMETRY_URL` | Endpoint recevant le check-in de télémétrie | `https://openlmnp.fr/api/instances/checkin` |
 | `TRUSTED_PROXIES` | Proxies dont les en-têtes `X-Forwarded-*` sont crus (liste séparée par des virgules, ou `*`). Utile derrière un reverse proxy ou un PaaS | plages privées + loopback |
 | `TRUSTED_HOSTS` | Noms d'hôte acceptés en plus de celui d'`APP_URL`, de ses sous-domaines et de `localhost` (liste séparée par des virgules, `*` pour couper le filtre). Le filtre ne s'applique que si `APP_URL` porte un nom de domaine : une instance dont `APP_URL` vaut `localhost` ou une IP n'est pas filtrée. Si `APP_URL` porte un domaine et que l'instance est aussi ouverte par une IP ou un autre nom, ajouter ces noms ici, sinon ils reçoivent une erreur 400 | vide |
@@ -651,14 +651,38 @@ sqlite3 /opt/openlmnp-data/database/database.sqlite ".backup '/chemin/sauvegarde
 ```
 ### Télémétrie anonyme
 
-Pour savoir combien d'instances OpenLMNP sont installées, le logiciel envoie **une fois
-par jour** un « check-in » minimal au projet :
+Pour savoir combien d'instances OpenLMNP sont installées et quelles fonctions servent
+vraiment, le logiciel envoie **une fois par jour** un « check-in » au projet :
 
 - un **identifiant aléatoire** (UUID) généré au premier lancement, **sans aucun lien**
   avec vous, vos comptes ou vos biens ;
-- le **numéro de version** de l'application ;
-- rien d'autre : **aucune donnée comptable, personnelle, fiscale, ni votre adresse IP**
-  n'est conservée.
+- le **numéro de version** de l'application et le type d'installation
+  (`TELEMETRY_INSTALL_TYPE`, `selfhosted` par défaut) ;
+- depuis la version qui suit la 2.3.1, des **compteurs d'usage agrégés** de l'instance
+  (objet `usage`), tous des nombres ou des réglages :
+
+  | Clé | Contenu |
+  |---|---|
+  | `ai_enabled` | fonctions d'IA activées (`AI_ENABLED`), vrai ou faux |
+  | `ai_key_source` | origine de la clé d'IA : `instance` (`AI_API_KEY`), `users` (clés personnelles des utilisateurs) ou `none`. La clé elle-même n'est jamais envoyée |
+  | `ai_calls_30d` | nombre d'appels d'IA aboutis sur 30 jours, par fonction : `documents` (lecture de justificatifs), `chat` (assistant), `chat_tool` (outils de l'assistant), `other` |
+  | `ai_errors_30d` | nombre d'appels d'IA en erreur sur 30 jours |
+  | `users` | nombre de comptes |
+  | `linked_dossiers` | nombre de dossiers liés (indivisions) |
+  | `properties` | nombre de biens |
+  | `fiscal_years_with_liasse` | nombre d'exercices dont la liasse a été générée au moins une fois |
+  | `liasses_30d` | nombre d'exercices dont la liasse a été générée au cours des 30 derniers jours |
+  | `documents` | nombre de justificatifs joints |
+  | `mcp_tokens` | nombre de jetons d'accès MCP non expirés |
+
+  Les comptes de démonstration (bacs à sable de `/demo` et compte de démonstration
+  public) et tout ce qui leur appartient sont exclus de ces compteurs. Un compteur que la
+  base ne permet pas de calculer est simplement omis ;
+- rien d'autre : **aucun montant, aucun nom, aucune adresse, aucun e-mail, aucune donnée
+  comptable ou fiscale**, et votre **adresse IP n'est pas conservée**.
+
+Vous pouvez voir le relevé exact de votre instance avec
+`php artisan tinker --execute="dump(app(App\Services\InstanceUsageService::class)->collect())"`.
 
 C'est le **seul** flux sortant du logiciel (avec la vérification de mise à jour qui
 interroge GitHub). Pour le **désactiver complètement** :

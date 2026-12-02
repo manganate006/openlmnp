@@ -4,6 +4,17 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Modifié
+
+- **Télémétrie anonyme** : le check-in quotidien joint désormais des compteurs d'usage
+  agrégés de l'instance (objet `usage`) : fonctions d'IA activées et origine de la clé,
+  appels d'IA aboutis et en erreur sur 30 jours par fonction, nombre de comptes, de dossiers
+  liés, de biens, d'exercices avec liasse générée (total et sur 30 jours), de justificatifs
+  et de jetons MCP actifs. Uniquement des nombres : aucun montant, nom, adresse ni e-mail,
+  et les comptes de démonstration sont exclus. `TELEMETRY_ENABLED=false` coupe tout,
+  compteurs compris. Liste exacte dans `docs/INSTALLATION.md`, section « Télémétrie
+  anonyme ».
+
 ## [2.3.1] - 2026-12-02
 
 ### Corrigé

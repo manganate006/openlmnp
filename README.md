@@ -206,7 +206,7 @@ documents fiscaux. Variables principales :
 | `DOCUMENTS_VAULT_ENABLED` | Propose le coffre-fort des justificatifs (chaque utilisateur l'active ou non) | `true` |
 | `LINKED_DOSSIERS_ENABLED` | Dossiers liés, partagés entre indivisaires | `false` |
 | `FEEDBACK_ENABLED` | Invitation unique à donner son avis ; le retour reste dans votre base, rien n'est envoyé sans vous | `true` |
-| `TELEMETRY_ENABLED` | Signal quotidien anonyme (identifiant aléatoire + version) pour compter les instances installées ; aucune donnée comptable ni personnelle | `true` |
+| `TELEMETRY_ENABLED` | Signal quotidien anonyme (identifiant aléatoire, version et compteurs d'usage agrégés : nombre de comptes, de biens, de liasses générées, de justificatifs, de jetons MCP, appels d'IA par fonction, comptes de démonstration exclus) pour compter les instances installées ; aucun montant, nom, adresse ni e-mail. `false` coupe tout, compteurs compris ([détail](docs/INSTALLATION.md#télémétrie-anonyme)) | `true` |
 | `DVF_ENABLED`, `SIRENE_ENABLED`, `DPE_ENABLED`, `RENT_MAP_ENABLED`, `ADDRESS_LOOKUP_ENABLED` | Services de données publiques (voir [Fonctionnalités](#fonctionnalités)), un interrupteur chacun | `true` |
 
 ### Emails (optionnel)

@@ -206,7 +206,7 @@ documents. Main variables:
 | `DOCUMENTS_VAULT_ENABLED` | Offers the receipt vault (each user turns it on or not) | `true` |
 | `LINKED_DOSSIERS_ENABLED` | Linked files, shared between co-owners | `false` |
 | `FEEDBACK_ENABLED` | One-off invitation to give feedback; it stays in your database, nothing is sent without you | `true` |
-| `TELEMETRY_ENABLED` | Anonymous daily ping (random identifier + version) to count installed instances; no accounting or personal data | `true` |
+| `TELEMETRY_ENABLED` | Anonymous daily ping (random identifier, version and aggregated usage counters: number of accounts, properties, generated tax returns, attached receipts, MCP tokens, AI calls per feature, demo accounts excluded) to count installed instances; no amount, name, address or e-mail. `false` turns everything off, counters included ([details](docs/INSTALLATION.md#télémétrie-anonyme)) | `true` |
 | `DVF_ENABLED`, `SIRENE_ENABLED`, `DPE_ENABLED`, `RENT_MAP_ENABLED`, `ADDRESS_LOOKUP_ENABLED` | Public data services (see [Features](#features)), one switch each | `true` |
 
 ### Emails (optional)
