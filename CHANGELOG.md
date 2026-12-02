@@ -4,6 +4,8 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-02
+
 ### Corrigé
 
 - **Charges financières d'un bien habité avant d'être loué** : l'année de la mise en location,
