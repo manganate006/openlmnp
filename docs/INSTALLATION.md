@@ -660,8 +660,7 @@ par jour** un « check-in » minimal au projet :
 - rien d'autre : **aucune donnée comptable, personnelle, fiscale, ni votre adresse IP**
   n'est conservée.
 
-C'est le **seul** flux sortant du logiciel (avec la vérification de mise à jour qui
-interroge GitHub). Pour le **désactiver complètement** :
+Pour le **désactiver complètement** :
 
 ```bash
 docker run -d --name openlmnp -p 8090:8000 \
@@ -669,7 +668,7 @@ docker run -d --name openlmnp -p 8090:8000 \
   --restart unless-stopped openlmnp
 ```
 
-Aucune requête n'est alors émise. Vous pouvez aussi le rediriger vers votre propre
+Le check-in n'est alors plus envoyé. Vous pouvez aussi le rediriger vers votre propre
 collecteur avec `TELEMETRY_URL`.
 
 **Avis de sécurité.** Depuis la version 1.6.11, la réponse du check-in peut porter des
@@ -681,6 +680,23 @@ pour cela. En revanche, couper la télémétrie (`TELEMETRY_ENABLED=false`) coup
 avis : suivez alors les publications de sécurité sur
 [GitHub](https://github.com/manganate006/openlmnp/security/advisories) ou le
 [CHANGELOG](../CHANGELOG.md).
+
+### Ce qui sort de l'instance
+
+La télémétrie n'est pas le seul flux sortant. Aucune donnée comptable ne quitte
+l'instance, mais voici tout ce qu'elle peut appeler, et ce qui part :
+
+| Flux | Quand | Ce qui part | Pour le couper |
+|---|---|---|---|
+| Check-in de télémétrie (openlmnp.fr) | Une fois par jour | Identifiant aléatoire et version | `TELEMETRY_ENABLED=false` |
+| Carte des loyers de l'ANIL (data.gouv.fr) | Chaque jour à 5 h 30 | Rien : téléchargement de fichiers publics | `RENT_MAP_ENABLED=false` |
+| Valeur vénale, DVF (files.data.gouv.fr, geo.api.gouv.fr) | Au clic | La commune | `DVF_ENABLED=false` |
+| Contrôle Sirene (recherche-entreprises.api.gouv.fr) | Au clic | Le SIREN | `SIRENE_ENABLED=false` |
+| Recherche du DPE (IGN data.geopf.fr, ADEME data.ademe.fr) | Au clic | L'adresse du bien | `DPE_ENABLED=false` |
+| Autocomplétion d'adresse (IGN data.geopf.fr) | Pendant la saisie | Le début de l'adresse | `ADDRESS_LOOKUP_ENABLED=false` |
+| Mises à jour (api.github.com) | Page « Mises à jour » de l'administration | Rien d'autre que la requête | Sur une image Docker, la mise à jour automatique n'interroge jamais GitHub |
+| IA (OpenRouter, Anthropic, Mistral, Google) | Si vous l'activez avec votre clé | Les documents et questions soumis | Désactivée par défaut ; ou modèle local |
+| E-mails | Si un SMTP est configuré | Les e-mails de l'application | Ne pas configurer de SMTP |
 
 Pour surcharger une variable au lancement, utilisez `-e` :
 
