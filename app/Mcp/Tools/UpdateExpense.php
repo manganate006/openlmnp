@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
-#[Description('Met à jour une charge d\'exploitation existante. Seuls les champs fournis sont modifiés (mise à jour partielle). Le montant est en euros.')]
+#[Description('Met à jour une charge d\'exploitation existante. Seuls les champs fournis sont modifiés (mise à jour partielle). Le montant est en euros ; négatif pour une régularisation (avoir, trop-perçu remboursé).')]
 #[IsDestructive]
 class UpdateExpense extends Tool
 {
@@ -41,7 +41,8 @@ class UpdateExpense extends Tool
         $validated = $request->validate([
             'expense_id'     => 'required|integer',
             'expense_date'   => 'nullable|date_format:Y-m-d',
-            'amount'         => 'nullable|numeric|min:0',
+            // Pas de `min:0` : un montant négatif saisit une régularisation (OP 3011).
+            'amount'         => 'nullable|numeric',
             'category'       => "nullable|in:{$categoryList}",
             'description'    => 'nullable|string|max:500',
             'is_dedicated'   => 'nullable|boolean',
@@ -121,7 +122,7 @@ class UpdateExpense extends Tool
         return [
             'expense_id'     => $schema->integer()->description('Identifiant de la charge à mettre à jour')->required(),
             'expense_date'   => $schema->string()->description('Date de la charge au format Y-m-d')->nullable(),
-            'amount'         => $schema->number()->description('Montant TTC en euros')->nullable(),
+            'amount'         => $schema->number()->description('Montant TTC en euros. Négatif pour une régularisation (avoir, trop-perçu remboursé).')->nullable(),
             'category'       => $schema->string()->description('Catégorie : property_tax, insurance, energy, maintenance, supplies, platform_fees, accounting, telecom, travel, cleaning, other')->nullable(),
             'description'    => $schema->string()->description('Description de la charge')->nullable(),
             'is_dedicated'   => $schema->boolean()->description('Charge 100% dédiée à la location ou au prorata')->nullable(),

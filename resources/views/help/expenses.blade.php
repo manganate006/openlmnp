@@ -45,6 +45,10 @@
         <strong>Bon à savoir :</strong> la génération ne déborde jamais sur l'année suivante (un exercice est une année civile) et refuse d'écrire dans un exercice clôturé. Relancée deux fois, elle ne crée pas de doublon : les dates déjà occupées sont laissées telles quelles.
     </div>
 
+    <h3>Avoir ou remboursement reçu</h3>
+    <p>Vous avez reçu un <strong>avoir</strong> (facture d'énergie rectifiée, remboursement d'une assurance, trop-perçu rendu par un prestataire) ? Saisissez-le comme une charge ordinaire, mais avec un <strong>montant négatif</strong> &mdash; la même catégorie, la même date (celle de l'avoir, pas celle de la dépense initiale). Il réduit les charges déductibles de l'année où vous le recevez, sans toucher à la charge d'origine ni à vos recettes.</p>
+    <p>La ligne apparaît en orange dans la liste pour la repérer d'un coup d'œil. Si l'avoir porte de la TVA, la part déductible est elle aussi réduite.</p>
+
     <h3>Charge ou travaux ?</h3>
     <p>Les <strong>petites réparations</strong> (volet roulant, serrure, robinet, prise électrique...) sont des charges directes en catégorie « Entretien ». Elles sont déduites intégralement l'année de la dépense.</p>
     <p>En revanche, les <strong>gros travaux</strong> qui augmentent la valeur du bien (rénovation complète, isolation, nouvelle salle de bain...) doivent être enregistrés dans l'onglet <strong>Travaux</strong> du bien et sont amortis sur 10 à 15 ans.</p>

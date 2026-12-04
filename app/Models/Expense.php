@@ -155,10 +155,16 @@ class Expense extends Model
     }
 
     /**
-     * Arrondi au centime le plus proche, en entiers : `(montant × part + 5000) / 10000`.
+     * Arrondi au centime le plus proche, en entiers : `(montant × part ± 5000) / 10000`.
      * Formule identique à usageAdjustedSql(), pour qu'une somme SQL et une somme ligne à
      * ligne en PHP tombent au même centime (division entière tronquée vers zéro des deux
      * côtés, en SQLite comme en PostgreSQL).
+     *
+     * ⚠️ Le demi-centime d'arrondi doit suivre le SIGNE du produit (OP 3011, charge de
+     * régularisation négative) : l'ajouter TOUJOURS en positif arrondit « vers le haut »
+     * (vers zéro) un montant négatif au lieu de « vers le bas » (loin de zéro), d'un
+     * centime — `intdiv(-328300, 10000) = -32` au lieu de -33 attendu pour -100 € à
+     * 33,33 %. La troncature entière du quotient reste, elle, symétrique par nature.
      */
     public static function applyUsage(int $cents, ?int $bp): int
     {
@@ -166,7 +172,10 @@ class Expense extends Model
             return $cents;
         }
 
-        return intdiv($cents * $bp + intdiv(self::FULL_USE_BP, 2), self::FULL_USE_BP);
+        $product = $cents * $bp;
+        $half = intdiv(self::FULL_USE_BP, 2);
+
+        return intdiv($product + ($product >= 0 ? $half : -$half), self::FULL_USE_BP);
     }
 
     /**
@@ -187,8 +196,10 @@ class Expense extends Model
 
         $full = self::FULL_USE_BP;
         $half = intdiv($full, 2);
+        $product = "({$column} * business_use_bp)";
 
-        return "CASE WHEN business_use_bp IS NULL THEN {$column} ELSE ({$column} * business_use_bp + {$half}) / {$full} END";
+        return "CASE WHEN business_use_bp IS NULL THEN {$column} "
+            . "ELSE ({$product} + CASE WHEN {$product} >= 0 THEN {$half} ELSE -{$half} END) / {$full} END";
     }
 
     /** Saisie en pourcentage (« 30 », « 12,5 ») vers centièmes de pour cent ; vide ou 100 = NULL. */
