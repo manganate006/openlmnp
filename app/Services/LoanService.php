@@ -47,18 +47,21 @@ class LoanService
         }
 
         $startDate = $loan->start_date->copy();
-        // Pourcentage annuel, comme annual_rate ci-dessus : la division par 100
-        // manquait ici, ce qui rendait l'assurance variable 100 fois trop chère.
-        $insuranceRate = (float) ($loan->insurance_rate ?? 0) / 100;
+        $timeline = $this->insuranceTimeline($loan);
 
         for ($i = 1; $i <= $months; $i++) {
             $paymentDate = $startDate->copy()->addMonths($i);
+            $applicable = $this->insuranceAt($timeline, $paymentDate);
+
+            // Pourcentage annuel, comme annual_rate ci-dessus : la division par 100
+            // manquait ici, ce qui rendait l'assurance variable 100 fois trop chère.
+            $insuranceRate = (float) $applicable['insurance_rate'] / 100;
 
             // Assurance : fixe ou variable
-            if ($loan->insurance_type === Loan::INSURANCE_VARIABLE && $insuranceRate > 0) {
+            if ($applicable['insurance_type'] === Loan::INSURANCE_VARIABLE && $insuranceRate > 0) {
                 $monthlyInsurance = (int) round($remaining * ($insuranceRate / 12));
             } else {
-                $monthlyInsurance = $loan->insurance_monthly;
+                $monthlyInsurance = $applicable['insurance_monthly'];
             }
 
             if ($i === $months) {
@@ -90,6 +93,58 @@ class LoanService
         }
 
         return true;
+    }
+
+    /**
+     * Ligne du temps de l'assurance emprunteur (OP 3010, délégation en cours de prêt) :
+     * les colonnes propres de l'emprunt (assurance INITIALE, à `start_date`) suivies de
+     * chaque `LoanInsurancePeriod` (un CHANGEMENT, à sa `effective_date`), triées. Toujours
+     * au moins une entrée — le premier élément couvre toute la durée tant qu'aucune
+     * délégation n'a été saisie.
+     *
+     * @return list<array{effective_date: \Carbon\Carbon, insurance_type: string, insurance_monthly: int, insurance_rate: string}>
+     */
+    private function insuranceTimeline(Loan $loan): array
+    {
+        $timeline = [[
+            'effective_date' => $loan->start_date,
+            'insurance_type' => $loan->insurance_type ?? Loan::INSURANCE_FIXED,
+            'insurance_monthly' => (int) ($loan->insurance_monthly ?? 0),
+            'insurance_rate' => (string) ($loan->insurance_rate ?? '0'),
+        ]];
+
+        foreach ($loan->insurancePeriods as $period) {
+            $timeline[] = [
+                'effective_date' => $period->effective_date,
+                'insurance_type' => $period->insurance_type,
+                'insurance_monthly' => (int) $period->insurance_monthly,
+                'insurance_rate' => (string) $period->insurance_rate,
+            ];
+        }
+
+        return $timeline;
+    }
+
+    /**
+     * Entrée de la ligne du temps applicable à une date d'échéance donnée : la DERNIÈRE
+     * dont la date d'effet n'est pas postérieure (la ligne du temps est triée, et son
+     * premier élément — l'assurance initiale — couvre toujours `start_date`).
+     *
+     * @param  list<array{effective_date: \Carbon\Carbon, insurance_type: string, insurance_monthly: int, insurance_rate: string}>  $timeline
+     */
+    private function insuranceAt(array $timeline, \Carbon\Carbon $paymentDate): array
+    {
+        $applicable = $timeline[0];
+
+        foreach ($timeline as $entry) {
+            if ($entry['effective_date']->greaterThan($paymentDate)) {
+                break;
+            }
+
+            $applicable = $entry;
+        }
+
+        return $applicable;
     }
 
     public function getDeductibleInterest(Loan $loan, int $year): int

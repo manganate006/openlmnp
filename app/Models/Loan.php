@@ -152,6 +152,40 @@ class Loan extends Model
     }
 
     /**
+     * Assurance applicable AUJOURD'HUI (délégation d'assurance en cours de prêt, OP 3010) :
+     * la dernière période dont la date d'effet n'est pas dans le futur, sinon les propres
+     * colonnes de l'emprunt (aucune délégation jamais saisie). Sert à l'affichage (colonne
+     * de la liste des emprunts) — le calcul du tableau d'amortissement, lui, passe par
+     * `LoanService::insuranceTimeline()`, qui doit résoudre l'assurance applicable à
+     * CHAQUE échéance, pas seulement celle d'aujourd'hui.
+     *
+     * @return array{type: string, monthly: int, rate: string, effective_date: ?\Carbon\Carbon}
+     */
+    public function currentInsurance(): array
+    {
+        $period = $this->insurancePeriods()
+            ->where('effective_date', '<=', now()->toDateString())
+            ->orderByDesc('effective_date')
+            ->first();
+
+        if ($period === null) {
+            return [
+                'type' => $this->insurance_type ?? self::INSURANCE_FIXED,
+                'monthly' => (int) $this->insurance_monthly,
+                'rate' => (string) ($this->insurance_rate ?? '0'),
+                'effective_date' => null,
+            ];
+        }
+
+        return [
+            'type' => $period->insurance_type,
+            'monthly' => (int) $period->insurance_monthly,
+            'rate' => (string) $period->insurance_rate,
+            'effective_date' => $period->effective_date,
+        ];
+    }
+
+    /**
      * Le tableau vient-il de la banque plutôt que de notre calcul ?
      *
      * Les échéances importées portent le réel (différé, assurance dégressive,
@@ -314,5 +348,15 @@ class Loan extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(LoanPayment::class)->orderBy('month_number');
+    }
+
+    /**
+     * Changements d'assurance EN COURS DE PRÊT (délégation, OP 3010), triés par date
+     * d'effet. Ne comprend PAS l'assurance initiale : elle reste sur les colonnes propres
+     * de l'emprunt (`insurance_type`/`insurance_monthly`/`insurance_rate`).
+     */
+    public function insurancePeriods(): HasMany
+    {
+        return $this->hasMany(LoanInsurancePeriod::class)->orderBy('effective_date');
     }
 }
