@@ -171,7 +171,7 @@ class LeaseRentService
                     'tva_rate'       => $tvaRate,
                     'platform_fee'   => 0,
                     'tourist_tax'    => 0,
-                    'source'         => Income::SOURCE_DIRECT,
+                    'source'         => Income::SOURCE_LEASE_RENT,
                     'guest_name'     => $lease->tenant_name,
                 ]);
 
@@ -230,9 +230,10 @@ class LeaseRentService
      *   - un loyer RELIÉ à ce bail occupe tout son mois, quelle que soit sa date. Relancer
      *     après avoir changé le jour d'échéance ne doit pas créer un second loyer à côté
      *     du premier ;
-     *   - une recette directe saisie à la main, sans bail, n'occupe que sa date, comme une
-     *     charge pour `RecurringExpenseService`. Une recette directe un autre jour du mois
-     *     peut être autre chose qu'un loyer : on ne la prend pas pour lui.
+     *   - une recette saisie à la main, sans bail, en source « Direct » ou « Loyer (location
+     *     longue durée) », n'occupe que sa date, comme une charge pour
+     *     `RecurringExpenseService`. Une recette de ces sources un autre jour du mois peut
+     *     être autre chose qu'un loyer : on ne la prend pas pour lui.
      *
      * ⚠️ Comparaison en PHP : le cast `date` persiste `Y-m-d H:i:s`, un `whereIn` sur des
      * dates nues ne remonterait rien (voir `RecurringExpenseService::existingDates()`).
@@ -249,7 +250,8 @@ class LeaseRentService
             ])
             ->where(fn ($query) => $query
                 ->when($lease->exists, fn ($query) => $query->where('lease_id', $lease->getKey()))
-                ->orWhere(fn ($query) => $query->whereNull('lease_id')->where('source', Income::SOURCE_DIRECT)))
+                ->orWhere(fn ($query) => $query->whereNull('lease_id')
+                    ->whereIn('source', [Income::SOURCE_DIRECT, Income::SOURCE_LEASE_RENT])))
             ->get(['lease_id', 'income_date']);
 
         $months = [];

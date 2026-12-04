@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
-#[Description('Crée un revenu locatif pour un bien LMNP. Le montant est en euros (ex: 125.50). La source peut être : airbnb, booking, abritel, direct, other.')]
+#[Description('Crée un revenu locatif pour un bien LMNP. Le montant est en euros (ex: 125.50). La source peut être : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other.')]
 #[IsDestructive]
 class CreateIncome extends Tool
 {
@@ -23,7 +23,7 @@ class CreateIncome extends Tool
             'property_id'     => 'required|integer',
             'income_date'     => 'required|date_format:Y-m-d',
             'amount'          => 'required|numeric|min:0',
-            'source'          => 'required|in:airbnb,booking,abritel,direct,other',
+            'source'          => 'required|in:airbnb,booking,abritel,direct,lease_rent,other',
             'guest_name'      => 'nullable|string|max:255',
             'reservation_ref' => 'nullable|string|max:255',
             'checkin_date'    => 'nullable|date_format:Y-m-d',
@@ -90,7 +90,7 @@ class CreateIncome extends Tool
             'property_id'     => $schema->integer()->description('Identifiant du bien immobilier')->required(),
             'income_date'     => $schema->string()->description('Date du revenu au format Y-m-d (ex: 2025-03-15)')->required(),
             'amount'          => $schema->number()->description('Montant TTC en euros (ex: 125.50)')->required(),
-            'source'          => $schema->string()->description('Plateforme source : airbnb, booking, abritel, direct, other')->required(),
+            'source'          => $schema->string()->description('Plateforme ou source : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other')->required(),
             'guest_name'      => $schema->string()->description('Nom du voyageur')->nullable(),
             'reservation_ref' => $schema->string()->description('Référence de réservation')->nullable(),
             'checkin_date'    => $schema->string()->description('Date d\'arrivée au format Y-m-d')->nullable(),

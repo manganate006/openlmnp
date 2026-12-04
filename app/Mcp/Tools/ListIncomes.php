@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Liste les recettes locatives de l\'utilisateur avec filtres optionnels par bien, bail, année et plateforme (airbnb, booking, abritel, direct, other). Retourne les montants en euros avec TVA, frais de plateforme et taxe de séjour ; pour un loyer généré depuis un bail, l\'identifiant du bail, la part de charges comprise dans le montant et la date d\'encaissement.')]
+#[Description('Liste les recettes locatives de l\'utilisateur avec filtres optionnels par bien, bail, année et plateforme ou source (airbnb, booking, abritel, direct, lease_rent, other). Retourne les montants en euros avec TVA, frais de plateforme et taxe de séjour ; pour un loyer généré depuis un bail, l\'identifiant du bail, la part de charges comprise dans le montant et la date d\'encaissement.')]
 #[IsReadOnly]
 class ListIncomes extends Tool
 {
@@ -98,7 +98,7 @@ class ListIncomes extends Tool
         return [
             'property_id' => $schema->integer()->description('Filtrer par identifiant de bien (optionnel)'),
             'year'        => $schema->integer()->description('Filtrer par année fiscale, ex: 2024 (optionnel)'),
-            'source'      => $schema->string()->description('Filtrer par plateforme : airbnb, booking, abritel, direct, other (optionnel)'),
+            'source'      => $schema->string()->description('Filtrer par plateforme ou source : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other (optionnel)'),
             'lease_id'    => $schema->integer()->description('Filtrer sur les loyers générés depuis un bail, par son identifiant (voir list_leases, optionnel)'),
         ];
     }

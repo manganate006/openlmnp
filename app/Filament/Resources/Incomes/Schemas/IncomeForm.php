@@ -65,7 +65,11 @@ class IncomeForm
                             ->label('Encaissé le')
                             ->displayFormat('d/m/Y')
                             ->helperText('Pour mémoire. Aucun calcul ne la lit : la recette compte à sa date, celle de l\'échéance pour un loyer.')
-                            ->visible(fn (callable $get): bool => $get('source') === Income::SOURCE_DIRECT),
+                            ->visible(fn (callable $get): bool => in_array(
+                                $get('source'),
+                                [Income::SOURCE_DIRECT, Income::SOURCE_LEASE_RENT],
+                                true,
+                            )),
                         Grid::make(3)->schema([
                             TextInput::make('amount')
                                 ->label(fn (callable $get) => static::isPropertyTvaLiable($get('property_id')) ? 'Montant loyer TTC' : 'Montant loyer')

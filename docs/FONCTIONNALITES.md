@@ -195,10 +195,13 @@ de saisir le loyer douze fois.
   Les mois d'entrée et de sortie ne sont **pas** générés, leur montant dépend du bail : l'aperçu
   les nomme et ils se saisissent à la main. Relancer ne crée pas de doublon et ne touche pas un
   loyer corrigé à la main ; un exercice clôturé est refusé
-- **Chaque loyer est une recette ordinaire, charges comprises** (ligne 218 du 2033-B) ; les
-  dépenses réelles restent dans *Charges*. La part de charges et une date d'encaissement
-  facultative sont gardées sur la recette, pour mémoire seulement : aucun calcul ne les lit
-- **MCP** : outil `list_leases`, et `list_incomes` se filtre par bail
+- **Chaque loyer est une recette ordinaire, charges comprises** (ligne 218 du 2033-B), source
+  dédiée « Loyer (location longue durée) » ; les dépenses réelles restent dans *Charges*, qu'elles
+  soient ou non remboursées par le locataire. La part de charges et une date d'encaissement
+  facultative sont gardées sur la recette, pour mémoire seulement : aucun calcul ne les lit. Une
+  régularisation annuelle de charges se saisit comme une recette supplémentaire de l'année où elle
+  est appelée. Le dépôt de garantie n'est pas une recette, sauf la part définitivement conservée
+- **MCP** : outil `list_leases`, et `list_incomes` se filtre par bail ou par source
 
 ## Charges et pièces justificatives
 
