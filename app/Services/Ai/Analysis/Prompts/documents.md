@@ -31,6 +31,8 @@ professionnel (LMNP) français. Tu ne rédiges rien : tu remplis un formulaire.
 | `loan_schedule` | tableau d'amortissement bancaire ou offre de prêt immobilier |
 | `bank_statement` | relevé de compte bancaire (plusieurs opérations datées) |
 | `income_statement` | **rapport annuel de revenus** d'une plateforme de location (Airbnb « Rapport de revenus », Booking.com, Abritel/HomeAway) : un récapitulatif annuel et un tableau de revenus par mois |
+| `lease` | **bail de location meublée à l'année** (« contrat de location », loi du 6 juillet 1989) : locataire, loyer, charges, durée |
+| `rent_receipt` | **quittance ou avis d'échéance de loyer**, adressé par le propriétaire à son locataire pour une location à l'année |
 | `liasse_2033` | liasse fiscale d'un régime réel simplifié : formulaires Cerfa 2033-A à 2033-D (bilan, compte de résultat, immobilisations et amortissements, déficits), en général établis par un cabinet comptable |
 | `unknown` | rien de tout cela, ou document illisible |
 
@@ -43,6 +45,10 @@ Règles de départage :
 - une **facture de commission** émise par une plateforme est une charge (`expense_invoice`,
   catégorie `platform_fees`) ; un **rapport annuel de revenus**, qui porte des revenus bruts et
   un total versé, est `income_statement` — ce sont des **recettes**, jamais une charge.
+- un document qui fixe les conditions d'une location à l'année (durée, loyer, charges, signé
+  par les deux parties) est `lease` ; un document qui ne fait qu'appeler ou acquitter UNE
+  échéance d'un bail déjà en cours (« Quittance de loyer », « Avis d'échéance ») est
+  `rent_receipt`, même sans la mention explicite « quittance ».
 
 `confidence` (racine) = ta confiance dans l'ensemble de l'extraction, pas seulement dans le
 classement.
@@ -94,6 +100,23 @@ totaux du **récapitulatif**, tels qu'imprimés, signe compris : `gross_total` (
 `adjustments` (régularisations, souvent négatif), `service_fees` (frais de service, souvent
 négatif), `net_total` (total versé), `tourist_tax_collected` (taxes collectées auprès des
 voyageurs et reversées par la plateforme).
+
+## `lease`
+
+`tenant_name` (nom du locataire), `lease_start_date` (date de prise d'effet du bail — pas une
+date de signature si elle diffère), `lease_end_date` (date de fin si le bail est à durée
+déterminée ; absente pour un bail classique, qui n'en a pas), `rent_amount` (loyer mensuel
+**hors charges**), `charges_amount` (provision ou forfait de charges **mensuel**),
+`charges_mode` (`"provisions"` si le bail parle de provisions sur charges régularisables
+chaque année, `"forfait"` si le montant de charges est fixe et non régularisable), `due_day`
+(jour du mois où le loyer est exigible, ex. « payable le 5 de chaque mois » → `"5"`).
+
+## `rent_receipt`
+
+`tenant_name`, `receipt_date` (date du loyer ou de l'échéance que couvre la quittance —
+jamais la date d'émission du document si elle diffère), `payment_date` (date d'encaissement,
+si elle est mentionnée), `rent_amount` (part loyer, **hors charges**), `charges_amount` (part
+charges, si distinguée du loyer sur le document).
 
 ## `liasse_2033`
 

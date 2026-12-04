@@ -425,6 +425,8 @@ validez.
 | Attestation d'assurance | Charge annuelle en catégorie « Assurance » |
 | Tableau d'amortissement bancaire (ou offre de prêt qui le contient) | L'emprunt, **toutes ses échéances réelles** et ses frais d'emprunt quand le document les indique |
 | Relevé bancaire | Les opérations, à cocher une à une, déjà classées et catégorisées |
+| Bail de location à l'année | Le bail (locataire, dates, loyer, charges, jour d'échéance), à créer dans *Baux* |
+| Quittance de loyer | Une recette, rattachée automatiquement au bail actif sur le bien à cette date s'il y en a un |
 
 Points d'attention traités :
 

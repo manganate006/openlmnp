@@ -5,6 +5,7 @@ namespace App\Services\Ai;
 use App\Models\Expense;
 use App\Models\Furniture;
 use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Loan;
 use App\Models\LoanPayment;
 use App\Models\Property;
@@ -139,13 +140,53 @@ class DocumentAnalysisService
             return $analysis;
         }
 
+        // Une quittance se rattache au bail actif sur le bien à sa date, s'il y en a
+        // un (OP 1176) — avant le dédoublonnage générique, pour que `lease_id` soit
+        // déjà dans `values` quand l'écran de relecture se construit.
+        if ($analysis->entity() === 'income') {
+            $analysis = $this->matchLeaseForReceipt($analysis, $property);
+        }
+
         return $analysis
             ->withDuplicate($this->duplicates->find(
                 $analysis->entity(),
                 $property->id,
                 $analysis->values['amount'] ?? null,
-                $analysis->values['expense_date'] ?? $analysis->values['purchase_date'] ?? $analysis->values['work_date'] ?? null,
+                $analysis->values['expense_date'] ?? $analysis->values['purchase_date'] ?? $analysis->values['work_date'] ?? $analysis->values['income_date'] ?? null,
             ));
+    }
+
+    /**
+     * Rattache une quittance au bail actif sur le bien à sa date (OP 1176).
+     *
+     * Hors du Normalizer, volontairement : lui ne lit jamais la base, et deux baux
+     * du même bien ne peuvent de toute façon pas se chevaucher (`Lease::assertValid()`)
+     * — au plus un candidat, jamais une devinette entre plusieurs.
+     */
+    private function matchLeaseForReceipt(AnalysisResult $analysis, Property $property): AnalysisResult
+    {
+        $date = $analysis->values['income_date'] ?? null;
+
+        if ($date === null) {
+            return $analysis;
+        }
+
+        $day = CarbonImmutable::parse($date);
+
+        $lease = Lease::withoutGlobalScopes()
+            ->where('property_id', $property->id)
+            ->get()
+            ->first(fn (Lease $candidate) => $candidate->isActiveOn($day));
+
+        if ($lease === null) {
+            return $analysis->withWarnings([...$analysis->warnings,
+                'Aucun bail actif sur ce bien à cette date : la recette n\'est rattachée à aucun bail, renseignez-le si besoin.']);
+        }
+
+        return $analysis->withValues([
+            'lease_id' => $lease->id,
+            'guest_name' => $analysis->values['guest_name'] ?: $lease->tenant_name,
+        ]);
     }
 
     /**
@@ -404,6 +445,8 @@ class DocumentAnalysisService
                 'loan' => $this->createLoan($result, $userValues),
                 'statement' => $this->createFromStatement($result, $userValues),
                 'earnings' => $this->createIncomes($result, $userValues),
+                'lease' => $this->createLease($userValues),
+                'income' => $this->createRentReceipt($userValues),
                 default => $this->createExpense($userValues),
             };
 
@@ -413,6 +456,28 @@ class DocumentAnalysisService
 
             return $created;
         });
+    }
+
+    /**
+     * Un bail (OP 1176) : `Lease::assertValid()` (chevauchement, bornes, montants)
+     * reste le dernier rempart, comme pour toute saisie manuelle — `confirm()` le
+     * capture déjà dans son `catch (\Throwable)` générique.
+     */
+    private function createLease(array $values): Lease
+    {
+        return Lease::create($this->only($values, [
+            'property_id', 'tenant_name', 'start_date', 'end_date', 'rent_amount',
+            'charges_amount', 'charges_mode', 'due_day',
+        ]));
+    }
+
+    /** Une quittance (OP 1176) : une recette de bail, rattachée si un bail a été trouvé. */
+    private function createRentReceipt(array $values): Income
+    {
+        return Income::create($this->only($values, [
+            'property_id', 'lease_id', 'income_date', 'paid_date', 'amount',
+            'charges_amount', 'tva_rate', 'source', 'guest_name',
+        ]));
     }
 
     private function createExpense(array $values): Expense
@@ -756,6 +821,8 @@ class DocumentAnalysisService
             'loan' => 'emprunts',
             'statement' => 'releves',
             'earnings' => 'recettes',
+            'lease' => 'baux',
+            'income' => 'recettes',
             'reprise' => 'reprise',
             default => 'pieces-comptables',
         };

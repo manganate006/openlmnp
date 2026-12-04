@@ -3,6 +3,8 @@
 use App\Enums\TvaRate;
 use App\Models\Expense;
 use App\Models\Furniture;
+use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\Ai\Analysis\Normalizer;
@@ -684,4 +686,85 @@ it('ne compte pas deux fois un mois répété par un saut de page', function () 
     expect($r->rows)->toHaveCount(9)
         ->and(collect($r->rows)->where('month', 5))->toHaveCount(1)
         ->and(collect($r->rows)->sum('amount'))->toBe(1358050);
+});
+
+// =============================================================================
+// Bail et quittance (OP 1176, discussion #15)
+// =============================================================================
+
+it('extrait un bail avec ses montants en centimes et son entité dédiée', function () {
+    $r = $this->normalizer->normalize(reponseModele([
+        'tenant_name' => 'Camille Martin',
+        'lease_start_date' => '01/01/2026',
+        'rent_amount' => '650.00',
+        'charges_amount' => '50.00',
+        'charges_mode' => 'provisions',
+        'due_day' => '5',
+    ], 'lease'), $this->property);
+
+    expect($r->entity())->toBe('lease')
+        ->and($r->values['tenant_name'])->toBe('Camille Martin')
+        ->and($r->values['start_date'])->toBe('2026-01-01')
+        ->and($r->values['end_date'])->toBeNull()
+        ->and($r->values['rent_amount'])->toBe(65000)
+        ->and($r->values['charges_amount'])->toBe(5000)
+        ->and($r->values['charges_mode'])->toBe(Lease::CHARGES_PROVISIONS)
+        ->and($r->values['due_day'])->toBe(5);
+});
+
+it('reconnaît un forfait de charges au bail, sans régularisation', function () {
+    $r = $this->normalizer->normalize(reponseModele([
+        'rent_amount' => '650.00',
+        'charges_mode' => 'forfait',
+    ], 'lease'), $this->property);
+
+    expect($r->values['charges_mode'])->toBe(Lease::CHARGES_FLAT);
+});
+
+it('ramène le jour d\'échéance du bail au 1er sans avertir quand il est simplement absent', function () {
+    $r = $this->normalizer->normalize(reponseModele(['rent_amount' => '650.00'], 'lease'), $this->property);
+
+    expect($r->values['due_day'])->toBe(1)
+        ->and(collect($r->warnings)->filter(fn ($w) => str_contains($w, 'échéance')))->toBeEmpty();
+});
+
+it('ramène le jour d\'échéance du bail au 1er et avertit quand la valeur lue est hors de 1-31', function () {
+    $r = $this->normalizer->normalize(reponseModele(['rent_amount' => '650.00', 'due_day' => '32'], 'lease'), $this->property);
+
+    expect($r->values['due_day'])->toBe(1)
+        ->and(collect($r->warnings)->filter(fn ($w) => str_contains($w, 'échéance')))->not->toBeEmpty();
+});
+
+it('n\'invente pas de loyer illisible sur un bail', function () {
+    $r = $this->normalizer->normalize(reponseModele([
+        'tenant_name' => 'Camille Martin',
+    ], 'lease'), $this->property);
+
+    expect($r->values['rent_amount'])->toBeNull();
+});
+
+it('extrait une quittance en recette de bail, loyer et charges additionnés', function () {
+    $r = $this->normalizer->normalize(reponseModele([
+        'tenant_name' => 'Camille Martin',
+        'receipt_date' => '05/03/2026',
+        'payment_date' => '03/03/2026',
+        'rent_amount' => '650.00',
+        'charges_amount' => '50.00',
+    ], 'rent_receipt'), $this->property);
+
+    expect($r->entity())->toBe('income')
+        ->and($r->values['income_date'])->toBe('2026-03-05')
+        ->and($r->values['paid_date'])->toBe('2026-03-03')
+        ->and($r->values['amount'])->toBe(70000)
+        ->and($r->values['charges_amount'])->toBe(5000)
+        ->and($r->values['source'])->toBe(Income::SOURCE_LEASE_RENT)
+        ->and($r->values['guest_name'])->toBe('Camille Martin');
+});
+
+it('laisse le montant d\'une quittance illisible à null plutôt que d\'inventer un loyer nul', function () {
+    $r = $this->normalizer->normalize(reponseModele([
+        'receipt_date' => '05/03/2026',
+    ], 'rent_receipt'), $this->property);
+
+    expect($r->values['amount'])->toBeNull();
 });

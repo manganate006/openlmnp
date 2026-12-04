@@ -27,6 +27,10 @@ final class AnalysisResult
         'loan_schedule' => 'loan',
         'bank_statement' => 'statement',
         'income_statement' => 'earnings',
+        // Bail et quittance (OP 1176, discussion #15) : un bail propose un VRAI bail,
+        // une quittance une recette — jamais la même entité qu'une facture.
+        'lease' => 'lease',
+        'rent_receipt' => 'income',
         // La liasse ne crée AUCUNE écriture : elle pré-remplit l'assistant de
         // reprise, qui a sa propre relecture. apply() la refuse.
         'liasse_2033' => 'reprise',
@@ -89,6 +93,18 @@ final class AnalysisResult
     public function withDuplicate(?array $duplicate): self
     {
         return $this->with(['duplicate' => $duplicate]);
+    }
+
+    /**
+     * Copie avec des valeurs FUSIONNÉES (jamais remplacées entièrement) — sert au
+     * rattachement automatique du bail d'une quittance, calculé après coup car il
+     * exige une lecture en base que le Normalizer, lui, ne fait jamais.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function withValues(array $values): self
+    {
+        return $this->with(['values' => [...$this->values, ...$values]]);
     }
 
     /** Copie avec le fichier en attente rattaché. */

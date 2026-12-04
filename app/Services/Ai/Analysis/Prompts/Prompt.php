@@ -30,6 +30,8 @@ final class Prompt
         'loan_schedule',
         'bank_statement',
         'income_statement',
+        'lease',
+        'rent_receipt',
         'liasse_2033',
         'unknown',
     ];

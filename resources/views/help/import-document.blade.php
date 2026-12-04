@@ -39,6 +39,8 @@
         <li data-icon="&#x1F3DB;"><strong>Taxe foncière et assurance</strong> — année, montant, échéance</li>
         <li data-icon="&#x1F3E6;"><strong>Tableau d'amortissement</strong> — vos échéances réelles remplacent le tableau théorique de l'emprunt et sont protégées de tout recalcul automatique</li>
         <li data-icon="&#x1F4CB;"><strong>Relevé bancaire</strong> — les opérations sont proposées une à une, déjà classées ; celles déjà saisies sont décochées. L'IBAN n'est jamais conservé en entier</li>
+        <li data-icon="&#x1F511;"><strong>Bail de location</strong> &mdash; locataire, dates, loyer, charges et jour d'échéance sont relus avant de créer le bail dans <strong>Baux</strong>, exactement comme une saisie manuelle.</li>
+        <li data-icon="&#x1F4C3;"><strong>Quittance de loyer</strong> &mdash; crée une recette rattachée automatiquement au bail actif sur le bien à cette date, si vous en avez saisi un ; sinon, c'est une recette ordinaire, à rattacher vous-même.</li>
     </ul>
 
     <h3>Quota et coût</h3>

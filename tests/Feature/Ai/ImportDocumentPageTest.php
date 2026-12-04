@@ -4,6 +4,8 @@ use App\Filament\Pages\ImportDocument;
 use App\Models\AiUsageLog;
 use App\Models\Document;
 use App\Models\Expense;
+use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -775,4 +777,56 @@ it('confirme un relevé bancaire — le chemin que rien ne couvrait', function (
         ->assertHasNoErrors();
 
     expect(\App\Models\Expense::count() + \App\Models\Income::count())->toBeGreaterThan(0);
+});
+
+// =============================================================================
+// Bail et quittance (OP 1176, discussion #15)
+// =============================================================================
+
+it('propose le bail et la quittance dans le sélecteur de type', function () {
+    expect(ImportDocument::typeOptions())->toHaveKeys(['lease', 'rent_receipt']);
+});
+
+it('confirme un bail et crée le contrat — le chemin que rien ne couvrait', function () {
+    // ⚠️ Même piège que le relevé bancaire ci-dessus : `lease` DOIT avoir sa propre
+    // branche dans AnalysisPreview::fieldsFor(), sans quoi l'entité tombe dans
+    // ExpenseForm::fields() et confirm() échoue en silence sur des champs absents.
+    faireRepondreLIa('bail');
+    $chemin = deposerDansLaPage($this->user);
+
+    Livewire::test(ImportDocument::class)
+        ->set('data.property_id', $this->property->id)
+        ->set('data.file', $chemin)
+        ->call('analyze')
+        ->call('confirm')
+        ->assertHasNoErrors();
+
+    expect(Lease::count())->toBe(1)
+        ->and(Lease::first()->tenant_name)->toBe('Camille Martin');
+});
+
+it('confirme une quittance et crée la recette, rattachée au bail actif', function () {
+    $lease = Lease::create([
+        'property_id' => $this->property->id,
+        'tenant_name' => 'Camille Martin',
+        'start_date' => '2026-01-01',
+        'rent_amount' => 65000,
+        'charges_amount' => 5000,
+        'charges_mode' => Lease::CHARGES_PROVISIONS,
+        'due_day' => 5,
+    ]);
+
+    faireRepondreLIa('quittance');
+    $chemin = deposerDansLaPage($this->user);
+
+    Livewire::test(ImportDocument::class)
+        ->set('data.property_id', $this->property->id)
+        ->set('data.file', $chemin)
+        ->call('analyze')
+        ->assertSee('Bail')
+        ->call('confirm')
+        ->assertHasNoErrors();
+
+    expect(Income::count())->toBe(1)
+        ->and(Income::first()->lease_id)->toBe($lease->id);
 });
