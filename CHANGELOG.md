@@ -4,6 +4,51 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-04
+
+### Ajouté
+
+- **Changement d'assurance emprunteur en cours de prêt** : une délégation d'assurance (ou tout
+  changement de contrat) se déclare avec sa date d'effet, par le bouton **« Changements
+  d'assurance »** de la page de détail d'un emprunt. Le tableau d'amortissement applique à chaque
+  échéance l'assurance en vigueur à sa date, puis les exercices en cours sont recalculés ; un
+  exercice clôturé n'est jamais modifié. Le bouton n'apparaît pas pour un tableau importé de la
+  banque, qui fait foi.
+- **Régularisation négative d'une charge** : un avoir ou un remboursement se saisit comme une
+  charge de montant négatif, dans sa catégorie d'origine. Il diminue les charges de l'exercice
+  (ce n'est pas une recette) et passe au FEC au **crédit** du compte de charge, en montant
+  positif comme l'exige le format. Les outils MCP `create_expense` et `update_expense`
+  l'acceptent aussi.
+- **Frais d'emprunt lus par l'analyse IA** d'une offre de prêt, à relire avant enregistrement
+  comme le reste. Un simple tableau d'amortissement bancaire ne les imprime presque jamais :
+  le champ reste alors vide plutôt qu'inventé.
+- **Liste des emprunts** : deux colonnes, « Assurance » (celle qui s'applique aujourd'hui) et
+  « Frais d'emprunt », masquables comme les autres.
+
+### Modifié
+
+- **Affichage sur téléphone** : les tableaux larges défilent dans leur cadre au lieu de
+  déborder de l'écran, les colonnes secondaires des listes se masquent sur petit écran, les
+  grilles se replient sur une colonne, les textes trop petits sont agrandis et les graphiques
+  gardent une hauteur lisible. Les actions de ligne des emprunts et des exercices sont
+  regroupées derrière le menu **⋮**, comme celles des charges.
+
+### Corrigé
+
+- **Prorata de première année arrondi au centime** au lieu d'être tronqué : un meuble de
+  1 200 € sur 5 ans mis en service le 15 décembre amortit 11,18 € la première année, et non
+  11,17 €. Le total amorti ne change pas. Pour recaler les exercices en brouillon déjà calculés :
+  `php artisan openlmnp:repair-orphan-fiscal-years --fix` (les exercices clôturés restent en
+  l'état).
+- **FEC d'une charge négative** : l'écriture portait un débit négatif, ce que le format du FEC
+  n'admet pas. Au passage, la TVA négative n'était pas écrite et la part d'usage d'un montant
+  négatif s'arrondissait du mauvais côté.
+- Le filtre des emprunts en cours ne fonctionnait qu'avec MySQL ; il marche désormais avec
+  SQLite et PostgreSQL.
+
+Merci à [@stuckert5](https://github.com/stuckert5) pour le signalement détaillé de l'issue #27,
+à l'origine de la v2.3.1 et des trois premières nouveautés de cette version.
+
 ## [2.3.1] - 2026-12-02
 
 ### Corrigé

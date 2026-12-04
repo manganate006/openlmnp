@@ -63,10 +63,12 @@ class LoansTable
                             ? $current['rate'] . ' %/an'
                             : number_format($current['monthly'] / 100, 2, ',', ' ') . ' €/mois';
                     })
+                    ->visibleFrom('lg')
                     ->toggleable(),
                 TextColumn::make('fees_amount')
                     ->label('Frais d\'emprunt')
                     ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 2, ',', ' ') . ' €' : '—')
+                    ->visibleFrom('lg')
                     ->toggleable()
                     ->sortable(),
                 IconColumn::make('is_dedicated')

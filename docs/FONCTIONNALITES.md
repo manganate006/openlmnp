@@ -167,6 +167,8 @@ seul logement loué.
   emprunt marqué **dédié** (finance exclusivement le logement loué, ex : prêt travaux d'un
   studio indépendant), déduit alors à 100 %
 - Assurance emprunteur optionnellement déductible
+- **Changement d'assurance en cours de prêt** (délégation) : chaque changement se déclare avec
+  sa date d'effet et le tableau applique à chaque échéance l'assurance alors en vigueur
 
 ## Recettes et import CSV Airbnb / Booking
 
@@ -209,6 +211,9 @@ de saisir le loyer douze fois.
   année — chacune reste une charge à part entière, au montant ajustable et avec son propre
   justificatif. La génération ne déborde pas sur l'exercice suivant, refuse un exercice
   clôturé et ne crée jamais de doublon
+- **Régularisation négative** : un avoir ou un remboursement se saisit comme une charge de
+  montant négatif, qui diminue les charges de l'exercice et passe au crédit du compte de charge
+  dans le FEC
 - **Pièces justificatives** : dépôt de fichiers (PDF, JPG, PNG) attachés aux charges,
   travaux et mobilier ; export groupé des justificatifs d'un exercice
 
@@ -415,7 +420,7 @@ validez.
 | Facture de travaux | Date, montant, durée d'amortissement selon la nature des travaux |
 | Avis de taxe foncière ou de CFE | Charge annuelle en catégorie « Taxe foncière » |
 | Attestation d'assurance | Charge annuelle en catégorie « Assurance » |
-| Tableau d'amortissement bancaire | L'emprunt et **toutes ses échéances réelles** |
+| Tableau d'amortissement bancaire (ou offre de prêt qui le contient) | L'emprunt, **toutes ses échéances réelles** et ses frais d'emprunt quand le document les indique |
 | Relevé bancaire | Les opérations, à cocher une à une, déjà classées et catégorisées |
 
 Points d'attention traités :
