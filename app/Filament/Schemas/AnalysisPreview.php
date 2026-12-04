@@ -248,9 +248,11 @@ class AnalysisPreview
                 ->options(Loan::insuranceTypeLabels())
                 ->default(Loan::INSURANCE_FIXED)
                 ->required(),
-            // Les frais d'emprunt (dossier, courtage, caution) ne figurent pas dans le
-            // tableau d'amortissement : l'extraction IA ne les détecte pas. Champs laissés
-            // à 0/vide par défaut, à l'utilisateur de les compléter s'il en a payé.
+            // Les frais d'emprunt (dossier, courtage, caution) figurent rarement dans un
+            // simple tableau d'amortissement bancaire — en revanche une OFFRE DE PRÊT les
+            // imprime en général en toutes lettres, et le Normalizer les reprend alors
+            // (OP 2872). Champs laissés à 0/vide par défaut quand le document ne les porte
+            // pas, à l'utilisateur de les compléter s'il en a payé.
             Grid::make(2)->schema([
                 TextInput::make('fees_amount')
                     ->label('Frais d\'emprunt')
@@ -260,7 +262,7 @@ class AnalysisPreview
                     ->default(0)
                     ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : '0')
                     ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
-                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Frais de dossier, courtage, part non restituable d\'une caution. Absents du tableau d\'amortissement, à ressaisir ici si vous en avez payé.'),
+                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Frais de dossier, courtage, part non restituable d\'une caution. Repris automatiquement si l\'offre de prêt les mentionne, sinon à saisir ici.'),
                 DatePicker::make('fees_paid_on')
                     ->label('Date de paiement des frais')
                     ->displayFormat('d/m/Y')

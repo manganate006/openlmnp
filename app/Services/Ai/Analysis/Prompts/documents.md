@@ -73,6 +73,15 @@ tout autre nom est ignoré. N'ajoute que les champs présents dans le document.
 sépare), `insurance_monthly`, `insurance_rate`, `insurance_type` (`"fixed"` si l'assurance est
 un montant mensuel constant, `"variable"` si elle est un taux sur le capital restant dû).
 
+`fees_amount` : le total des frais de dossier, de courtage et de la part NON restituable
+d'une caution (jamais la part qui sera rendue en fin de prêt). Une offre de prêt les imprime
+en général en toutes lettres (« Frais de dossier », « Commission de courtage ») ; un simple
+tableau d'amortissement bancaire ne les porte en général pas — laisse alors le champ absent,
+`"0"` serait un montant inventé. Si plusieurs frais distincts apparaissent, additionne-les en
+un seul `fees_amount` : le formulaire n'a qu'un champ.
+`fees_paid_date` : la date de paiement de ces frais, en général celle du déblocage des fonds
+ou de la signature de l'offre — absente si tu ne peux pas la distinguer de `first_payment_date`.
+
 ## `bank_statement`
 
 `bank_name`, `period_start`, `period_end`, `iban_last4` (**les 4 derniers chiffres
