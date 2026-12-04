@@ -204,3 +204,47 @@ it('keeps the payment date as information only', function () {
     expect($income->fresh()->paid_date->format('Y-m-d'))->toBe('2025-01-09')
         ->and($income->fresh()->income_date->format('Y-m-d'))->toBe('2025-01-05');
 });
+
+// =============================================================================
+// Rappel de révision IRL (OP 1178, discussion #15)
+// =============================================================================
+
+it('signals an IRL review within 30 days before the lease anniversary', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2025-03-10']);
+
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2026-02-10')))->toBeTrue();
+});
+
+it('signals an IRL review within 30 days after the lease anniversary', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2025-03-10']);
+
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2026-04-09')))->toBeTrue();
+});
+
+it('says nothing more than 30 days from the lease anniversary', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2025-03-10']);
+
+    // L'anniversaire tombe le 10/03 : 31 jours avant comme après, hors fenêtre.
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2026-02-07')))->toBeFalse()
+        ->and($lease->irlReviewDueSoon(CarbonImmutable::parse('2026-04-11')))->toBeFalse();
+});
+
+it('clamps the IRL anniversary to the last day of a shorter month, as the due date does', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2024-01-31']);
+
+    // 2025 n'est pas bissextile : l'anniversaire du 31 janvier tombe le 28 février.
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2025-02-28')))->toBeTrue();
+});
+
+it('says nothing once the lease has ended', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2024-03-10', 'end_date' => '2025-06-30']);
+
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2026-03-10')))->toBeFalse();
+});
+
+it('says nothing before the lease has even started', function () {
+    $lease = leaseFor($this->property, ['start_date' => '2026-03-10']);
+
+    // Pas d'anniversaire avant la première année du bail.
+    expect($lease->irlReviewDueSoon(CarbonImmutable::parse('2025-03-10')))->toBeFalse();
+});

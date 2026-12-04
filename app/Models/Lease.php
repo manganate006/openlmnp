@@ -100,6 +100,56 @@ class Lease extends Model
     }
 
     /**
+     * Une révision IRL est-elle à prévoir (OP 1178) ? Fenêtre de 30 jours avant ou
+     * après la date anniversaire du bail — l'article 17-1 de la loi du 6 juillet 1989
+     * laisse un an au bailleur pour la demander, mais un rappel permanent n'en serait
+     * plus un : il ne doit apparaître qu'autour de la date, comme l'alerte DPE.
+     *
+     * Aucun calcul d'indice ici : seulement un rappel, jamais un appel réseau
+     * automatique — c'est à l'utilisateur de relever l'IRL applicable.
+     */
+    public function irlReviewDueSoon(?CarbonInterface $today = null): bool
+    {
+        $today = CarbonImmutable::parse($today ?? CarbonImmutable::now())->startOfDay();
+
+        if ($this->endDay() !== null && $this->endDay()->lessThan($today)) {
+            return false;
+        }
+
+        // ⚠️ `diffInDays()` est SIGNÉ par défaut dans cette version de Carbon
+        // (`absolute: false`) : sans le préciser, un candidat déjà passé rendrait un
+        // écart négatif, toujours <= 30, et la fenêtre « après » ne se fermerait jamais.
+        return $this->anniversaryCandidates($today)
+            ->contains(fn (CarbonImmutable $date) => $today->diffInDays($date, absolute: true) <= 30);
+    }
+
+    /**
+     * Les trois occurrences possibles de la date anniversaire autour d'aujourd'hui,
+     * bornées par le début du bail — un bail signé il y a six mois n'a pas encore eu
+     * d'anniversaire l'an dernier.
+     *
+     * @return \Illuminate\Support\Collection<int, CarbonImmutable>
+     */
+    private function anniversaryCandidates(CarbonImmutable $today): \Illuminate\Support\Collection
+    {
+        return collect([$today->year - 1, $today->year, $today->year + 1])
+            ->map(fn (int $year) => $this->anniversaryInYear($year))
+            ->filter(fn (CarbonImmutable $date) => $date->greaterThanOrEqualTo($this->startDay()));
+    }
+
+    /**
+     * La date anniversaire du bail pour une année donnée, ramenée au dernier jour du
+     * mois s'il est plus court — même clampage que `LeaseRentService::dueDate()`.
+     */
+    private function anniversaryInYear(int $year): CarbonImmutable
+    {
+        $start = $this->startDay();
+        $first = CarbonImmutable::create($year, $start->month, 1)->startOfDay();
+
+        return $first->setDay(min($start->day, $first->daysInMonth));
+    }
+
+    /**
      * Les autres baux du même bien dont la période croise celle-ci, bornes comprises.
      *
      * Le chevauchement le plus probable n'est pas une colocation : c'est un nouveau bail

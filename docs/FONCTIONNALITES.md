@@ -198,6 +198,9 @@ de saisir le loyer douze fois.
 - **Chaque loyer est une recette ordinaire, charges comprises** (ligne 218 du 2033-B) ; les
   dépenses réelles restent dans *Charges*. La part de charges et une date d'encaissement
   facultative sont gardées sur la recette, pour mémoire seulement : aucun calcul ne les lit
+- **Rappel de révision IRL** : un mois avant comme un mois après la date anniversaire du bail,
+  un bandeau d'alerte invite à vérifier l'indice de référence des loyers. Rien n'est calculé ni
+  relevé automatiquement, aucun appel réseau : c'est un simple rappel
 - **MCP** : outil `list_leases`, et `list_incomes` se filtre par bail
 
 ## Charges et pièces justificatives
