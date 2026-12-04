@@ -32,7 +32,7 @@
     <p>Si un emprunt finance <strong>exclusivement</strong> le logement loué (ex : prêt travaux du studio indépendant, distinct du prêt de la résidence principale), cochez <strong>« Emprunt dédié à ce logement »</strong> &mdash; les intérêts et l'assurance sont alors déduits à 100 %, sans quote-part. Un emprunt qui finance l'achat de toute la propriété reste proratisé.</p>
 
     <h3>Tableau d'amortissement</h3>
-    <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail en cliquant sur un emprunt.</p>
+    <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail par l'action <strong>« Détail »</strong> du menu <strong>⋮</strong>, en bout de ligne de l'emprunt.</p>
 
     <div class="ctx-tip">
         <strong>Astuce :</strong> Les intérêts sont plus élevés en début de prêt, ce qui maximise la déduction fiscale les premières années.

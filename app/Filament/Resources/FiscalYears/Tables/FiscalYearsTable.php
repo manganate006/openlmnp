@@ -9,6 +9,7 @@ use App\Services\FecService;
 use App\Services\FiscalYearService;
 use App\Services\TaxReturnService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Notifications\Notification;
@@ -178,83 +179,87 @@ class FiscalYearsTable
             ->reorderableColumns()
             ->defaultSort('year', 'desc')
             ->recordActions([
-                Action::make('calculate')
-                    ->label('Calculer')
-                    ->icon('heroicon-o-calculator')
-                    ->color('info')
-                    ->visible(fn (FiscalYear $record) => $record->status !== FiscalYear::STATUS_CLOSED)
-                    ->action(function (FiscalYear $record) {
-                        app(FiscalYearService::class)->calculate($record);
-                        Notification::make()
-                            ->title('Exercice ' . $record->year . ' recalculé')
-                            ->body('Résultat fiscal : ' . number_format($record->fresh()->fiscal_result / 100, 0, ',', ' ') . ' €')
-                            ->success()
-                            ->send();
-                    }),
-                Action::make('reopen')
-                    ->label('Rouvrir')
-                    ->icon('heroicon-o-lock-open')
-                    ->color('warning')
-                    ->visible(fn (FiscalYear $record) => $record->status === FiscalYear::STATUS_CLOSED)
-                    ->requiresConfirmation()
-                    ->modalHeading('Rouvrir l\'exercice')
-                    ->modalDescription('L\'exercice repassera en brouillon et pourra être recalculé. Les exercices suivants seront recalculés automatiquement si nécessaire.')
-                    ->action(function (FiscalYear $record) {
-                        $record->update(['status' => FiscalYear::STATUS_DRAFT]);
-                        Notification::make()
-                            ->title('Exercice ' . $record->year . ' rouvert')
-                            ->body('L\'exercice est maintenant en brouillon.')
-                            ->success()
-                            ->send();
-                    }),
-                Action::make('pdf')
-                    ->label('PDF')
-                    ->icon('heroicon-o-document-arrow-down')
-                    ->color('success')
-                    ->action(function (FiscalYear $record, $livewire) {
-                        // Produite en mémoire et servie telle quelle : la liasse n'est jamais
-                        // déposée sur le disque, où elle restait en clair indéfiniment.
-                        $pdf = app(TaxReturnService::class)->renderPdf($record);
-
-                        app(BadgeService::class)->evaluate(auth()->user(), 'tax_return_generated', [
-                            'fiscal_year' => $record->year,
-                        ]);
-
-                        // Événement navigateur relayé vers le dataLayer GTM (partials/gtm-head).
-                        // Payload en tableau : « event: » en argument nommé entrerait en
-                        // collision avec le paramètre $event de Livewire dispatch().
-                        $livewire->dispatch('analytics', ['event' => 'cerfa_generated', 'fiscal_year' => $record->year]);
-
-                        return response()->streamDownload(
-                            fn () => print($pdf),
-                            "liasse_fiscale_{$record->year}.pdf"
-                        );
-                    }),
-                Action::make('fec')
-                    ->label('FEC')
-                    ->icon('heroicon-o-document-text')
-                    ->color('gray')
-                    ->action(function (FiscalYear $record, $livewire) {
-                        // Un exercice clôturé est exporté depuis ses totaux figés, sans recalcul.
-                        if ($record->status !== FiscalYear::STATUS_CLOSED) {
+                // Regroupées derrière « ⋮ » : deux actions en clair élargissaient la table
+                // au-delà de l'écran d'un téléphone (OP #1252).
+                ActionGroup::make([
+                    Action::make('calculate')
+                        ->label('Calculer')
+                        ->icon('heroicon-o-calculator')
+                        ->color('info')
+                        ->visible(fn (FiscalYear $record) => $record->status !== FiscalYear::STATUS_CLOSED)
+                        ->action(function (FiscalYear $record) {
                             app(FiscalYearService::class)->calculate($record);
-                        }
-                        // Même règle que la liasse : produit en mémoire, jamais posé sur le disque.
-                        $fec = app(FecService::class)->render($record);
+                            Notification::make()
+                                ->title('Exercice ' . $record->year . ' recalculé')
+                                ->body('Résultat fiscal : ' . number_format($record->fresh()->fiscal_result / 100, 0, ',', ' ') . ' €')
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('reopen')
+                        ->label('Rouvrir')
+                        ->icon('heroicon-o-lock-open')
+                        ->color('warning')
+                        ->visible(fn (FiscalYear $record) => $record->status === FiscalYear::STATUS_CLOSED)
+                        ->requiresConfirmation()
+                        ->modalHeading('Rouvrir l\'exercice')
+                        ->modalDescription('L\'exercice repassera en brouillon et pourra être recalculé. Les exercices suivants seront recalculés automatiquement si nécessaire.')
+                        ->action(function (FiscalYear $record) {
+                            $record->update(['status' => FiscalYear::STATUS_DRAFT]);
+                            Notification::make()
+                                ->title('Exercice ' . $record->year . ' rouvert')
+                                ->body('L\'exercice est maintenant en brouillon.')
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('pdf')
+                        ->label('PDF')
+                        ->icon('heroicon-o-document-arrow-down')
+                        ->color('success')
+                        ->action(function (FiscalYear $record, $livewire) {
+                            // Produite en mémoire et servie telle quelle : la liasse n'est jamais
+                            // déposée sur le disque, où elle restait en clair indéfiniment.
+                            $pdf = app(TaxReturnService::class)->renderPdf($record);
 
-                        app(BadgeService::class)->evaluate(auth()->user(), 'fec_generated', [
-                            'fiscal_year' => $record->year,
-                        ]);
+                            app(BadgeService::class)->evaluate(auth()->user(), 'tax_return_generated', [
+                                'fiscal_year' => $record->year,
+                            ]);
 
-                        // Événement navigateur relayé vers le dataLayer GTM (partials/gtm-head)
-                        $livewire->dispatch('analytics', ['event' => 'fec_exported', 'fiscal_year' => $record->year]);
+                            // Événement navigateur relayé vers le dataLayer GTM (partials/gtm-head).
+                            // Payload en tableau : « event: » en argument nommé entrerait en
+                            // collision avec le paramètre $event de Livewire dispatch().
+                            $livewire->dispatch('analytics', ['event' => 'cerfa_generated', 'fiscal_year' => $record->year]);
 
-                        return response()->streamDownload(
-                            fn () => print($fec),
-                            "FEC_{$record->year}.txt"
-                        );
-                    }),
-                RecordTransmissionAction::forTable(),
+                            return response()->streamDownload(
+                                fn () => print($pdf),
+                                "liasse_fiscale_{$record->year}.pdf"
+                            );
+                        }),
+                    Action::make('fec')
+                        ->label('FEC')
+                        ->icon('heroicon-o-document-text')
+                        ->color('gray')
+                        ->action(function (FiscalYear $record, $livewire) {
+                            // Un exercice clôturé est exporté depuis ses totaux figés, sans recalcul.
+                            if ($record->status !== FiscalYear::STATUS_CLOSED) {
+                                app(FiscalYearService::class)->calculate($record);
+                            }
+                            // Même règle que la liasse : produit en mémoire, jamais posé sur le disque.
+                            $fec = app(FecService::class)->render($record);
+
+                            app(BadgeService::class)->evaluate(auth()->user(), 'fec_generated', [
+                                'fiscal_year' => $record->year,
+                            ]);
+
+                            // Événement navigateur relayé vers le dataLayer GTM (partials/gtm-head)
+                            $livewire->dispatch('analytics', ['event' => 'fec_exported', 'fiscal_year' => $record->year]);
+
+                            return response()->streamDownload(
+                                fn () => print($fec),
+                                "FEC_{$record->year}.txt"
+                            );
+                        }),
+                    RecordTransmissionAction::forTable(),
+                ]),
             ])
             ->toolbarActions([
                 Action::make('recalculate_chain')

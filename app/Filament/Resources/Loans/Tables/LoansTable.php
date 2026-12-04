@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Loans\Tables;
 
 use App\Filament\Pages\LoanDetail;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -57,12 +58,16 @@ class LoansTable
             ->reorderableColumns()
             ->filters([])
             ->recordActions([
-                Action::make('detail')
-                    ->label('Détail')
-                    ->icon(Heroicon::OutlinedTableCells)
-                    ->color('gray')
-                    ->url(fn ($record) => LoanDetail::getUrl(['loanId' => $record->id])),
-                EditAction::make(),
+                // Regroupées derrière « ⋮ » : deux actions en clair élargissaient la table
+                // au-delà de l'écran d'un téléphone (OP #1252).
+                ActionGroup::make([
+                    Action::make('detail')
+                        ->label('Détail')
+                        ->icon(Heroicon::OutlinedTableCells)
+                        ->color('gray')
+                        ->url(fn ($record) => LoanDetail::getUrl(['loanId' => $record->id])),
+                    EditAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

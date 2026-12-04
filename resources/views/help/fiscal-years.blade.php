@@ -19,7 +19,7 @@
     <p>Ces deux documents sont <strong>reconstruits à chaque téléchargement</strong> et ne sont jamais conservés sur le serveur : ils portent l'intégralité de votre comptabilité (adresses, SIREN, résultats, écritures), et rien de tout cela n'a de raison de séjourner sur le disque. Conservez le fichier que vous téléchargez : c'est lui qui fait foi de ce que vous avez déclaré, et le régénérer plus tard, après une correction de saisie, ne donnera pas les mêmes chiffres.</p>
 
     <h3>La colonne « Dépôt »</h3>
-    <p>Un badge <strong>Déposée</strong> marque l'exercice dont la liasse a réellement été transmise. Il ne se pose pas tout seul : le bouton <strong>« Dépôt »</strong> de la ligne enregistre la date du dépôt et le numéro de l'accusé (certificat de dépôt en saisie en ligne, compte rendu de traitement en EDI). Survolez le badge pour les relire.</p>
+    <p>Un badge <strong>Déposée</strong> marque l'exercice dont la liasse a réellement été transmise. Il ne se pose pas tout seul : l'action <strong>« Dépôt »</strong>, dans le menu <strong>⋮</strong> en bout de ligne, enregistre la date du dépôt et le numéro de l'accusé (certificat de dépôt en saisie en ligne, compte rendu de traitement en EDI). Survolez le badge pour les relire.</p>
     <p>Générer le PDF ci-dessus ne dépose rien, et clôturer un exercice non plus : sans cette saisie, rien ne distingue une liasse imprimée d'une liasse transmise. Pour effacer un dépôt noté par erreur, rouvrez <strong>« Dépôt »</strong> et videz la date.</p>
 
     <h3>Exercice de reprise : les soldes d'ouverture</h3>
