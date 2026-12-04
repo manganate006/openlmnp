@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Loans\Tables;
 
 use App\Filament\Pages\LoanDetail;
+use App\Models\Loan;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -43,6 +44,24 @@ class LoansTable
                 TextColumn::make('monthly_payment')
                     ->label('Mensualité')
                     ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 2, ',', ' ') . ' €' : '—')
+                    ->sortable(),
+                // Assurance APPLICABLE AUJOURD'HUI (Loan::currentInsurance(), OP 3010) :
+                // après une délégation, la liste doit refléter la dernière en date, pas
+                // l'assurance initiale saisie à la création.
+                TextColumn::make('insurance')
+                    ->label('Assurance')
+                    ->state(function (Loan $record): string {
+                        $current = $record->currentInsurance();
+
+                        return $current['type'] === Loan::INSURANCE_VARIABLE
+                            ? $current['rate'] . ' %/an'
+                            : number_format($current['monthly'] / 100, 2, ',', ' ') . ' €/mois';
+                    })
+                    ->toggleable(),
+                TextColumn::make('fees_amount')
+                    ->label('Frais d\'emprunt')
+                    ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 2, ',', ' ') . ' €' : '—')
+                    ->toggleable()
                     ->sortable(),
                 IconColumn::make('is_dedicated')
                     ->label('Dédié')

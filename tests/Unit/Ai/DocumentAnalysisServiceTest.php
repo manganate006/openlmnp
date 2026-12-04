@@ -7,6 +7,7 @@ use App\Models\Furniture;
 use App\Models\Loan;
 use App\Models\Property;
 use App\Models\User;
+use App\Services\Ai\Analysis\AnalysisResult;
 use App\Services\Ai\Analysis\DocumentFile;
 use App\Services\Ai\Analysis\PdfTextFallback;
 use App\Services\Ai\DocumentAnalysisService;
@@ -1053,4 +1054,70 @@ it('suit le régime de TVA du bien', function () {
     // sous-déclaré la TVA collectée, en silence.
     expect(\App\Models\Income::first()->tva_rate)->toBe(1000)
         ->and(\App\Models\Income::sum('tva_collected'))->toBeGreaterThan(0);
+});
+
+// =============================================================================
+// Frais d'emprunt lus sur une offre de prêt (OP 2872)
+// =============================================================================
+//
+// `Normalizer::loanValues()` extrait désormais `fees_amount`/`fees_paid_on` ; `createLoan()`
+// les reprenait déjà via `only()` (lots 1-2 des frais d'emprunt, livrés avant ce ticket) —
+// ce test verrouille que les deux bouts de la chaîne se raccordent bien.
+
+it('creates a loan with the fees read from the loan offer', function () {
+    $result = new AnalysisResult(
+        documentType: 'loan_schedule',
+        confidence: 0.9,
+        values: [
+            'property_id' => $this->property->id,
+            'bank_name' => 'BNP',
+            'amount' => 15_000_000,
+            'annual_rate' => '1.500',
+            'duration_months' => 240,
+            'start_date' => '2026-01-01',
+            'monthly_payment' => 0,
+            'insurance_monthly' => 3000,
+            'insurance_type' => Loan::INSURANCE_FIXED,
+            'insurance_rate' => '0',
+            'fees_amount' => 85_000,
+            'fees_paid_on' => '2026-01-15',
+        ],
+        propertyId: $this->property->id,
+    );
+
+    $loan = $this->service->apply($result, $result->values, $this->user);
+
+    expect($loan)->toBeInstanceOf(Loan::class)
+        ->and($loan->fees_amount)->toBe(85_000)
+        ->and($loan->fees_paid_on->toDateString())->toBe('2026-01-15');
+});
+
+it('leaves the fees at their column default when the document does not mention them', function () {
+    $result = new AnalysisResult(
+        documentType: 'loan_schedule',
+        confidence: 0.9,
+        values: [
+            'property_id' => $this->property->id,
+            'bank_name' => 'BNP',
+            'amount' => 15_000_000,
+            'annual_rate' => '1.500',
+            'duration_months' => 240,
+            'start_date' => '2026-01-01',
+            'monthly_payment' => 0,
+            'insurance_monthly' => 3000,
+            'insurance_type' => Loan::INSURANCE_FIXED,
+            'insurance_rate' => '0',
+            // Pas de fees_amount/fees_paid_on : document sans mention de frais.
+        ],
+        propertyId: $this->property->id,
+    );
+
+    $loan = $this->service->apply($result, $result->values, $this->user);
+
+    // ⚠️ `$loan` en mémoire n'est PAS rechargé ici : `createLoan()` ne rend `fresh()` que
+    // sur la branche « échéances importées » (comportement antérieur à ce ticket, hors
+    // scope). C'est la valeur réellement PERSISTÉE (le défaut `0` de la colonne) qui
+    // compte, pas l'attribut en mémoire — d'où `fresh()`.
+    expect($loan->fresh()->fees_amount)->toBe(0)
+        ->and($loan->fresh()->fees_paid_on)->toBeNull();
 });

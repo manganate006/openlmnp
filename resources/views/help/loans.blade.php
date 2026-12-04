@@ -16,6 +16,7 @@
 
     <h3>Frais d'emprunt</h3>
     <p>Saisissez sur l'emprunt les <strong>frais de dossier, de courtage et la part non restituable de la caution</strong> (la part qui vous sera rendue en fin de prêt n'est pas une charge). Ne les saisissez pas une seconde fois en dépense : ils seraient déduits deux fois.</p>
+    <p>Si vous déposez votre <strong>offre de prêt</strong> dans « Importer un justificatif », ces frais sont repris automatiquement quand le document les mentionne en toutes lettres &mdash; un simple tableau d'amortissement bancaire ne les porte en général pas, à compléter alors vous-même à la relecture. La liste des emprunts affiche une colonne <strong>« Frais d'emprunt »</strong> (masquable, bouton de choix des colonnes) pour les retrouver d'un coup d'œil.</p>
     <p>Par défaut, ils sont déduits <strong>en une fois</strong> l'année de leur paiement (ligne <strong>242</strong>). Depuis votre profil (section « Frais d'emprunt »), vous pouvez opter pour un <strong>étalement</strong> sur la durée du prêt (art. 39-1-1° quater du CGI) : chaque année reçoit alors une fraction, en ligne <strong>294</strong> comme les intérêts.</p>
     <p>L'étalement est surtout utile quand la <strong>première année est déficitaire</strong> (achat en cours d'année, peu de loyers). Déduits en une fois, les frais grossissent un déficit qui ne se reporte que sur dix ans, alors que l'amortissement ramène souvent les années suivantes à zéro : ce déficit risque de se perdre. Étalés, ils réduisent le résultat des années bénéficiaires et laissent autant d'amortissement en réserve, sans limite de durée.</p>
     <p>L'option est <strong>globale</strong> : elle vaut pour les frais payés à partir de l'année choisie, sur tous vos emprunts, et elle est <strong>irrévocable pendant deux ans</strong>. Les frais payés avant cette année restent déduits en une fois.</p>
@@ -34,6 +35,7 @@
     <h3>Changement d'assurance en cours de prêt (délégation)</h3>
     <p>Si vous avez changé d'assurance emprunteur en cours de prêt (délégation d'assurance), ne modifiez pas l'assurance initiale : elle reste celle de la mise en place de l'emprunt. Depuis la fiche de détail de l'emprunt, le bouton <strong>« Changements d'assurance »</strong> permet d'ajouter chaque nouveau contrat avec sa <strong>date d'effet</strong> &mdash; montant fixe ou taux sur le capital restant dû, comme l'assurance initiale. L'échéancier théorique est recalculé en conséquence : les échéances avant la date d'effet gardent l'ancienne assurance, celles à partir de cette date prennent la nouvelle.</p>
     <p>Cette fonction n'est pas disponible si vous avez importé le tableau d'amortissement réel de votre banque : il porte déjà l'assurance que vous avez effectivement payée.</p>
+    <p>La colonne <strong>« Assurance »</strong> de la liste des emprunts affiche toujours celle qui s'applique aujourd'hui : l'assurance initiale, ou le dernier changement entré en vigueur.</p>
 
     <h3>Tableau d'amortissement</h3>
     <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail en cliquant sur un emprunt.</p>

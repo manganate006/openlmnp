@@ -367,6 +367,13 @@ final class Normalizer
             'insurance_type' => $insuranceType === Loan::INSURANCE_VARIABLE
                 ? Loan::INSURANCE_VARIABLE
                 : Loan::INSURANCE_FIXED,
+            // Frais de dossier, courtage, caution (OP 2872) : une offre de prêt les
+            // imprime en général en toutes lettres (« Frais de dossier : 500 € »), à la
+            // différence d'un tableau d'amortissement bancaire, qui ne les porte jamais —
+            // `fees_amount`/`fees_paid_date` restent alors `null` et le champ de relecture
+            // (`AnalysisPreview::loanFields()`) garde son défaut à 0, à compléter à la main.
+            'fees_amount' => $this->amount('fees_amount', 'fees_amount'),
+            'fees_paid_on' => $this->date('fees_paid_date', 'fees_paid_on'),
         ];
     }
 

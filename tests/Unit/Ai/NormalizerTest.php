@@ -415,6 +415,34 @@ it('recule la date d\'effet d\'un mois par rapport à la première échéance', 
     expect($result->values['start_date'])->toBe('2026-01-05');
 });
 
+it('reprend les frais d\'emprunt lus sur une offre de prêt (OP 2872)', function () {
+    $result = $this->normalizer->normalize(
+        reponseModele([
+            'principal' => '150000',
+            'first_payment_date' => '2026-02-05',
+            'fees_amount' => '850.00',
+            'fees_paid_date' => '15/01/2026',
+        ], 'loan_schedule'),
+        $this->property,
+    );
+
+    expect($result->values['fees_amount'])->toBe(85000)
+        ->and($result->values['fees_paid_on'])->toBe('2026-01-15')
+        ->and($result->confidences['fees_amount'])->toBe(0.9);
+});
+
+it('laisse les frais d\'emprunt absents quand le document ne les porte pas', function () {
+    // Un simple tableau d'amortissement bancaire, sans mention de frais : le champ de
+    // relecture doit rester à 0/vide, jamais un montant inventé.
+    $result = $this->normalizer->normalize(
+        reponseModele(['principal' => '150000', 'first_payment_date' => '2026-02-05'], 'loan_schedule'),
+        $this->property,
+    );
+
+    expect($result->values['fees_amount'])->toBeNull()
+        ->and($result->values['fees_paid_on'])->toBeNull();
+});
+
 it('signale un tableau d\'amortissement incohérent', function () {
     $result = $this->normalizer->normalize(
         reponseModele(['principal' => '100000', 'duration_months' => '3'], 'loan_schedule', 0.9, ['schedule' => [
