@@ -480,8 +480,14 @@ class DocumentAnalysisService
 
         $rows = collect($values['rows'] ?? $result->rows);
 
+        // ⚠️ `Loan::create()` ne rend que les attributs PASSÉS en mémoire : une colonne
+        // absente de $values (ex. `fees_amount`) reste `null` sur $loan tant qu'on ne
+        // relit pas la base, alors que son défaut SQL (ici `0`) y est déjà posé.
+        // `fresh()` sur les DEUX branches, pas seulement celle des échéances importées
+        // (OP #3041) — sans quoi l'appelant qui relit l'objet renvoyé par `apply()` voit
+        // un état qui ne correspond pas à ce qui est réellement persisté.
         if ($rows->isEmpty()) {
-            return $loan;
+            return $loan->fresh();
         }
 
         foreach ($rows as $index => $row) {
@@ -498,7 +504,7 @@ class DocumentAnalysisService
 
         $loan->forceFill(['schedule_source' => Loan::SCHEDULE_IMPORTED])->save();
 
-        return $loan->refresh();
+        return $loan->fresh();
     }
 
     /**
