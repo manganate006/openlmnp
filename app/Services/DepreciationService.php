@@ -1070,6 +1070,12 @@ class DepreciationService
      *
      * `dayOfYear` est un entier exact et ne dépend pas du comportement de Carbon.
      *
+     * Arrondi au centime le plus proche, et non tronqué (OpenProject n° 2945) : `bcmul(…, 0)`
+     * coupait les décimales, et un canapé de 1 200 € sur 5 ans mis en service le 15/12
+     * (24 000 × 17/365 = 1 117,8 centimes) amortissait 11,17 € au lieu de 11,18 €. Le
+     * reliquat de la dernière année se calcule par différence : le cumul ne bouge pas.
+     * Pas de `bcround()` : il n'existe qu'à partir de PHP 8.4, et composer accepte 8.3.
+     *
      * @param  string  $annual  Dotation annuelle pleine, en centimes (chaîne bcmath)
      * @return string           Dotation proratisée, en centimes
      */
@@ -1077,7 +1083,9 @@ class DepreciationService
     {
         ['days' => $remainingDays, 'of' => $daysInYear] = $this->firstYearProrata($start);
 
-        return bcmul($annual, bcdiv((string) $remainingDays, (string) $daysInYear, 10), 0);
+        $exact = bcdiv(bcmul($annual, (string) $remainingDays, 0), (string) $daysInYear, 10);
+
+        return bcadd($exact, bccomp($exact, '0', 10) < 0 ? '-0.5' : '0.5', 0);
     }
 
     /**
