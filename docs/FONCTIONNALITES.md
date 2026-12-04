@@ -17,6 +17,10 @@ décrites ici sont incluses dans le logiciel libre, sans limitation.
 - [Coffre-fort des justificatifs](#coffre-fort-des-justificatifs-chiffrement-par-phrase-de-passe)
 - [Estimation de la valeur vénale (données DVF)](#estimation-de-la-valeur-vénale-données-dvf)
 - [Autocomplétion d'adresse (Base Adresse Nationale)](#autocomplétion-dadresse-base-adresse-nationale)
+- [Vérification du SIREN (base Sirene)](#vérification-du-siren-base-sirene)
+- [Dossiers liés (indivision partagée)](#dossiers-liés-indivision-partagée)
+- [Double authentification](#double-authentification)
+- [Suppression de compte](#suppression-de-compte)
 - [Repère de loyer du marché (Carte des loyers)](#repère-de-loyer-du-marché-carte-des-loyers)
 - [Analyse de justificatifs par IA](#analyse-de-justificatifs-par-ia)
 - [Simulateur micro-BIC vs régime réel](#simulateur-micro-bic-vs-régime-réel)
@@ -327,6 +331,27 @@ ceux du compte principal, quel que soit le dossier ouvert.
 En auto-hébergement, le nombre de dossiers qu'un compte peut créer est **illimité par défaut**
 (réglable par `LINKED_DOSSIERS_QUOTA`). Fonctionnalité derrière `LINKED_DOSSIERS_ENABLED`,
 désactivée par défaut.
+
+## Double authentification
+
+Depuis *Mon profil*, la rubrique **« Application d'authentification »** ajoute, au mot de passe,
+un code à 6 chiffres renouvelé toutes les 30 secondes par une application d'authentification
+(Google Authenticator, Aegis, 1Password, Bitwarden...). **Facultative**, activée compte par
+compte, jamais imposée.
+
+L'activation affiche un QR code (et le secret en toutes lettres pour une saisie manuelle), puis
+demande un premier code pour confirmer que l'application est bien synchronisée. Dix **codes de
+récupération** à usage unique s'affichent à ce moment-là, pour se reconnecter en cas de perte de
+l'application — à conserver en lieu sûr, ils ne se réaffichent jamais. La désactivation redemande
+un code (de l'application ou de récupération) avant de couper la double authentification.
+
+Non proposée à un compte de démonstration (bac à sable qui se purge de lui-même, ou compte public
+aux identifiants publiés) ni à un dossier lié, qui ne se connecte jamais par mot de passe — il
+s'ouvre uniquement par bascule depuis le compte principal.
+
+**Technique.** Fournie nativement par Filament 5 (aucune dépendance ajoutée : les bibliothèques
+TOTP et QR code sont déjà requises par le panel). Le secret est chiffré au repos par `APP_KEY` ;
+les codes de récupération sont hachés un par un, jamais stockés en clair.
 
 ## Suppression de compte
 

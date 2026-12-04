@@ -22,6 +22,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -280,6 +281,33 @@ class EditProfile extends BaseEditProfile
                 // compte, qu'on ne contrôle pas pour ce compte principal.
                 $this->getAiSection()->visible(fn () => ! $isLinkedDossier && (bool) config('ai.enabled')),
             ]);
+    }
+
+    /**
+     * Double authentification (OP #1180) : le bloc natif de Filament
+     * (`Filament\Auth\Pages\EditProfile::content()`, non surchargée ici) l'ajoute déjà
+     * sous le formulaire dès que `AdminPanelProvider` déclare `->multiFactorAuthentication()`
+     * — rien à construire. Seule la VISIBILITÉ a besoin d'un filtre, pour deux comptes
+     * qui ne se connectent jamais par mot de passe :
+     *  - un compte de démonstration (`User::isDemo()`, bac à sable éphémère OU compte
+     *    public fixe aux identifiants publiés) : une double authentification que
+     *    personne ne pourrait lever enfermerait la démo plutôt que le protéger ;
+     *  - un dossier lié (`is_linked_dossier`) : son mot de passe est aléatoire et
+     *    n'est la porte d'entrée de personne (plan § 2.3) — il n'est JAMAIS authentifié
+     *    par le formulaire de connexion, seulement par la bascule depuis le PRINCIPAL
+     *    (`App\Support\DossierContext::switchTo()`, un `Auth::login()` direct qui ne
+     *    passe jamais par `Login::authenticate()` ni donc par le défi MFA). Même
+     *    principe que l'e-mail et le mot de passe, masqués juste au-dessus.
+     */
+    public function getMultiFactorAuthenticationContentComponent(): ?Component
+    {
+        $user = $this->getUser();
+
+        if ($user->is_linked_dossier || $user->isDemo()) {
+            return null;
+        }
+
+        return parent::getMultiFactorAuthenticationContentComponent();
     }
 
     /**

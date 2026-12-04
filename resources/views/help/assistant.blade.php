@@ -2,6 +2,18 @@
     <h3>Mon profil</h3>
     <p>Cette page regroupe vos informations de compte, votre mot de passe, le mode de navigation (simple, guid&eacute; ou avanc&eacute;) et les options d'intelligence artificielle.</p>
 
+    <h3>Double authentification</h3>
+    <p>Sous votre mot de passe, la rubrique <strong>« Application d'authentification »</strong> active une double authentification <strong>facultative</strong> : en plus de votre mot de passe, la connexion demande un code à 6 chiffres renouvelé toutes les 30 secondes par une application dédiée sur votre téléphone (Google Authenticator, Aegis, 1Password, Bitwarden...).</p>
+    <ul>
+        <li data-icon="&#x1F4F1;"><strong>Activation</strong> — Un lien affiche un QR code (et le code en toutes lettres, si vous ne pouvez pas le scanner) à ajouter dans votre application. Saisissez ensuite le code qu'elle affiche pour confirmer : l'application et le compte sont alors synchronisés.</li>
+        <li data-icon="&#x1F4C4;"><strong>Codes de récupération</strong> — Dix codes à usage unique s'affichent à l'activation : copiez-les ou téléchargez-les et gardez-les en lieu sûr (gestionnaire de mots de passe, imprimé). Ils permettent de vous connecter si vous perdez l'accès à votre application — chacun ne fonctionne qu'une fois.</li>
+        <li data-icon="&#x1F512;"><strong>Désactivation</strong> — Le lien « Désactiver », à la place du précédent une fois activée, redemande un code de votre application ou un code de récupération avant de couper la double authentification.</li>
+        <li data-icon="&#x1F6AB;"><strong>Absente pour un compte de démonstration ou un dossier lié</strong> — un bac à sable qui se purge de lui-même n'a rien à protéger, et un dossier lié ne se connecte jamais par mot de passe (vous y accédez uniquement par bascule depuis votre compte principal).</li>
+    </ul>
+    <div class="ctx-tip">
+        Si vous perdez à la fois votre application et vos codes de récupération, seul un accès direct au serveur (auto-hébergement) ou un contact avec l'exploitant du service (cloud) permet de rouvrir le compte : conservez les codes de récupération avant de les en avoir besoin.
+    </div>
+
     <h3>V&eacute;rifier mon SIREN</h3>
     <p>Le champ <strong>SIREN</strong> accepte 9 chiffres, espaces tolér&eacute;s &agrave; la saisie (ils sont retir&eacute;s &agrave; l'enregistrement). Une cl&eacute; de contr&ocirc;le (Luhn) est v&eacute;rifi&eacute;e automatiquement&nbsp;: un num&eacute;ro mal recopi&eacute; est refus&eacute; avant m&ecirc;me d'&ecirc;tre enregistr&eacute;.</p>
     <p>Le bouton <strong>&laquo;&nbsp;V&eacute;rifier dans Sirene&nbsp;&raquo;</strong>, &agrave; c&ocirc;t&eacute; du champ, interroge l'API Recherche d'entreprises (DINUM, donn&eacute;es Insee) &mdash; uniquement &agrave; ce clic, jamais &agrave; l'ouverture de la page. Il affiche si l'entreprise est active ou cess&eacute;e, sa date de cr&eacute;ation, son code APE et ce qu'il signifie pour un loueur en meubl&eacute;.</p>
