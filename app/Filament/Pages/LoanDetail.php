@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Actions\ManageInsurancePeriodsAction;
 use App\Filament\Pages\Concerns\NavigationAware;
 use App\Filament\Resources\Loans\LoanResource;
 use App\Models\Loan;
@@ -127,6 +128,8 @@ class LoanDetail extends Page
     protected function getHeaderActions(): array
     {
         return [
+            ManageInsurancePeriodsAction::forLoan(fn () => $this->currentLoan())
+                ->after(fn () => $this->forgetLoanData()),
             Action::make('recomputeSchedule')
                 ->label('Recalculer le tableau théorique')
                 ->icon('heroicon-o-arrow-path')
@@ -165,6 +168,11 @@ class LoanDetail extends Page
     private function currentLoan(): ?Loan
     {
         return $this->loanId ? Loan::find($this->loanId) : null;
+    }
+
+    private function forgetLoanData(): void
+    {
+        unset($this->loanData);
     }
 
     /**

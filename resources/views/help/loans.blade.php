@@ -31,6 +31,10 @@
     <h3>Emprunt dédié</h3>
     <p>Si un emprunt finance <strong>exclusivement</strong> le logement loué (ex : prêt travaux du studio indépendant, distinct du prêt de la résidence principale), cochez <strong>« Emprunt dédié à ce logement »</strong> &mdash; les intérêts et l'assurance sont alors déduits à 100 %, sans quote-part. Un emprunt qui finance l'achat de toute la propriété reste proratisé.</p>
 
+    <h3>Changement d'assurance en cours de prêt (délégation)</h3>
+    <p>Si vous avez changé d'assurance emprunteur en cours de prêt (délégation d'assurance), ne modifiez pas l'assurance initiale : elle reste celle de la mise en place de l'emprunt. Depuis la fiche de détail de l'emprunt, le bouton <strong>« Changements d'assurance »</strong> permet d'ajouter chaque nouveau contrat avec sa <strong>date d'effet</strong> &mdash; montant fixe ou taux sur le capital restant dû, comme l'assurance initiale. L'échéancier théorique est recalculé en conséquence : les échéances avant la date d'effet gardent l'ancienne assurance, celles à partir de cette date prennent la nouvelle.</p>
+    <p>Cette fonction n'est pas disponible si vous avez importé le tableau d'amortissement réel de votre banque : il porte déjà l'assurance que vous avez effectivement payée.</p>
+
     <h3>Tableau d'amortissement</h3>
     <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail en cliquant sur un emprunt.</p>
 

@@ -5,6 +5,7 @@ use App\Models\BadgeDefinition;
 use App\Models\BadgeProgress;
 use App\Models\FiscalYear;
 use App\Models\Loan;
+use App\Models\LoanInsurancePeriod;
 use App\Models\LoanPayment;
 use App\Models\Property;
 use App\Models\User;
@@ -66,6 +67,37 @@ it('isolates loan payments between users', function () {
 
     $this->actingAs($this->userB);
     expect(LoanPayment::count())->toBe(0);
+});
+
+it('isolates loan insurance periods between users (délégation d\'assurance, OP 3010)', function () {
+    $property = isolationProperty($this->userA);
+
+    $loan = Loan::withoutGlobalScopes()->forceCreate([
+        'property_id' => $property->id,
+        'bank_name' => 'Banque Test',
+        'amount' => 20000000,
+        'annual_rate' => 1.5,
+        'duration_months' => 240,
+        'start_date' => '2021-01-01',
+        'monthly_payment' => 0,
+        'insurance_monthly' => 3000,
+        'insurance_type' => 'fixed',
+        'insurance_rate' => 0,
+    ]);
+
+    LoanInsurancePeriod::withoutGlobalScopes()->forceCreate([
+        'loan_id' => $loan->id,
+        'effective_date' => '2023-06-01',
+        'insurance_type' => 'fixed',
+        'insurance_monthly' => 1500,
+        'insurance_rate' => 0,
+    ]);
+
+    $this->actingAs($this->userA);
+    expect(LoanInsurancePeriod::count())->toBe(1);
+
+    $this->actingAs($this->userB);
+    expect(LoanInsurancePeriod::count())->toBe(0);
 });
 
 it('isolates accounting entries between users', function () {
