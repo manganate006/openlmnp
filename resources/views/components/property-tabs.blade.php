@@ -16,7 +16,7 @@
     .pt-tab:hover { color: var(--olmnp-fg); }
     .pt-tab-active { background: var(--olmnp-surface); color: var(--olmnp-success-accent); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .pt-tab svg { width: 16px; height: 16px; }
-    @media (max-width: 768px) { .pt-tabs { width: 100%; flex-wrap: wrap; } .pt-tab { flex: 1; text-align: center; justify-content: center; padding: 8px 12px; font-size: 12px; } }
+    @media (max-width: 768px) { .pt-tabs { width: 100%; flex-wrap: wrap; } .pt-tab { flex: 1; text-align: center; justify-content: center; padding: 8px 12px; font-size: 13px; } }
 </style>
 
 <nav class="pt-tabs">

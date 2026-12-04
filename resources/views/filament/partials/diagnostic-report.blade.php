@@ -27,9 +27,9 @@
 
 <style>
     .dr-wrap { display: flex; flex-direction: column; gap: 12px; }
-    .dr-note { font-size: 12px; color: var(--olmnp-fg-muted); }
+    .dr-note { font-size: 13px; color: var(--olmnp-fg-muted); }
     .dr-text {
-        width: 100%; height: 420px; font-family: monospace; font-size: 11px; line-height: 1.5;
+        width: 100%; height: 420px; font-family: monospace; font-size: 13px; line-height: 1.5;
         padding: 12px; border: 1px solid var(--olmnp-border); border-radius: 8px;
         background: var(--olmnp-surface-muted); color: var(--olmnp-fg-strong);
         white-space: pre; overflow: auto; resize: vertical;

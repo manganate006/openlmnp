@@ -6,7 +6,7 @@
         .tva-grid-3 { grid-template-columns: repeat(3, 1fr); }
         .tva-label { font-size: 14px; color: var(--olmnp-fg-muted); margin-bottom: 4px; }
         .tva-value { font-size: 24px; font-weight: 700; }
-        .tva-sub { font-size: 12px; margin-top: 4px; color: var(--olmnp-fg-muted); }
+        .tva-sub { font-size: 13px; margin-top: 4px; color: var(--olmnp-fg-muted); }
         .tva-table { width: 100%; border-collapse: collapse; font-size: 14px; }
         .tva-table td, .tva-table th { padding: 10px 14px; border-bottom: 1px solid var(--olmnp-border); }
         .tva-table th { text-align: left; font-weight: 600; background: var(--olmnp-surface-muted); }
@@ -19,6 +19,8 @@
         .tva-badge-red { background: var(--olmnp-danger-bg); color: var(--olmnp-danger-accent); border: 1px solid var(--olmnp-danger-border); }
         .tva-badge-green { background: var(--olmnp-success-bg); color: var(--olmnp-success-accent); border: 1px solid var(--olmnp-success-bg-strong); }
         @media (max-width: 768px) { .tva-grid-2, .tva-grid-3 { grid-template-columns: 1fr; } }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .tva-card { padding: 16px; } }
     </style>
 
     @php $data = $this->tvaData; @endphp
@@ -82,35 +84,37 @@
         @if (count($data['properties']) > 1)
             <div class="tva-card">
                 <h3 style="font-weight: 600; margin-bottom: 12px;">Detail par bien</h3>
-                <table class="tva-table">
-                    <thead>
-                        <tr>
-                            <th>Bien</th>
-                            <th class="text-right">TVA collectee</th>
-                            <th class="text-right">TVA deductible</th>
-                            <th class="text-right">Solde</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($data['properties'] as $prop)
+                <div class="olmnp-scroll-x">
+                    <table class="tva-table">
+                        <thead>
                             <tr>
-                                <td>{{ $prop['property_name'] }}</td>
-                                <td class="text-right">{{ number_format($prop['collected'] / 100, 2, ',', ' ') }} &euro;</td>
-                                <td class="text-right">{{ number_format($prop['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
-                                <td class="text-right {{ $prop['balance'] >= 0 ? 'tva-balance-positive' : 'tva-balance-negative' }}">
-                                    {{ number_format(abs($prop['balance']) / 100, 2, ',', ' ') }} &euro;
-                                    {{ $prop['balance'] < 0 ? '(credit)' : '' }}
-                                </td>
+                                <th>Bien</th>
+                                <th class="text-right">TVA collectee</th>
+                                <th class="text-right">TVA deductible</th>
+                                <th class="text-right">Solde</th>
                             </tr>
-                        @endforeach
-                        <tr class="total">
-                            <td>Total</td>
-                            <td class="text-right">{{ number_format($data['totals']['collected'] / 100, 2, ',', ' ') }} &euro;</td>
-                            <td class="text-right">{{ number_format($data['totals']['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
-                            <td class="text-right">{{ number_format(abs($data['totals']['balance']) / 100, 2, ',', ' ') }} &euro;</td>
-                        </tr>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ($data['properties'] as $prop)
+                                <tr>
+                                    <td>{{ $prop['property_name'] }}</td>
+                                    <td class="text-right">{{ number_format($prop['collected'] / 100, 2, ',', ' ') }} &euro;</td>
+                                    <td class="text-right">{{ number_format($prop['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
+                                    <td class="text-right {{ $prop['balance'] >= 0 ? 'tva-balance-positive' : 'tva-balance-negative' }}">
+                                        {{ number_format(abs($prop['balance']) / 100, 2, ',', ' ') }} &euro;
+                                        {{ $prop['balance'] < 0 ? '(credit)' : '' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                            <tr class="total">
+                                <td>Total</td>
+                                <td class="text-right">{{ number_format($data['totals']['collected'] / 100, 2, ',', ' ') }} &euro;</td>
+                                <td class="text-right">{{ number_format($data['totals']['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
+                                <td class="text-right">{{ number_format(abs($data['totals']['balance']) / 100, 2, ',', ' ') }} &euro;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
@@ -118,24 +122,26 @@
         @if (! empty($data['by_rate']))
             <div class="tva-card">
                 <h3 style="font-weight: 600; margin-bottom: 12px;">Ventilation par taux de TVA</h3>
-                <table class="tva-table">
-                    <thead>
-                        <tr>
-                            <th>Taux</th>
-                            <th class="text-right">TVA collectee</th>
-                            <th class="text-right">TVA deductible</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($data['by_rate'] as $rate => $amounts)
+                <div class="olmnp-scroll-x">
+                    <table class="tva-table">
+                        <thead>
                             <tr>
-                                <td>{{ number_format($rate / 100, 1, ',', '') }} %</td>
-                                <td class="text-right">{{ number_format($amounts['collected'] / 100, 2, ',', ' ') }} &euro;</td>
-                                <td class="text-right">{{ number_format($amounts['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
+                                <th>Taux</th>
+                                <th class="text-right">TVA collectee</th>
+                                <th class="text-right">TVA deductible</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ($data['by_rate'] as $rate => $amounts)
+                                <tr>
+                                    <td>{{ number_format($rate / 100, 1, ',', '') }} %</td>
+                                    <td class="text-right">{{ number_format($amounts['collected'] / 100, 2, ',', ' ') }} &euro;</td>
+                                    <td class="text-right">{{ number_format($amounts['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
@@ -143,29 +149,31 @@
         @if ($period === 'quarterly')
             <div class="tva-card">
                 <h3 style="font-weight: 600; margin-bottom: 12px;">Ventilation trimestrielle (CA3)</h3>
-                <table class="tva-table">
-                    <thead>
-                        <tr>
-                            <th>Trimestre</th>
-                            <th class="text-right">TVA collectee</th>
-                            <th class="text-right">TVA deductible</th>
-                            <th class="text-right">Solde</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($data['quarters'] as $q => $amounts)
-                            @php $qBalance = $amounts['collected'] - $amounts['deductible']; @endphp
+                <div class="olmnp-scroll-x">
+                    <table class="tva-table">
+                        <thead>
                             <tr>
-                                <td>T{{ $q }} ({{ ['janv.-mars', 'avr.-juin', 'juil.-sept.', 'oct.-dec.'][$q - 1] }})</td>
-                                <td class="text-right">{{ number_format($amounts['collected'] / 100, 2, ',', ' ') }} &euro;</td>
-                                <td class="text-right">{{ number_format($amounts['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
-                                <td class="text-right {{ $qBalance >= 0 ? 'tva-balance-positive' : 'tva-balance-negative' }}">
-                                    {{ number_format(abs($qBalance) / 100, 2, ',', ' ') }} &euro;
-                                </td>
+                                <th>Trimestre</th>
+                                <th class="text-right">TVA collectee</th>
+                                <th class="text-right">TVA deductible</th>
+                                <th class="text-right">Solde</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ($data['quarters'] as $q => $amounts)
+                                @php $qBalance = $amounts['collected'] - $amounts['deductible']; @endphp
+                                <tr>
+                                    <td>T{{ $q }} ({{ ['janv.-mars', 'avr.-juin', 'juil.-sept.', 'oct.-dec.'][$q - 1] }})</td>
+                                    <td class="text-right">{{ number_format($amounts['collected'] / 100, 2, ',', ' ') }} &euro;</td>
+                                    <td class="text-right">{{ number_format($amounts['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
+                                    <td class="text-right {{ $qBalance >= 0 ? 'tva-balance-positive' : 'tva-balance-negative' }}">
+                                        {{ number_format(abs($qBalance) / 100, 2, ',', ' ') }} &euro;
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
     @endif

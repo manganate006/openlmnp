@@ -18,14 +18,14 @@
         .oc-content { flex: 1; min-width: 0; }
         .oc-label { font-size: 14px; font-weight: 500; color: var(--olmnp-fg); }
         .oc-label-completed { text-decoration: line-through; color: var(--olmnp-fg-muted); }
-        .oc-desc { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        .oc-desc { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
         .oc-action { flex-shrink: 0; align-self: center; }
         .oc-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; text-decoration: none; background: var(--olmnp-info-solid); color: var(--olmnp-on-solid); transition: background 0.2s; }
         .oc-btn:hover { background: var(--olmnp-info-solid-hover); }
         .oc-footer { margin-top: 16px; text-align: right; }
-        .oc-dismiss { font-size: 12px; color: var(--olmnp-fg-muted); cursor: pointer; background: none; border: none; padding: 4px 8px; border-radius: 4px; }
+        .oc-dismiss { font-size: 13px; color: var(--olmnp-fg-muted); cursor: pointer; background: none; border: none; padding: 4px 8px; border-radius: 4px; }
         .oc-dismiss:hover { color: var(--olmnp-fg); background: var(--olmnp-surface-alt); }
-        .oc-year-select { font-size: 12px; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--olmnp-border); background: var(--olmnp-surface); color: var(--olmnp-fg); }
+        .oc-year-select { font-size: 13px; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--olmnp-border); background: var(--olmnp-surface); color: var(--olmnp-fg); }
     </style>
 
     @php $data = $this->getData(); @endphp

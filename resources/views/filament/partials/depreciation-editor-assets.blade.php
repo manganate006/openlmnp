@@ -18,7 +18,7 @@
         .de-grid-main { grid-template-columns: 1fr 380px; }
         .de-stat { text-align: center; }
         .de-stat-value { font-size: 22px; font-weight: 700; }
-        .de-stat-label { font-size: 11px; color: var(--olmnp-fg-muted); margin-top: 4px; }
+        .de-stat-label { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 4px; }
         .de-stat-green .de-stat-value { color: var(--olmnp-success-accent); }
         .de-stat-amber .de-stat-value { color: var(--olmnp-warning-fg); }
         .de-stat-red .de-stat-value { color: var(--olmnp-danger-accent); }
@@ -62,7 +62,7 @@
         .de-chart-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; color: var(--olmnp-fg); }
         .de-chart-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-        .de-dirty-badge { display: inline-block; background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; margin-left: 8px; }
+        .de-dirty-badge { display: inline-block; background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 12px; margin-left: 8px; }
 
         @media (max-width: 1024px) {
             .de-grid-4 { grid-template-columns: repeat(2, 1fr); }
@@ -115,12 +115,12 @@
         .de-remainder-ok { background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); border: 1px solid var(--olmnp-success-border); }
         .de-remainder-under { background: var(--olmnp-warning-bg); color: var(--olmnp-warning-fg); border: 1px solid var(--olmnp-warning-border); }
         .de-remainder-over { background: var(--olmnp-danger-bg); color: var(--olmnp-danger-fg); border: 1px solid var(--olmnp-danger-border); }
-        .de-hint { font-size: 12px; color: var(--olmnp-fg-muted); margin-bottom: 12px; line-height: 1.5; }
+        .de-hint { font-size: 13px; color: var(--olmnp-fg-muted); margin-bottom: 12px; line-height: 1.5; }
 
         /* Reprise d'un plan de cabinet : nom libre, ligne Cerfa, date de départ, cumul repris. */
         .de-amounts-wrap { overflow-x: auto; }
         .de-name-input { width: 190px; padding: 6px 8px; border: 1px solid var(--olmnp-border-strong); border-radius: 6px; font-size: 13px; background: var(--olmnp-surface); color: var(--olmnp-fg); }
-        .de-cerfa-select { width: 160px; padding: 6px 8px; border: 1px solid var(--olmnp-border-strong); border-radius: 6px; font-size: 12px; background: var(--olmnp-surface); color: var(--olmnp-fg); }
+        .de-cerfa-select { width: 160px; padding: 6px 8px; border: 1px solid var(--olmnp-border-strong); border-radius: 6px; font-size: 13px; background: var(--olmnp-surface); color: var(--olmnp-fg); }
         .de-date-input { width: 140px; padding: 6px 8px; border: 1px solid var(--olmnp-border-strong); border-radius: 6px; font-size: 13px; background: var(--olmnp-surface); color: var(--olmnp-fg); }
         .de-row-remove { border: none; background: transparent; color: var(--olmnp-danger-accent); font-size: 16px; font-weight: 700; cursor: pointer; line-height: 1; padding: 0 6px; }
         .de-add-row { margin-top: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -135,7 +135,7 @@
         /* Ce que l'enregistrement va SUPPRIMER, nommé et compté, AVANT le clic.
            `syncComponents()` est une réconciliation : tout composant absent du lot soumis
            disparaît. Le remplacement est voulu ; le silence ne l'était pas. */
-        .de-doomed { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.5;
+        .de-doomed { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5;
             background: var(--olmnp-danger-bg); color: var(--olmnp-danger-fg); border: 1px solid var(--olmnp-danger-border); }
         .de-doomed b { display: block; margin-bottom: 3px; font-size: 13px; }
         .de-doomed-why { display: block; margin-top: 5px; }
@@ -526,7 +526,8 @@
                             data: this.getChartData(),
                             options: {
                                 responsive: true,
-                                maintainAspectRatio: true,
+                                // Hauteur portée par le conteneur `.olmnp-chart` (OP #1256).
+                                maintainAspectRatio: false,
                                 cutout: '55%',
                                 plugins: {
                                     legend: { display: false },

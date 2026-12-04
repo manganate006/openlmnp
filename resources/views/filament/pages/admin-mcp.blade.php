@@ -5,21 +5,23 @@
         .am-grid-3 { grid-template-columns: repeat(3, 1fr); }
         .am-grid-2 { grid-template-columns: repeat(2, 1fr); }
         .am-card { background: var(--olmnp-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); border: 1px solid var(--olmnp-border); }
-        .am-card-label { font-size: 11px; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .am-card-label { font-size: 12px; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .am-card-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
-        .am-card-sub { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        .am-card-sub { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
         .am-section { margin-bottom: 28px; }
         .am-section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--olmnp-border); }
         .am-table { width: 100%; font-size: 13px; border-collapse: collapse; }
         .am-table th { text-align: left; padding: 8px 12px; background: var(--olmnp-surface-muted); font-weight: 600; color: var(--olmnp-fg); white-space: nowrap; }
         .am-table td { padding: 8px 12px; border-top: 1px solid var(--olmnp-surface-alt); vertical-align: middle; }
-        .am-table-wrap { overflow: hidden; border-radius: 12px; border: 1px solid var(--olmnp-border); }
-        .am-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .am-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--olmnp-border); }
+        .am-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
         .am-badge-green { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .am-badge-red { background: var(--olmnp-danger-bg-strong); color: var(--olmnp-danger-fg); }
         .am-badge-gray { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); }
         .am-badge-yellow { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .am-btn-sm { padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+        /* Écran tactile (OP #1254) : cible de 44 px de haut, le bureau à la souris garde le bouton compact. */
+        @media (pointer: coarse) { .am-btn-sm { min-height: 44px; display: inline-flex; align-items: center; } }
         .am-btn-danger { background: var(--olmnp-danger-bg-strong); color: var(--olmnp-danger-fg); }
         .am-btn-danger:hover { background: var(--olmnp-danger-border); }
         .am-btn-success { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
@@ -27,11 +29,14 @@
         .am-btn-warning { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .am-btn-warning:hover { background: var(--olmnp-warning-border); }
         .am-highlight { color: var(--olmnp-success-accent); }
-        .am-muted { color: var(--olmnp-fg-muted); font-size: 12px; }
-        .am-mono { font-family: monospace; font-size: 12px; }
+        .am-muted { color: var(--olmnp-fg-muted); font-size: 13px; }
+        .am-mono { font-family: monospace; font-size: 13px; }
         @media (max-width: 900px) {
             .am-grid-4 { grid-template-columns: repeat(2, 1fr); }
             .am-grid-3 { grid-template-columns: repeat(1, 1fr); }
+        }
+        @media (max-width: 639px) {
+            .am-grid-2 { grid-template-columns: 1fr; }
         }
     </style>
 
@@ -240,7 +245,7 @@
                             <tr>
                                 <td class="am-muted am-mono" style="white-space:nowrap;">{{ $entry['created_at'] }}</td>
                                 <td>
-                                    <div style="font-weight:500;font-size:12px;">{{ $entry['user_name'] }}</div>
+                                    <div style="font-weight:500;font-size:13px;">{{ $entry['user_name'] }}</div>
                                 </td>
                                 <td class="am-muted">{{ $entry['dossier_name'] ?? '—' }}</td>
                                 <td class="am-muted am-mono">{{ $entry['token_name'] }}</td>

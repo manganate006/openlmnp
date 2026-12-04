@@ -180,6 +180,9 @@ class AdminPanelProvider extends PanelProvider
             // `<style>` scopés des vues. Doit être posé sur TOUTES les pages, y compris
             // celles d'authentification, d'où le hook `head.end` et non un layout.
             ->renderHook(\Filament\View\PanelsRenderHook::HEAD_END, fn () => view('filament.partials.theme-tokens'))
+            // Règles mobiles communes (défilement des tableaux, conteneur Chart.js, zoom iOS
+            // des champs) — OP #1251 à #1256, voir le fichier.
+            ->renderHook(\Filament\View\PanelsRenderHook::HEAD_END, fn () => view('filament.partials.responsive'))
             // Vieil onglet (App\Support\DossierContext, App\Http\Middleware\VerifyDossierContext) :
             // balise <meta> + hook JS Livewire posant l'en-tête X-OpenLMNP-Context sur chaque
             // requête. Posé pour TOUT utilisateur authentifié (pas seulement en dossier lié) :

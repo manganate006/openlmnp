@@ -7,13 +7,15 @@
         .proj-table .real-better { background: var(--olmnp-success-bg); }
         .proj-table .micro-better { background: var(--olmnp-warning-bg); }
         .proj-table .result-cell { font-weight: 700; }
-        .proj-header { display: flex; gap: 16px; align-items: end; margin-bottom: 20px; }
+        .proj-header { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 20px; }
         .proj-header label { font-size: 14px; color: var(--olmnp-fg); font-weight: 500; }
         .proj-header select, .proj-header input { padding: 6px 10px; border: 1px solid var(--olmnp-border-strong); border-radius: 8px; font-size: 14px; }
-        .proj-legend { display: flex; gap: 20px; margin-top: 12px; font-size: 12px; color: var(--olmnp-fg-muted); }
+        .proj-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 12px; color: var(--olmnp-fg-muted); }
         .proj-legend span { display: flex; align-items: center; gap: 6px; }
         .proj-legend .dot { width: 12px; height: 12px; border-radius: 3px; }
         .proj-card { background: var(--olmnp-surface); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid var(--olmnp-border); }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .proj-card { padding: 16px; } }
     </style>
 
     <div>
@@ -90,7 +92,7 @@
                                     <td style="color:var(--olmnp-warning-fg);">
                                         {{ number_format($row['micro_bic_50'] / 100, 0, ',', ' ') }} €
                                         @unless($row['micro_bic_50_available'] ?? true)
-                                            <br><span style="font-size:11px;color:var(--olmnp-danger-accent);">plafond dépassé</span>
+                                            <br><span style="font-size:13px;color:var(--olmnp-danger-accent);">plafond dépassé</span>
                                         @endunless
                                     </td>
                                     <td>
@@ -153,29 +155,31 @@
                     </summary>
                     <div style="margin-top:12px;font-size:13px;color:var(--olmnp-fg);line-height:1.8;">
                         <p style="margin-bottom:8px;">Les années sans revenus enregistrés utilisent la <strong>moyenne arithmétique</strong> des revenus historiques :</p>
-                        <table style="border-collapse:collapse;margin-bottom:12px;">
-                            <thead>
-                                <tr>
-                                    <th style="padding:4px 12px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Année</th>
-                                    <th style="padding:4px 12px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Revenus</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($a['income']['by_year'] as $year => $amount)
+                        <div class="olmnp-scroll-x">
+                            <table style="border-collapse:collapse;margin-bottom:12px;">
+                                <thead>
                                     <tr>
-                                        <td style="padding:4px 12px;">{{ $year }}</td>
-                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($amount / 100, 0, ',', ' ') }} &euro;</td>
+                                        <th style="padding:4px 12px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Année</th>
+                                        <th style="padding:4px 12px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Revenus</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                            <tfoot>
-                                <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                    <td style="padding:4px 12px;">Total</td>
-                                    <td style="padding:4px 12px;text-align:right;">{{ number_format(array_sum($a['income']['by_year']) / 100, 0, ',', ' ') }} &euro;</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                        <p style="background:var(--olmnp-surface-alt);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:12px;">
+                                </thead>
+                                <tbody>
+                                    @foreach($a['income']['by_year'] as $year => $amount)
+                                        <tr>
+                                            <td style="padding:4px 12px;">{{ $year }}</td>
+                                            <td style="padding:4px 12px;text-align:right;">{{ number_format($amount / 100, 0, ',', ' ') }} &euro;</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
+                                        <td style="padding:4px 12px;">Total</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format(array_sum($a['income']['by_year']) / 100, 0, ',', ' ') }} &euro;</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <p style="background:var(--olmnp-surface-alt);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:13px;">
                             {{ number_format(array_sum($a['income']['by_year']) / 100, 0, ',', ' ') }} &euro;
                             &divide; {{ count($a['income']['by_year']) }} années
                             = <strong>{{ number_format($a['income']['average'] / 100, 0, ',', ' ') }} &euro;/an</strong>
@@ -199,35 +203,37 @@
                                 = <strong>{{ number_format((float) $prop['quota_share'] * 100, 2, ',', ' ') }}%</strong>
                             </p>
                         @endif
-                        <table style="border-collapse:collapse;margin-bottom:12px;">
-                            <tbody>
-                                <tr>
-                                    <td style="padding:4px 12px;">Charges d&eacute;di&eacute;es (moyenne/an)</td>
-                                    <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['dedicated'] / 100, 0, ',', ' ') }} &euro;</td>
-                                    <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:12px;">100% d&eacute;ductibles</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding:4px 12px;">Charges partag&eacute;es (moyenne/an)</td>
-                                    <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['shared'] / 100, 0, ',', ' ') }} &euro;</td>
-                                    <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:12px;">avant quote-part</td>
-                                </tr>
-                                <tr style="border-top:1px solid var(--olmnp-border);">
-                                    <td style="padding:4px 12px;">Charges partag&eacute;es apr&egrave;s quote-part</td>
-                                    <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['shared_after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
-                                    <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:12px;">
-                                        {{ number_format($a['expenses']['shared'] / 100, 0, ',', ' ') }} &times;
-                                        {{ number_format((float) ($prop['quota_share'] ?? 0) * 100, 2, ',', ' ') }}%
-                                    </td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                    <td style="padding:4px 12px;">Total projet&eacute;</td>
-                                    <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['total'] / 100, 0, ',', ' ') }} &euro;/an</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <div class="olmnp-scroll-x">
+                            <table style="border-collapse:collapse;margin-bottom:12px;">
+                                <tbody>
+                                    <tr>
+                                        <td style="padding:4px 12px;">Charges d&eacute;di&eacute;es (moyenne/an)</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['dedicated'] / 100, 0, ',', ' ') }} &euro;</td>
+                                        <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:13px;">100% d&eacute;ductibles</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:4px 12px;">Charges partag&eacute;es (moyenne/an)</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['shared'] / 100, 0, ',', ' ') }} &euro;</td>
+                                        <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:13px;">avant quote-part</td>
+                                    </tr>
+                                    <tr style="border-top:1px solid var(--olmnp-border);">
+                                        <td style="padding:4px 12px;">Charges partag&eacute;es apr&egrave;s quote-part</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['shared_after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
+                                        <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:13px;">
+                                            {{ number_format($a['expenses']['shared'] / 100, 0, ',', ' ') }} &times;
+                                            {{ number_format((float) ($prop['quota_share'] ?? 0) * 100, 2, ',', ' ') }}%
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
+                                        <td style="padding:4px 12px;">Total projet&eacute;</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['total'] / 100, 0, ',', ' ') }} &euro;/an</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
                 </details>
             </div>
@@ -240,7 +246,7 @@
                     </summary>
                     <div style="margin-top:12px;font-size:13px;color:var(--olmnp-fg);line-height:1.8;">
                         @if($prop)
-                            <p style="background:var(--olmnp-surface-alt);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:12px;margin-bottom:16px;">
+                            <p style="background:var(--olmnp-surface-alt);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:13px;margin-bottom:16px;">
                                 <strong>Base amortissable</strong> =
                                 {{ number_format(($prop['market_value']) / 100, 0, ',', ' ') }} &euro;
                                 &times; {{ 100 - $prop['land_percentage'] }}% (hors terrain)
@@ -252,102 +258,108 @@
                         {{-- Composants immeuble --}}
                         @if(count($a['depreciation']['components']) > 0)
                             <h4 style="font-weight:600;margin-bottom:6px;">Composants immeuble</h4>
-                            <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
-                                <thead>
-                                    <tr>
-                                        <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Composant</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">%</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($a['depreciation']['components'] as $comp)
+                            <div class="olmnp-scroll-x">
+                                <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
+                                    <thead>
                                         <tr>
-                                            <td style="padding:4px 10px;">{{ $comp['name'] }}</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ rtrim(rtrim(number_format($comp['percentage'], 2, ',', ' '), '0'), ',') }} %</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ $comp['duration'] }} ans</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($comp['annual'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Composant</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">%</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                        <td colspan="3" style="padding:4px 10px;">Total immeuble</td>
-                                        <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_building'] / 100, 0, ',', ' ') }} &euro;/an</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($a['depreciation']['components'] as $comp)
+                                            <tr>
+                                                <td style="padding:4px 10px;">{{ $comp['name'] }}</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ rtrim(rtrim(number_format($comp['percentage'], 2, ',', ' '), '0'), ',') }} %</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ $comp['duration'] }} ans</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($comp['annual'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
+                                            <td colspan="3" style="padding:4px 10px;">Total immeuble</td>
+                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_building'] / 100, 0, ',', ' ') }} &euro;/an</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         @endif
 
                         {{-- Travaux --}}
                         @if(count($a['depreciation']['works']) > 0)
                             <h4 style="font-weight:600;margin-bottom:6px;">Travaux</h4>
-                            <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
-                                <thead>
-                                    <tr>
-                                        <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Description</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Montant</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
-                                        <th style="padding:4px 10px;text-align:center;border-bottom:2px solid var(--olmnp-border);font-size:12px;">D&eacute;di&eacute;</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Apr&egrave;s quote-part</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($a['depreciation']['works'] as $work)
+                            <div class="olmnp-scroll-x">
+                                <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
+                                    <thead>
                                         <tr>
-                                            <td style="padding:4px 10px;">{{ $work['description'] }}</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($work['amount'] / 100, 0, ',', ' ') }} &euro;</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ $work['duration'] }} ans</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($work['annual'] / 100, 0, ',', ' ') }} &euro;</td>
-                                            <td style="padding:4px 10px;text-align:center;">{{ $work['is_dedicated'] ? 'Oui' : 'Non' }}</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($work['after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Description</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Montant</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
+                                            <th style="padding:4px 10px;text-align:center;border-bottom:2px solid var(--olmnp-border);font-size:12px;">D&eacute;di&eacute;</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Apr&egrave;s quote-part</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                        <td colspan="5" style="padding:4px 10px;">Total travaux</td>
-                                        <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_works'] / 100, 0, ',', ' ') }} &euro;/an</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($a['depreciation']['works'] as $work)
+                                            <tr>
+                                                <td style="padding:4px 10px;">{{ $work['description'] }}</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($work['amount'] / 100, 0, ',', ' ') }} &euro;</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ $work['duration'] }} ans</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($work['annual'] / 100, 0, ',', ' ') }} &euro;</td>
+                                                <td style="padding:4px 10px;text-align:center;">{{ $work['is_dedicated'] ? 'Oui' : 'Non' }}</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($work['after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
+                                            <td colspan="5" style="padding:4px 10px;">Total travaux</td>
+                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_works'] / 100, 0, ',', ' ') }} &euro;/an</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         @endif
 
                         {{-- Mobilier --}}
                         @if(count($a['depreciation']['furniture']) > 0)
                             <h4 style="font-weight:600;margin-bottom:6px;">Mobilier</h4>
-                            <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
-                                <thead>
-                                    <tr>
-                                        <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Description</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Montant</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
-                                        <th style="padding:4px 10px;text-align:center;border-bottom:2px solid var(--olmnp-border);font-size:12px;">D&eacute;di&eacute;</th>
-                                        <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Apr&egrave;s quote-part</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($a['depreciation']['furniture'] as $item)
+                            <div class="olmnp-scroll-x">
+                                <table style="border-collapse:collapse;margin-bottom:16px;width:100%;">
+                                    <thead>
                                         <tr>
-                                            <td style="padding:4px 10px;">{{ $item['description'] }}</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($item['amount'] / 100, 0, ',', ' ') }} &euro;</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ $item['duration'] }} ans</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($item['annual'] / 100, 0, ',', ' ') }} &euro;</td>
-                                            <td style="padding:4px 10px;text-align:center;">{{ $item['is_dedicated'] ? 'Oui' : 'Non' }}</td>
-                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($item['after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            <th style="padding:4px 10px;text-align:left;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Description</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Montant</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Dur&eacute;e</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Annuit&eacute;</th>
+                                            <th style="padding:4px 10px;text-align:center;border-bottom:2px solid var(--olmnp-border);font-size:12px;">D&eacute;di&eacute;</th>
+                                            <th style="padding:4px 10px;text-align:right;border-bottom:2px solid var(--olmnp-border);font-size:12px;">Apr&egrave;s quote-part</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                        <td colspan="5" style="padding:4px 10px;">Total mobilier</td>
-                                        <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_furniture'] / 100, 0, ',', ' ') }} &euro;/an</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($a['depreciation']['furniture'] as $item)
+                                            <tr>
+                                                <td style="padding:4px 10px;">{{ $item['description'] }}</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($item['amount'] / 100, 0, ',', ' ') }} &euro;</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ $item['duration'] }} ans</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($item['annual'] / 100, 0, ',', ' ') }} &euro;</td>
+                                                <td style="padding:4px 10px;text-align:center;">{{ $item['is_dedicated'] ? 'Oui' : 'Non' }}</td>
+                                                <td style="padding:4px 10px;text-align:right;">{{ number_format($item['after_quota'] / 100, 0, ',', ' ') }} &euro;</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
+                                            <td colspan="5" style="padding:4px 10px;">Total mobilier</td>
+                                            <td style="padding:4px 10px;text-align:right;">{{ number_format($a['depreciation']['total_furniture'] / 100, 0, ',', ' ') }} &euro;/an</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         @endif
 
                         {{-- Total et formules --}}
@@ -362,7 +374,7 @@
                         </div>
 
                         <h4 style="font-weight:600;margin-bottom:6px;">Formules cl&eacute;s</h4>
-                        <ul style="font-size:12px;color:var(--olmnp-fg-muted);list-style:disc;padding-left:20px;line-height:2;">
+                        <ul style="font-size:13px;color:var(--olmnp-fg-muted);list-style:disc;padding-left:20px;line-height:2;">
                             <li><strong>Plafonnement</strong> : Amort. d&eacute;duits = min(amort. disponibles, max(0, recettes &minus; charges)). L'amortissement ne peut jamais cr&eacute;er de d&eacute;ficit.</li>
                             <li><strong>Diff&eacute;r&eacute;s</strong> : Les amortissements non d&eacute;duits sont report&eacute;s sur les ann&eacute;es suivantes, sans limite de dur&eacute;e.</li>
                             <li><strong>Micro-BIC 50%</strong> : Recettes &times; 50% (abattement meubl&eacute; de tourisme class&eacute;).</li>

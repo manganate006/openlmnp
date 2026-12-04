@@ -36,12 +36,12 @@
                 background: var(--olmnp-success-solid); color: var(--olmnp-on-solid);
                 border-bottom: 1px solid var(--olmnp-success-solid-hover); flex-wrap: wrap; }
             .db-banner-id { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-            .db-pill { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            .db-pill { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
                 background: var(--olmnp-on-solid); color: var(--olmnp-success-solid-hover); }
             .db-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .db-siren { opacity: .85; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
             .db-back { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
-                border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: none;
+                border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; border: none;
                 background: var(--olmnp-on-solid); color: var(--olmnp-success-solid-hover); }
             .db-back:focus-visible { outline: 2px solid var(--olmnp-on-solid); outline-offset: 2px; }
             /* Cadre de fenêtre : discret, pour qu'on ne confonde jamais ce dossier avec le
@@ -70,7 +70,7 @@
             .db-side-id { margin: 8px 12px 10px; padding: 10px; border-radius: 10px;
                 background: var(--olmnp-success-bg); border: 1px solid var(--olmnp-success-border); }
             .db-side-id b { display: block; font-size: 13px; color: var(--olmnp-success-fg); margin-bottom: 2px; }
-            .db-side-id span { font-size: 11px; color: var(--olmnp-fg-muted); }
+            .db-side-id span { font-size: 13px; color: var(--olmnp-fg-muted); }
         </style>
         <div class="db-side-id">
             <b>{{ $active->name }}</b>
@@ -91,7 +91,7 @@
         @if($isFormPage)
             <style>
                 .db-reminder { position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center;
-                    gap: 8px; padding: 8px 16px; font-size: 12px; background: var(--olmnp-success-bg-strong);
+                    gap: 8px; padding: 8px 16px; font-size: 13px; background: var(--olmnp-success-bg-strong);
                     color: var(--olmnp-success-fg); border-top: 1px solid var(--olmnp-success-border); }
             </style>
             <div class="db-reminder" role="status">

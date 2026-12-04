@@ -11,9 +11,9 @@
         .import-table tr.skipped { opacity: 0.45; }
         .import-table tr.skipped td { color: var(--olmnp-fg-muted); }
         .import-badge-skip { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); }
-        .import-sep td { padding: 6px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--olmnp-fg-muted); background: var(--olmnp-surface-muted); }
+        .import-sep td { padding: 6px 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--olmnp-fg-muted); background: var(--olmnp-surface-muted); }
         .import-table tbody tr:hover { background: var(--olmnp-surface-muted); }
-        .import-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .import-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
         .import-badge-new { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .import-badge-dup { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .import-stats { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -28,7 +28,7 @@
         .import-btn-cancel { background: var(--olmnp-surface-muted); color: var(--olmnp-fg); }
         .import-btn-cancel:hover { background: var(--olmnp-border); }
         .import-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .import-result { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .import-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 16px; }
         .import-result-item { border-radius: 10px; padding: 16px; }
         .import-result-ok { background: var(--olmnp-success-bg); }
         .import-result-skip { background: var(--olmnp-warning-bg); }
@@ -44,8 +44,10 @@
         .import-info ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--olmnp-info-fg); }
         .import-info li { padding: 2px 0; }
         .import-info li::before { content: "•"; margin-right: 8px; }
-        .import-mono { font-family: ui-monospace, monospace; font-size: 11px; color: var(--olmnp-fg-muted); }
+        .import-mono { font-family: ui-monospace, monospace; font-size: 13px; color: var(--olmnp-fg-muted); }
         .import-warning { margin-bottom: 16px; padding: 12px 16px; background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); border-radius: 10px; font-size: 13px; color: var(--olmnp-warning-fg); }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .import-card { padding: 16px; } }
     </style>
 
     @if(!$previewData)

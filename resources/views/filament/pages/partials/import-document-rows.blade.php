@@ -11,7 +11,7 @@
     <h4 style="font-size: 13px; font-weight: 700; margin: 20px 0 8px;">
         Articles détectés ({{ count($rows) }})
     </h4>
-    <p style="font-size: 12px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
+    <p style="font-size: 13px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
         Chaque article coché devient une ligne amortissable distincte. Décochez tout pour n'enregistrer
         qu'une seule ligne au montant total.
     </p>
@@ -42,7 +42,7 @@
     <h4 style="font-size: 13px; font-weight: 700; margin: 20px 0 8px;">
         Échéances lues ({{ count($rows) }})
     </h4>
-    <p style="font-size: 12px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
+    <p style="font-size: 13px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
         Ces échéances remplacent le tableau théorique : ce sont elles qui alimenteront vos intérêts
         déductibles. Vous pourrez toujours revenir au tableau calculé depuis la fiche de l'emprunt.
     </p>
@@ -77,7 +77,7 @@
     <h4 style="font-size: 13px; font-weight: 700; margin: 20px 0 8px;">
         Opérations détectées ({{ count($rows) }})
     </h4>
-    <p style="font-size: 12px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
+    <p style="font-size: 13px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
         Seules les lignes cochées seront enregistrées. Les échéances de prêt ne sont jamais importées ici :
         elles relèvent du tableau d'amortissement, sous peine de compter deux fois le capital remboursé.
     </p>
@@ -156,7 +156,7 @@
     <h4 style="font-size: 13px; font-weight: 700; margin: 20px 0 8px;">
         Revenus mensuels ({{ count($rows) }})
     </h4>
-    <p style="font-size: 12px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
+    <p style="font-size: 13px; color: var(--olmnp-fg-muted); margin: 0 0 8px;">
         Une recette par mois, au dernier jour du mois. Le montant retenu est le <strong>brut</strong> ;
         la commission de la plateforme est enregistrée à part et déduite de votre résultat.
         Les mois sans location ne figurent pas dans cette liste.

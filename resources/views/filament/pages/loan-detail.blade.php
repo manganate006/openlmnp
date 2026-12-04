@@ -7,15 +7,15 @@
         .ld-grid-2 { grid-template-columns: repeat(2, 1fr); }
         .ld-stat { text-align: center; }
         .ld-stat-value { font-size: 22px; font-weight: 700; }
-        .ld-stat-label { font-size: 11px; color: var(--olmnp-fg-muted); margin-top: 4px; }
+        .ld-stat-label { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 4px; }
         .ld-stat-green .ld-stat-value { color: var(--olmnp-success-fg); }
         .ld-stat-amber .ld-stat-value { color: var(--olmnp-warning-fg); }
         .ld-stat-blue .ld-stat-value { color: var(--olmnp-info-fg); }
         .ld-bar { width: 100%; background: var(--olmnp-border); border-radius: 8px; height: 16px; margin: 8px 0; }
         .ld-bar-fill { height: 16px; border-radius: 8px; background: var(--olmnp-success-solid); transition: width 0.5s; }
-        .ld-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .ld-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .ld-table th, .ld-table td { padding: 6px 8px; border-bottom: 1px solid var(--olmnp-border); }
-        .ld-table th { background: var(--olmnp-surface-muted); text-align: center; font-weight: 600; font-size: 11px; position: sticky; top: 0; }
+        .ld-table th { background: var(--olmnp-surface-muted); text-align: center; font-weight: 600; font-size: 12px; position: sticky; top: 0; }
         .ld-table .r { text-align: right; font-family: monospace; }
         .ld-table .c { text-align: center; }
         .ld-table .past { color: var(--olmnp-fg-muted); }
@@ -27,12 +27,12 @@
         .ld-pagination button { padding: 6px 14px; border: 1px solid var(--olmnp-border-strong); border-radius: 6px; background: var(--olmnp-surface); cursor: pointer; font-size: 12px; color: var(--olmnp-fg); }
         .ld-pagination button:hover { background: var(--olmnp-surface-alt); }
         .ld-pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
-        .ld-pagination span { padding: 6px 10px; font-size: 12px; color: var(--olmnp-fg-muted); }
+        .ld-pagination span { padding: 6px 10px; font-size: 13px; color: var(--olmnp-fg-muted); }
         .ld-tabs { display: flex; gap: 0; margin-bottom: 20px; background: var(--olmnp-surface-muted); border-radius: 10px; padding: 4px; width: fit-content; }
         .ld-tab { padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: var(--olmnp-fg-muted); transition: all 0.2s; }
         .ld-tab:hover { color: var(--olmnp-fg); }
         .ld-tab-active { background: var(--olmnp-surface); color: var(--olmnp-success-accent); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-        @media (max-width: 768px) { .ld-grid-4 { grid-template-columns: repeat(2, 1fr); } .ld-grid-3, .ld-grid-2 { grid-template-columns: 1fr; } .ld-tabs { width: 100%; } .ld-tab { flex: 1; text-align: center; padding: 8px 12px; font-size: 12px; } }
+        @media (max-width: 768px) { .ld-grid-4 { grid-template-columns: repeat(2, 1fr); } .ld-grid-3, .ld-grid-2 { grid-template-columns: 1fr; } .ld-tabs { width: 100%; } .ld-tab { flex: 1; text-align: center; padding: 8px 12px; font-size: 13px; } }
     </style>
 
     @php
@@ -169,25 +169,25 @@
             {{-- 1. Évolution Capital et Intérêts (comme creditImmo) --}}
             <div class="ld-card">
                 <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;text-align:center;">Évolution du Capital et des Intérêts</h3>
-                <canvas id="evolutionChart" style="max-height:250px;"></canvas>
+                <div class="olmnp-chart" style="--olmnp-chart-h:250px;"><canvas id="evolutionChart"></canvas></div>
             </div>
 
             {{-- 2. Répartition paiements mensuels (barres empilées) --}}
             <div class="ld-card">
                 <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;text-align:center;">Répartition des Paiements Annuels</h3>
-                <canvas id="stackedBarChart" style="max-height:250px;"></canvas>
+                <div class="olmnp-chart" style="--olmnp-chart-h:250px;"><canvas id="stackedBarChart"></canvas></div>
             </div>
 
             {{-- 3. Intérêts cumulés --}}
             <div class="ld-card">
                 <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;text-align:center;">Intérêts Cumulés</h3>
-                <canvas id="cumulInterestChart" style="max-height:250px;"></canvas>
+                <div class="olmnp-chart" style="--olmnp-chart-h:250px;"><canvas id="cumulInterestChart"></canvas></div>
             </div>
 
             {{-- 4. Répartition coût total (doughnut) --}}
             <div class="ld-card">
                 <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;text-align:center;">Répartition Coût Total</h3>
-                <canvas id="doughnutChart" style="max-height:250px;"></canvas>
+                <div class="olmnp-chart" style="--olmnp-chart-h:250px;"><canvas id="doughnutChart"></canvas></div>
             </div>
         </div>
 
@@ -224,7 +224,7 @@
                         }]
                     },
                     options: {
-                        responsive: true,
+                        responsive: true, maintainAspectRatio: false,
                         plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
                         scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } }, x: { ticks: { font: { size: 9 }, maxRotation: 45 } } }
                     }
@@ -247,7 +247,7 @@
                         }]
                     },
                     options: {
-                        responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
+                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
                         scales: { x: { stacked: true, ticks: { font: { size: 9 }, maxRotation: 45 } }, y: { stacked: true, ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } } }
                     }
                 });
@@ -264,7 +264,7 @@
                         }]
                     },
                     options: {
-                        responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => fmtEur(c.raw) } }, annotation: todayAnnotation },
+                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => fmtEur(c.raw) } }, annotation: todayAnnotation },
                         scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } }, x: { ticks: { font: { size: 9 }, maxRotation: 45 } } }
                     }
                 });
@@ -277,7 +277,7 @@
                         datasets: [{ data: [{{ $loan->amount }}, {{ $data['total_interest'] }}, {{ $data['total_insurance'] }}], backgroundColor: ['#10b981', '#f59e0b', '#6366f1'], borderWidth: 0 }]
                     },
                     options: {
-                        responsive: true,
+                        responsive: true, maintainAspectRatio: false,
                         plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.label + ' : ' + fmtEur(c.raw / 100) } } }
                     }
                 });
@@ -344,26 +344,28 @@
                 </p>
 
                 @if($ecart && $ecart['theoretical'] > 0)
-                    <table class="ld-table" style="margin-top:12px;">
-                        <thead>
-                            <tr>
-                                <th>Intérêts {{ $ecart['year'] }}</th>
-                                <th style="text-align:right;">Tableau importé</th>
-                                <th style="text-align:right;">Tableau théorique</th>
-                                <th style="text-align:right;">Écart</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Année en cours</td>
-                                <td style="text-align:right;">{{ number_format($ecart['imported'] / 100, 2, ',', "\u{202F}") }} €</td>
-                                <td style="text-align:right;">{{ number_format($ecart['theoretical'] / 100, 2, ',', "\u{202F}") }} €</td>
-                                <td style="text-align:right;font-weight:600;color:{{ $ecart['gap'] >= 0 ? 'var(--olmnp-success-accent)' : 'var(--olmnp-danger-accent)' }};">
-                                    {{ $ecart['gap'] >= 0 ? '+' : '' }}{{ number_format($ecart['gap'] / 100, 2, ',', "\u{202F}") }} €
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="olmnp-scroll-x">
+                        <table class="ld-table" style="margin-top:12px;">
+                            <thead>
+                                <tr>
+                                    <th>Intérêts {{ $ecart['year'] }}</th>
+                                    <th style="text-align:right;">Tableau importé</th>
+                                    <th style="text-align:right;">Tableau théorique</th>
+                                    <th style="text-align:right;">Écart</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Année en cours</td>
+                                    <td style="text-align:right;">{{ number_format($ecart['imported'] / 100, 2, ',', "\u{202F}") }} €</td>
+                                    <td style="text-align:right;">{{ number_format($ecart['theoretical'] / 100, 2, ',', "\u{202F}") }} €</td>
+                                    <td style="text-align:right;font-weight:600;color:{{ $ecart['gap'] >= 0 ? 'var(--olmnp-success-accent)' : 'var(--olmnp-danger-accent)' }};">
+                                        {{ $ecart['gap'] >= 0 ? '+' : '' }}{{ number_format($ecart['gap'] / 100, 2, ',', "\u{202F}") }} €
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 @endif
 
                 @if($loan->documents->isNotEmpty())
@@ -383,11 +385,11 @@
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
                 <h3 style="font-size:16px;font-weight:600;">
                     Tableau d'amortissement ({{ $data['total_months'] }} mois)
-                    <span style="font-size:12px;font-weight:400;color:var(--olmnp-fg-muted);">
+                    <span style="font-size:13px;font-weight:400;color:var(--olmnp-fg-muted);">
                         — {{ $loan->hasImportedSchedule() ? 'importé de la banque' : 'calculé' }}
                     </span>
                 </h3>
-                <select x-model="perPage" @change="page=1" style="padding:4px 8px;border:1px solid var(--olmnp-border-strong);border-radius:6px;font-size:12px;">
+                <select x-model="perPage" @change="page=1" style="padding:4px 8px;border:1px solid var(--olmnp-border-strong);border-radius:6px;font-size:13px;">
                     <option value="12">12/page</option>
                     <option value="24">24/page</option>
                     <option value="60">60/page</option>

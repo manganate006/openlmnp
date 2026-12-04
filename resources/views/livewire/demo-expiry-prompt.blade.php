@@ -74,7 +74,7 @@
         .dx-banner-body { flex: 1 1 240px; min-width: 0; }
         .dx-banner-title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--olmnp-fg-strong); }
         .dx-banner-title b { font-variant-numeric: tabular-nums; color: var(--olmnp-warning-fg); }
-        .dx-banner-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--olmnp-fg-muted); }
+        .dx-banner-sub { margin: 2px 0 0; font-size: 13px; color: var(--olmnp-fg-muted); }
         .dx-banner-actions { flex: none; display: flex; align-items: center; gap: 8px; }
 
         .dx-overlay {
@@ -122,7 +122,7 @@
         .dx-count.is-urgent { color: var(--olmnp-danger-fg); }
         .dx-count-unit {
             display: block; margin-bottom: 14px;
-            font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+            font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
             color: var(--olmnp-fg-subtle);
         }
 
@@ -155,7 +155,7 @@
             letter-spacing: .04em; text-transform: uppercase; color: var(--olmnp-success-fg);
         }
         .dx-keep ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-        .dx-keep li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--olmnp-success-fg); }
+        .dx-keep li { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--olmnp-success-fg); }
         .dx-keep li svg { flex: none; color: var(--olmnp-success-accent); }
 
         .dx-frame { position: relative; margin: 0 14px; }
@@ -168,7 +168,7 @@
             background: var(--olmnp-surface-muted); border: 1px solid var(--olmnp-border);
         }
         .dx-frame-fallback p { margin: 0 0 12px; font-size: 13px; color: var(--olmnp-fg-muted); }
-        .dx-foot-hint { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
+        .dx-foot-hint { margin: 9px 0 0; font-size: 13px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
 
         .dx-form { margin-top: 4px; text-align: left; }
         .dx-label { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: var(--olmnp-fg-strong); }
@@ -179,13 +179,13 @@
             border: 1px solid var(--olmnp-border-strong);
         }
         .dx-input:focus { outline: 2px solid var(--olmnp-success-accent); outline-offset: 1px; }
-        .dx-error { margin: 5px 0 0; font-size: 12px; color: var(--olmnp-danger-fg); }
+        .dx-error { margin: 5px 0 0; font-size: 13px; color: var(--olmnp-danger-fg); }
         .dx-consent {
             display: flex; align-items: flex-start; gap: 8px; margin: 11px 0 14px;
-            font-size: 12px; line-height: 1.5; color: var(--olmnp-fg-muted);
+            font-size: 13px; line-height: 1.5; color: var(--olmnp-fg-muted);
         }
         .dx-consent input { flex: none; margin-top: 2px; accent-color: var(--olmnp-success-solid); }
-        .dx-fineprint { margin: 12px 0 0; text-align: center; font-size: 11.5px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
+        .dx-fineprint { margin: 12px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
 
         .dx-confirm {
             display: flex; align-items: flex-start; gap: 10px;
@@ -193,7 +193,7 @@
             background: var(--olmnp-success-bg); border: 1px solid var(--olmnp-success-border);
         }
         .dx-confirm svg { flex: none; margin-top: 1px; color: var(--olmnp-success-accent); }
-        .dx-confirm p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--olmnp-success-fg); }
+        .dx-confirm p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--olmnp-success-fg); }
 
         .dx-copy {
             display: flex; align-items: stretch; margin: 0 0 6px;
@@ -202,7 +202,7 @@
         }
         .dx-copy-url {
             flex: 1 1 auto; min-width: 0; padding: 9px 11px;
-            font-size: 12px; color: var(--olmnp-fg);
+            font-size: 13px; color: var(--olmnp-fg);
             background: transparent; border: none;
         }
         .dx-copy-btn {
@@ -212,7 +212,7 @@
             border: none; border-left: 1px solid var(--olmnp-border-strong);
         }
         .dx-copy-btn:hover { background: var(--olmnp-surface-alt); }
-        .dx-copy-hint { margin: 0 0 16px; font-size: 11.5px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
+        .dx-copy-hint { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--olmnp-fg-subtle); }
     </style>
         <div
             x-data="{

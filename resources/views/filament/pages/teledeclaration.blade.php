@@ -6,7 +6,7 @@
         .td-table th { background: var(--olmnp-surface-muted); text-align: left; font-weight: 600; font-size: 12px; }
         .td-table .line-cell { font-weight: 700; color: var(--olmnp-success-fg); white-space: nowrap; }
         .td-table .value-cell { text-align: right; font-family: monospace; font-weight: 600; color: var(--olmnp-fg-strong); }
-        .td-table .copy-btn { cursor: pointer; background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); border: 1px solid var(--olmnp-success-border); border-radius: 4px; padding: 2px 8px; font-size: 11px; margin-left: 8px; }
+        .td-table .copy-btn { cursor: pointer; background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); border: 1px solid var(--olmnp-success-border); border-radius: 4px; padding: 2px 8px; font-size: 12px; margin-left: 8px; }
         .td-table .copy-btn:hover { background: var(--olmnp-success-bg-strong); }
         .td-select { padding: 6px 10px; border: 1px solid var(--olmnp-border-strong); border-radius: 8px; font-size: 14px; }
         .td-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 8px; }
@@ -16,7 +16,7 @@
         .td-guide ol { padding-left: 20px; }
         .td-guide li { margin-bottom: 8px; }
         .td-guide strong { color: var(--olmnp-success-fg); }
-        .td-step { display: inline-block; background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); border-radius: 50%; width: 24px; height: 24px; text-align: center; line-height: 24px; font-weight: 700; font-size: 12px; margin-right: 8px; }
+        .td-step { display: inline-block; background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); border-radius: 50%; width: 24px; height: 24px; text-align: center; line-height: 24px; font-weight: 700; font-size: 13px; margin-right: 8px; }
 
         .td-section { margin-bottom: 16px; }
         .td-section summary {
@@ -35,32 +35,34 @@
             border-radius: 0 0 12px 12px; padding: 16px; background: var(--olmnp-surface);
             box-shadow: 0 1px 3px rgba(0,0,0,.06);
         }
-        .td-cerfa { font-size: 11px; color: var(--olmnp-fg-muted); font-weight: 400; margin-left: 8px; }
-        .td-pdf-link { color: var(--olmnp-accent-accent); text-decoration: none; margin-left: auto; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .td-cerfa { font-size: 13px; color: var(--olmnp-fg-muted); font-weight: 400; margin-left: 8px; }
+        .td-pdf-link { color: var(--olmnp-accent-accent); text-decoration: none; margin-left: auto; font-size: 13px; display: flex; align-items: center; gap: 4px; }
         .td-pdf-link:hover { text-decoration: underline; color: var(--olmnp-accent-fg); }
-        .td-check { font-size: 12px; padding: 4px 10px; border-radius: 6px; margin-top: 8px; display: inline-block; }
+        .td-check { font-size: 13px; padding: 4px 10px; border-radius: 6px; margin-top: 8px; display: inline-block; }
         .td-check-ok { background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); }
         .td-check-ko { background: var(--olmnp-danger-bg); color: var(--olmnp-danger-fg); }
         .td-check-warn { background: var(--olmnp-warning-bg); color: var(--olmnp-warning-fg); }
-        .td-breakdown-note { font-size: 12px; color: var(--olmnp-fg-muted); margin-bottom: 12px; }
+        .td-breakdown-note { font-size: 13px; color: var(--olmnp-fg-muted); margin-bottom: 12px; }
 
         /* Cadre E (2031 bis-SD) et cartes 2042-C-PRO par indivisaire — maquette écran 3, variante B. */
         .td-table tfoot td { font-weight: 700; border-top: 2px solid var(--olmnp-border-strong); border-bottom: none; }
-        .td-identity-sub { display: block; font-size: 11px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        .td-identity-sub { display: block; font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
         .td-inline-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
         .td-inline-check.td-check-ok { border: 1px solid var(--olmnp-success-border); }
         .td-inline-check.td-check-warn { border: 1px solid var(--olmnp-warning-border); }
         .td-inline-check.td-check-ko { border: 1px solid var(--olmnp-danger-border); }
         .td-person-cards { display: flex; flex-direction: column; gap: 10px; }
         .td-person-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; background: var(--olmnp-surface-muted); border: 1px solid var(--olmnp-border); flex-wrap: wrap; }
-        .td-person-avatar { flex: none; width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--olmnp-accent-bg); color: var(--olmnp-accent-fg); border: 1px solid var(--olmnp-accent-border); }
+        .td-person-avatar { flex: none; width: 34px; height: 34px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--olmnp-accent-bg); color: var(--olmnp-accent-fg); border: 1px solid var(--olmnp-accent-border); }
         .td-person-name { font-weight: 600; color: var(--olmnp-fg-strong); }
-        .td-person-share { font-size: 12px; color: var(--olmnp-fg-muted); }
+        .td-person-share { font-size: 13px; color: var(--olmnp-fg-muted); }
         .td-person-case { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 42px; border-radius: 8px; background: var(--olmnp-surface); border: 1px solid var(--olmnp-border-strong); font-weight: 700; font-size: 13px; color: var(--olmnp-success-fg); }
-        .td-person-case small { font-size: 9px; font-weight: 500; color: var(--olmnp-fg-muted); text-transform: uppercase; }
-        .td-person-amount-label { font-size: 11px; color: var(--olmnp-fg-muted); }
+        .td-person-case small { font-size: 12px; font-weight: 500; color: var(--olmnp-fg-muted); text-transform: uppercase; }
+        .td-person-amount-label { font-size: 12px; color: var(--olmnp-fg-muted); }
         .td-person-amount { font-weight: 700; font-family: monospace; color: var(--olmnp-fg-strong); }
         .td-person-copy { margin-left: auto; }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .td-card { padding: 16px; } }
     </style>
 
     <script>
@@ -109,12 +111,12 @@
                             <option value="{{ $y }}">{{ $y }}</option>
                         @endfor
                     </select>
-                    <span style="font-size:12px;color:var(--olmnp-fg-muted);margin-left:12px;">SIREN : {{ $data['siren'] }}</span>
+                    <span style="font-size:13px;color:var(--olmnp-fg-muted);margin-left:12px;">SIREN : {{ $data['siren'] }}</span>
                 </div>
                 <button wire:click="exportCsv" class="td-export">Exporter CSV</button>
             </div>
 
-            <p style="font-size:12px;color:var(--olmnp-fg-muted);margin-bottom:16px;">Cliquez sur « Copier » pour copier une valeur dans le presse-papier, puis collez-la dans le formulaire en ligne.</p>
+            <p style="font-size:13px;color:var(--olmnp-fg-muted);margin-bottom:16px;">Cliquez sur « Copier » pour copier une valeur dans le presse-papier, puis collez-la dans le formulaire en ligne.</p>
 
             {{-- Dépôt enregistré : la seule marque qui distingue une liasse déposée d'une liasse
                  imprimée. Saisie par l'action « Dépôt » de l'en-tête, jamais déduite. --}}
@@ -332,46 +334,48 @@
                         Les composants ventilent la valeur du bien, ils ne s'y ajoutent pas — la
                         colonne « Valeur brute » ne se totalise donc pas.
                     </p>
-                    <table class="td-table">
-                        <thead>
-                            <tr>
-                                <th>Immobilisation</th>
-                                <th>Origine</th>
-                                <th>Ligne 2033-C</th>
-                                <th>Mise en service</th>
-                                <th>Durée</th>
-                                <th>Prorata 1re année</th>
-                                <th style="text-align:right;">Valeur brute</th>
-                                <th style="text-align:right;">Dotation</th>
-                                <th style="text-align:right;">Amort. cumulé</th>
-                                <th style="text-align:right;">Reste à amortir</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($data['breakdown'] as $row)
+                    <div class="olmnp-scroll-x">
+                        <table class="td-table">
+                            <thead>
                                 <tr>
-                                    <td>{{ $row['name'] }}</td>
-                                    <td>{{ $row['origin'] }}</td>
-                                    <td class="line-cell">{{ $row['cerfa'] }}</td>
-                                    <td>{{ $row['in_service'] ? \Carbon\Carbon::parse($row['in_service'])->format('d/m/Y') : '—' }}</td>
-                                    <td>{{ $row['duration'] ? $row['duration'].' ans' : '—' }}</td>
-                                    <td>
-                                        @if($row['prorata'] === null)
-                                            —
-                                        @elseif($row['prorata']['days'] === $row['prorata']['of'])
-                                            année pleine
-                                        @else
-                                            {{ $row['prorata']['days'] }}/{{ $row['prorata']['of'] }} jours
-                                        @endif
-                                    </td>
-                                    <td class="value-cell">{{ number_format($row['base'] / 100, 2, ',', ' ') }} €</td>
-                                    <td class="value-cell">{{ number_format($row['annual'] / 100, 2, ',', ' ') }} €</td>
-                                    <td class="value-cell">{{ number_format($row['cumul'] / 100, 2, ',', ' ') }} €</td>
-                                    <td class="value-cell">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'] / 100, 2, ',', ' ').' €' }}</td>
+                                    <th>Immobilisation</th>
+                                    <th>Origine</th>
+                                    <th>Ligne 2033-C</th>
+                                    <th>Mise en service</th>
+                                    <th>Durée</th>
+                                    <th>Prorata 1re année</th>
+                                    <th style="text-align:right;">Valeur brute</th>
+                                    <th style="text-align:right;">Dotation</th>
+                                    <th style="text-align:right;">Amort. cumulé</th>
+                                    <th style="text-align:right;">Reste à amortir</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach($data['breakdown'] as $row)
+                                    <tr>
+                                        <td>{{ $row['name'] }}</td>
+                                        <td>{{ $row['origin'] }}</td>
+                                        <td class="line-cell">{{ $row['cerfa'] }}</td>
+                                        <td>{{ $row['in_service'] ? \Carbon\Carbon::parse($row['in_service'])->format('d/m/Y') : '—' }}</td>
+                                        <td>{{ $row['duration'] ? $row['duration'].' ans' : '—' }}</td>
+                                        <td>
+                                            @if($row['prorata'] === null)
+                                                —
+                                            @elseif($row['prorata']['days'] === $row['prorata']['of'])
+                                                année pleine
+                                            @else
+                                                {{ $row['prorata']['days'] }}/{{ $row['prorata']['of'] }} jours
+                                            @endif
+                                        </td>
+                                        <td class="value-cell">{{ number_format($row['base'] / 100, 2, ',', ' ') }} €</td>
+                                        <td class="value-cell">{{ number_format($row['annual'] / 100, 2, ',', ' ') }} €</td>
+                                        <td class="value-cell">{{ number_format($row['cumul'] / 100, 2, ',', ' ') }} €</td>
+                                        <td class="value-cell">{{ $row['remaining'] === null ? '—' : number_format($row['remaining'] / 100, 2, ',', ' ').' €' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </details>
 
@@ -392,7 +396,7 @@
                         @endif
                         <li><span class="td-step">7</span>De retour ici, cliquez sur <strong>&laquo; Dépôt &raquo;</strong> en haut de l'écran et notez la date et le numéro du <strong>certificat de dépôt</strong> : sans lui, rien ne distingue cette liasse d'un brouillon</li>
                     </ol>
-                    <p style="font-size:12px;color:var(--olmnp-fg-muted);margin-top:8px;">Date limite : 2ème jour ouvré après le 1er mai (environ 18-20 mai selon les années).</p>
+                    <p style="font-size:13px;color:var(--olmnp-fg-muted);margin-top:8px;">Date limite : 2ème jour ouvré après le 1er mai (environ 18-20 mai selon les années).</p>
                 </div>
             </div>
 
@@ -408,7 +412,7 @@
                         <li><span class="td-step">5</span>Vous recevez un accusé de réception</li>
                         <li><span class="td-step">6</span>Notez l'accusé ici, bouton <strong>&laquo; Dépôt &raquo;</strong> en haut de l'écran</li>
                     </ol>
-                    <p style="font-size:12px;color:var(--olmnp-fg-muted);margin-top:8px;">Avantage : transmission officielle EDI-TDFC avec accusé de réception.</p>
+                    <p style="font-size:13px;color:var(--olmnp-fg-muted);margin-top:8px;">Avantage : transmission officielle EDI-TDFC avec accusé de réception.</p>
                 </div>
             </div>
 

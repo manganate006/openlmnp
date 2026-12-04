@@ -5,7 +5,7 @@
         .ss-grid-5 { grid-template-columns: repeat(5, 1fr); }
         .ss-grid-2 { grid-template-columns: repeat(2, 1fr); }
         .ss-card { background: var(--olmnp-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); border: 1px solid var(--olmnp-border); }
-        .ss-card-label { font-size: 11px; color: var(--olmnp-fg-muted); }
+        .ss-card-label { font-size: 12px; color: var(--olmnp-fg-muted); }
         .ss-card-value { font-size: 18px; font-weight: 700; color: var(--olmnp-fg-strong); }
         .ss-card-center { text-align: center; }
         .ss-card-center .ss-card-value { font-size: 24px; color: var(--olmnp-success-accent); }
@@ -15,11 +15,12 @@
         .ss-result-fail { background: var(--olmnp-danger-bg); border: 1px solid var(--olmnp-danger-border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
         .ss-bar { width: 100%; background: var(--olmnp-border); border-radius: 6px; height: 12px; margin: 8px 0; }
         .ss-bar-fill { height: 12px; border-radius: 6px; }
-        .ss-pre { margin-top: 12px; padding: 16px; background: var(--olmnp-code-bg); color: var(--olmnp-code-fg); border-radius: 8px; font-size: 11px; overflow-x: auto; max-height: 400px; font-family: monospace; white-space: pre-wrap; }
+        .ss-pre { margin-top: 12px; padding: 16px; background: var(--olmnp-code-bg); color: var(--olmnp-code-fg); border-radius: 8px; font-size: 13px; overflow-x: auto; max-height: 400px; font-family: monospace; white-space: pre-wrap; }
         .ss-blocked { background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); color: var(--olmnp-warning-fg); border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; }
         .ss-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .ss-list { font-size: 12px; color: var(--olmnp-fg-muted); list-style: disc; padding-left: 20px; line-height: 2; }
+        .ss-list { font-size: 13px; color: var(--olmnp-fg-muted); list-style: disc; padding-left: 20px; line-height: 2; }
         @media (max-width: 768px) { .ss-grid-4, .ss-grid-5 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 639px) { .ss-grid-2 { grid-template-columns: 1fr; } }
     </style>
 
     @php
@@ -108,7 +109,7 @@
             @endif
         </div>
 
-        <div style="text-align:center;font-size:11px;color:var(--olmnp-fg-subtle);padding:16px;">
+        <div style="text-align:center;font-size:13px;color:var(--olmnp-fg-subtle);padding:16px;">
             OpenLMNP v{{ $info['openlmnp_version'] }} — Laravel {{ $info['laravel_version'] }} — Filament {{ $info['filament_version'] }}
         </div>
     </div>

@@ -38,7 +38,7 @@
     <p>La colonne <strong>« Assurance »</strong> de la liste des emprunts affiche toujours celle qui s'applique aujourd'hui : l'assurance initiale, ou le dernier changement entré en vigueur.</p>
 
     <h3>Tableau d'amortissement</h3>
-    <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail en cliquant sur un emprunt.</p>
+    <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail par l'action <strong>« Détail »</strong> du menu <strong>⋮</strong>, en bout de ligne de l'emprunt.</p>
 
     <div class="ctx-tip">
         <strong>Astuce :</strong> Les intérêts sont plus élevés en début de prêt, ce qui maximise la déduction fiscale les premières années.

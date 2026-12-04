@@ -19,16 +19,19 @@ class LeasesTable
         return $table
             ->columns([
                 TextColumn::make('property.name')
+                    ->visibleFrom('md')
                     ->label('Bien')
                     ->searchable(),
                 TextColumn::make('tenant_name')
                     ->label('Locataire')
                     ->searchable(),
                 TextColumn::make('start_date')
+                    ->visibleFrom('sm')
                     ->label('Début')
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('end_date')
+                    ->visibleFrom('md')
                     ->label('Fin')
                     ->date('d/m/Y')
                     ->placeholder('En cours')
@@ -41,6 +44,7 @@ class LeasesTable
                         : null)
                     ->sortable(),
                 TextColumn::make('due_day')
+                    ->visibleFrom('lg')
                     ->label('Échéance')
                     ->formatStateUsing(fn ($state) => 'le ' . $state),
             ])

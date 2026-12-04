@@ -6,7 +6,7 @@
         .sim-grid-3 { grid-template-columns: repeat(3, 1fr); }
         .sim-label { font-size: 14px; color: var(--olmnp-fg-muted); margin-bottom: 4px; }
         .sim-value { font-size: 24px; font-weight: 700; color: var(--olmnp-fg-strong); }
-        .sim-sub { font-size: 12px; margin-top: 4px; }
+        .sim-sub { font-size: 13px; margin-top: 4px; }
         .sim-card-amber { background: var(--olmnp-warning-bg); border-color: var(--olmnp-warning-border); }
         .sim-card-green { background: var(--olmnp-success-bg); border-color: var(--olmnp-success-border); }
         .sim-verdict { padding: 16px 20px; border-radius: 12px; display: flex; align-items: center; gap: 12px; margin: 16px 0; }
@@ -147,18 +147,18 @@
                 {{-- Waterfall --}}
                 <div class="sim-card">
                     <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">Cascade du résultat fiscal</h3>
-                    <div style="height:280px;"><canvas id="simChartWaterfall"></canvas></div>
+                    <div class="olmnp-chart" style="--olmnp-chart-h:280px;--olmnp-chart-h-mobile:240px;"><canvas id="simChartWaterfall"></canvas></div>
                 </div>
                 <div class="sim-grid sim-grid-2">
                     {{-- Barres horizontales comparaison --}}
                     <div class="sim-card">
                         <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">Base imposable</h3>
-                        <div style="height:120px;"><canvas id="simChartCompare"></canvas></div>
+                        <div class="olmnp-chart" style="--olmnp-chart-h:120px;--olmnp-chart-h-mobile:120px;"><canvas id="simChartCompare"></canvas></div>
                     </div>
                     {{-- Doughnut --}}
                     <div class="sim-card">
                         <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">Répartition des déductions</h3>
-                        <div style="height:220px;"><canvas id="simChartDoughnut"></canvas></div>
+                        <div class="olmnp-chart" style="--olmnp-chart-h:220px;--olmnp-chart-h-mobile:200px;"><canvas id="simChartDoughnut"></canvas></div>
                     </div>
                 </div>
             </div>
@@ -298,43 +298,45 @@
                     <button class="sim-details-toggle" x-on:click="open = !open" x-text="open ? 'Masquer ▲' : 'Afficher ▼'"></button>
                 </div>
                 <div x-show="open" x-collapse style="margin-top:16px;">
-                    <table class="sim-table">
-                        <tr><td>Recettes brutes</td><td class="text-right positive">{{ $r['gross_income'] }} €</td></tr>
-                        <tr><td class="indent">Frais de plateforme</td><td class="text-right negative">-{{ $r['platform_fees'] }} €</td></tr>
-                        <tr class="subtotal"><td>= Recettes nettes</td><td class="text-right">{{ $r['net_income'] }} €</td></tr>
+                    <div class="olmnp-scroll-x">
+                        <table class="sim-table">
+                            <tr><td>Recettes brutes</td><td class="text-right positive">{{ $r['gross_income'] }} €</td></tr>
+                            <tr><td class="indent">Frais de plateforme</td><td class="text-right negative">-{{ $r['platform_fees'] }} €</td></tr>
+                            <tr class="subtotal"><td>= Recettes nettes</td><td class="text-right">{{ $r['net_income'] }} €</td></tr>
 
-                        <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Charges déductibles</td></tr>
-                        @foreach($r['expenses_by_category'] as $cat => $data)
-                            @if($data['effective'] > 0)
-                                <tr>
-                                    <td class="indent">{{ $data['label'] }}@if($data['shared'] > 0) <span style="color:var(--olmnp-fg-subtle);font-size:12px;">(QP)</span>@endif</td>
-                                    <td class="text-right negative">-{{ number_format($data['effective'] / 100, 0, ',', ' ') }} €</td>
-                                </tr>
+                            <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Charges déductibles</td></tr>
+                            @foreach($r['expenses_by_category'] as $cat => $data)
+                                @if($data['effective'] > 0)
+                                    <tr>
+                                        <td class="indent">{{ $data['label'] }}@if($data['shared'] > 0) <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span>@endif</td>
+                                        <td class="text-right negative">-{{ number_format($data['effective'] / 100, 0, ',', ' ') }} €</td>
+                                    </tr>
+                                @endif
+                            @endforeach
+                            @if($r['loan_interest'] !== '0')
+                                <tr><td class="indent">Intérêts d'emprunt <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_interest'] }} €</td></tr>
                             @endif
-                        @endforeach
-                        @if($r['loan_interest'] !== '0')
-                            <tr><td class="indent">Intérêts d'emprunt <span style="color:var(--olmnp-fg-subtle);font-size:12px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_interest'] }} €</td></tr>
-                        @endif
-                        @if($r['loan_insurance'] !== '0')
-                            <tr><td class="indent">Assurance emprunteur <span style="color:var(--olmnp-fg-subtle);font-size:12px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_insurance'] }} €</td></tr>
-                        @endif
-                        <tr class="subtotal"><td>= Total charges</td><td class="text-right negative">-{{ $r['total_expenses'] }} €</td></tr>
+                            @if($r['loan_insurance'] !== '0')
+                                <tr><td class="indent">Assurance emprunteur <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_insurance'] }} €</td></tr>
+                            @endif
+                            <tr class="subtotal"><td>= Total charges</td><td class="text-right negative">-{{ $r['total_expenses'] }} €</td></tr>
 
-                        <tr style="background:var(--olmnp-surface-muted);"><td style="font-weight:600;">= Bénéfice avant amortissements</td><td class="text-right" style="font-weight:600;">{{ $r['result_before_depreciation'] }} €</td></tr>
+                            <tr style="background:var(--olmnp-surface-muted);"><td style="font-weight:600;">= Bénéfice avant amortissements</td><td class="text-right" style="font-weight:600;">{{ $r['result_before_depreciation'] }} €</td></tr>
 
-                        <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Amortissements</td></tr>
-                        <tr><td class="indent">Immeuble (composants)</td><td class="text-right negative">-{{ $r['depreciation_building'] }} €</td></tr>
-                        <tr><td class="indent">Mobilier</td><td class="text-right negative">-{{ $r['depreciation_furniture'] }} €</td></tr>
-                        <tr><td class="indent">Frais d'acquisition (notaire, agence)</td><td class="text-right negative">-{{ $r['depreciation_notary'] }} €</td></tr>
-                        <tr class="subtotal"><td>= Total amortissements</td><td class="text-right negative">-{{ $r['total_depreciation'] }} €</td></tr>
+                            <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Amortissements</td></tr>
+                            <tr><td class="indent">Immeuble (composants)</td><td class="text-right negative">-{{ $r['depreciation_building'] }} €</td></tr>
+                            <tr><td class="indent">Mobilier</td><td class="text-right negative">-{{ $r['depreciation_furniture'] }} €</td></tr>
+                            <tr><td class="indent">Frais d'acquisition (notaire, agence)</td><td class="text-right negative">-{{ $r['depreciation_notary'] }} €</td></tr>
+                            <tr class="subtotal"><td>= Total amortissements</td><td class="text-right negative">-{{ $r['total_depreciation'] }} €</td></tr>
 
-                        @if($r['deferred_depreciation'] !== '0')
-                            <tr><td class="indent" style="color:var(--olmnp-warning-accent);">dont plafonné (reporté)</td><td class="text-right" style="color:var(--olmnp-warning-accent);">{{ $r['deferred_depreciation'] }} €</td></tr>
-                            <tr class="subtotal"><td>= Amortissement déduit</td><td class="text-right negative">-{{ $r['capped_depreciation'] }} €</td></tr>
-                        @endif
+                            @if($r['deferred_depreciation'] !== '0')
+                                <tr><td class="indent" style="color:var(--olmnp-warning-accent);">dont plafonné (reporté)</td><td class="text-right" style="color:var(--olmnp-warning-accent);">{{ $r['deferred_depreciation'] }} €</td></tr>
+                                <tr class="subtotal"><td>= Amortissement déduit</td><td class="text-right negative">-{{ $r['capped_depreciation'] }} €</td></tr>
+                            @endif
 
-                        <tr class="result"><td>= Résultat fiscal (base imposable)</td><td class="text-right">{{ $r['fiscal_result'] }} €</td></tr>
-                    </table>
+                            <tr class="result"><td>= Résultat fiscal (base imposable)</td><td class="text-right">{{ $r['fiscal_result'] }} €</td></tr>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -345,17 +347,19 @@
                     <button class="sim-details-toggle" x-on:click="open = !open" x-text="open ? 'Masquer ▲' : 'Afficher ▼'"></button>
                 </div>
                 <div x-show="open" x-collapse style="margin-top:16px;">
-                    <table class="sim-table">
-                        @foreach($r['depreciation_details'] as $propertyName => $dep)
-                            <tr><th colspan="2">{{ $propertyName }}</th></tr>
-                            @foreach($dep['details'] as $detail)
-                                @if((int) $detail['amount'] > 0)
-                                    <tr><td class="indent">{{ $detail['name'] }}</td><td class="text-right">{{ number_format((int) $detail['amount'] / 100, 0, ',', ' ') }} €</td></tr>
-                                @endif
+                    <div class="olmnp-scroll-x">
+                        <table class="sim-table">
+                            @foreach($r['depreciation_details'] as $propertyName => $dep)
+                                <tr><th colspan="2">{{ $propertyName }}</th></tr>
+                                @foreach($dep['details'] as $detail)
+                                    @if((int) $detail['amount'] > 0)
+                                        <tr><td class="indent">{{ $detail['name'] }}</td><td class="text-right">{{ number_format((int) $detail['amount'] / 100, 0, ',', ' ') }} €</td></tr>
+                                    @endif
+                                @endforeach
+                                <tr class="total"><td>Total</td><td class="text-right">{{ number_format((int) $dep['total'] / 100, 0, ',', ' ') }} €</td></tr>
                             @endforeach
-                            <tr class="total"><td>Total</td><td class="text-right">{{ number_format((int) $dep['total'] / 100, 0, ',', ' ') }} €</td></tr>
-                        @endforeach
-                    </table>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -377,26 +381,28 @@
                             ({{ \App\Services\OpenData\RentMapSource::ATTRIBUTION }}), millésime {{ $rentMapVintage }}.
                         @endif
                     </p>
-                    <table class="sim-table">
-                        <tr><th>Bien</th><th>€/m² (intervalle)</th><th class="text-right">Loyer mensuel estimé</th></tr>
-                        @foreach($benchmarks as $b)
-                            <tr>
-                                <td>{{ $b['property_name'] }} <span style="color:var(--olmnp-fg-subtle);font-size:12px;">({{ $b['city'] }})</span></td>
-                                @if($b['status'] === 'ok')
-                                    <td>{{ $b['per_m2'] }} € <span style="color:var(--olmnp-fg-subtle);font-size:12px;">({{ $b['low_per_m2'] }} - {{ $b['high_per_m2'] }} €)</span>
-                                        @if($b['caution'])
-                                            <span style="color:var(--olmnp-warning-accent);font-size:12px;">— à interpréter avec prudence (échantillon réduit)</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-right">{{ $b['estimated_monthly'] }} € <span style="color:var(--olmnp-fg-subtle);font-size:12px;">pour {{ $b['surface_m2'] }} m²</span></td>
-                                @elseif($b['status'] === 'unknown_commune')
-                                    <td colspan="2" style="color:var(--olmnp-fg-muted);">Commune non renseignée — utilisez « Estimer (DVF) » sur la fiche du bien pour l'identifier.</td>
-                                @else
-                                    <td colspan="2" style="color:var(--olmnp-fg-muted);">Aucun repère disponible pour cette commune.</td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </table>
+                    <div class="olmnp-scroll-x">
+                        <table class="sim-table">
+                            <tr><th>Bien</th><th>€/m² (intervalle)</th><th class="text-right">Loyer mensuel estimé</th></tr>
+                            @foreach($benchmarks as $b)
+                                <tr>
+                                    <td>{{ $b['property_name'] }} <span style="color:var(--olmnp-fg-subtle);font-size:13px;">({{ $b['city'] }})</span></td>
+                                    @if($b['status'] === 'ok')
+                                        <td>{{ $b['per_m2'] }} € <span style="color:var(--olmnp-fg-subtle);font-size:13px;">({{ $b['low_per_m2'] }} - {{ $b['high_per_m2'] }} €)</span>
+                                            @if($b['caution'])
+                                                <span style="color:var(--olmnp-warning-accent);font-size:13px;">— à interpréter avec prudence (échantillon réduit)</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-right">{{ $b['estimated_monthly'] }} € <span style="color:var(--olmnp-fg-subtle);font-size:13px;">pour {{ $b['surface_m2'] }} m²</span></td>
+                                    @elseif($b['status'] === 'unknown_commune')
+                                        <td colspan="2" style="color:var(--olmnp-fg-muted);">Commune non renseignée — utilisez « Estimer (DVF) » sur la fiche du bien pour l'identifier.</td>
+                                    @else
+                                        <td colspan="2" style="color:var(--olmnp-fg-muted);">Aucun repère disponible pour cette commune.</td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                        </table>
+                    </div>
                 </div>
             @endif
         @endif

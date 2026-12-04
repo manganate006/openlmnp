@@ -15,17 +15,17 @@
         .au-commit-item { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--olmnp-surface-alt); font-size: 13px; }
         .au-commit-sha { font-family: monospace; color: var(--olmnp-accent-accent); font-weight: 600; min-width: 60px; }
         .au-commit-msg { color: var(--olmnp-fg); flex: 1; }
-        .au-commit-date { color: var(--olmnp-fg-subtle); font-size: 11px; white-space: nowrap; }
+        .au-commit-date { color: var(--olmnp-fg-subtle); font-size: 13px; white-space: nowrap; }
         .au-result-ok { background: var(--olmnp-success-bg); border: 1px solid var(--olmnp-success-border); border-radius: 12px; padding: 16px; margin-top: 16px; }
         .au-result-fail { background: var(--olmnp-danger-bg); border: 1px solid var(--olmnp-danger-border); border-radius: 12px; padding: 16px; margin-top: 16px; }
         .au-input { width: 100%; padding: 8px 12px; border: 1px solid var(--olmnp-border-strong); border-radius: 8px; font-size: 13px; font-family: monospace; background: var(--olmnp-surface); color: var(--olmnp-fg); }
         .au-input:focus { outline: none; border-color: var(--olmnp-success-solid); box-shadow: 0 0 0 2px color-mix(in oklab, var(--olmnp-success-accent) 20%, transparent); }
         .au-label { font-size: 12px; font-weight: 600; color: var(--olmnp-fg); margin-bottom: 4px; display: block; }
-        .au-hint { font-size: 11px; color: var(--olmnp-fg-subtle); margin-top: 2px; }
+        .au-hint { font-size: 13px; color: var(--olmnp-fg-subtle); margin-top: 2px; }
         .au-notice { background: var(--olmnp-info-bg); border: 1px solid var(--olmnp-info-border); border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
         .au-notice-title { font-size: 14px; font-weight: 700; color: var(--olmnp-info-fg); margin-bottom: 6px; }
         .au-notice-text { font-size: 13px; color: var(--olmnp-info-fg); }
-        .au-notice-cmd { display: block; margin-top: 10px; padding: 10px 12px; background: var(--olmnp-code-bg); color: var(--olmnp-fg); border-radius: 8px; font-family: monospace; font-size: 12px; overflow-x: auto; }
+        .au-notice-cmd { display: block; margin-top: 10px; padding: 10px 12px; background: var(--olmnp-code-bg); color: var(--olmnp-fg); border-radius: 8px; font-family: monospace; font-size: 13px; overflow-x: auto; }
     </style>
 
     {{-- ================================================================== --}}
@@ -200,7 +200,7 @@
     {{-- ================================================================== --}}
     <div class="au-card">
         <div style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">Configuration GitHub</div>
-        <p style="font-size:12px;color:var(--olmnp-fg-muted);margin-bottom:16px;">
+        <p style="font-size:13px;color:var(--olmnp-fg-muted);margin-bottom:16px;">
             Le token est nécessaire uniquement pour les repos privés. Pour un repo public, laissez le champ vide.
         </p>
 

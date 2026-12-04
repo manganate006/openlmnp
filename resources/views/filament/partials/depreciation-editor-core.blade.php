@@ -285,7 +285,7 @@
                 <div>
                     <div class="de-card de-chart-container">
                         <div class="de-section-title">Répartition</div>
-                        <canvas x-ref="doughnutCanvas" style="max-height:300px;"></canvas>
+                        <div class="olmnp-chart" style="--olmnp-chart-h:300px;--olmnp-chart-h-mobile:260px;"><canvas x-ref="doughnutCanvas"></canvas></div>
                         <div class="de-chart-legend">
                             <template x-for="(item, i) in getEnabledComponents()" :key="item.name">
                                 <div class="de-chart-legend-item">

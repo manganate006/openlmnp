@@ -13,26 +13,26 @@
         .ctx-ai-msg ol { list-style: decimal outside; }
         .ctx-ai-msg li { margin-bottom: 4px; }
         .ctx-ai-msg a { color: var(--olmnp-success-accent); text-decoration: underline; }
-        .ctx-ai-msg code { background: var(--olmnp-surface-alt); border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+        .ctx-ai-msg code { background: var(--olmnp-surface-alt); border-radius: 4px; padding: 1px 4px; font-size: 13px; }
         .ctx-ai-intro { font-size: 13px; color: var(--olmnp-fg); line-height: 1.55; }
         .ctx-ai-suggestions { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-        .ctx-ai-suggestion { text-align: left; font-size: 12.5px; color: var(--olmnp-success-fg); background: var(--olmnp-success-bg); border: 1px solid var(--olmnp-success-bg-strong); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: background 0.15s; }
+        .ctx-ai-suggestion { text-align: left; font-size: 13px; color: var(--olmnp-success-fg); background: var(--olmnp-success-bg); border: 1px solid var(--olmnp-success-bg-strong); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: background 0.15s; }
         .ctx-ai-suggestion:hover { background: var(--olmnp-success-bg-strong); }
-        .ctx-ai-tools { font-size: 11.5px; color: var(--olmnp-fg-subtle); margin-top: 6px; }
+        .ctx-ai-tools { font-size: 13px; color: var(--olmnp-fg-subtle); margin-top: 6px; }
         .ctx-ai-vote { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
         .ctx-ai-vote button { background: none; border: none; cursor: pointer; font-size: 13px; color: var(--olmnp-fg-subtle); padding: 2px 4px; border-radius: 6px; }
         .ctx-ai-vote button:hover { background: var(--olmnp-surface-alt); }
         .ctx-ai-vote .voted { filter: none; opacity: 1; }
         .ctx-ai-reasons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-        .ctx-ai-reasons button { font-size: 11.5px; border: 1px solid var(--olmnp-border); border-radius: 999px; padding: 2px 8px; background: var(--olmnp-surface); color: var(--olmnp-fg); cursor: pointer; }
+        .ctx-ai-reasons button { font-size: 12px; border: 1px solid var(--olmnp-border); border-radius: 999px; padding: 2px 8px; background: var(--olmnp-surface); color: var(--olmnp-fg); cursor: pointer; }
         .ctx-ai-reasons button:hover { border-color: var(--olmnp-success-accent); color: var(--olmnp-success-accent); }
-        .ctx-ai-share { flex-basis: 100%; display: flex; gap: 6px; align-items: flex-start; font-size: 11.5px; color: var(--olmnp-fg-muted); margin-top: 4px; }
+        .ctx-ai-share { flex-basis: 100%; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 4px; }
         .ctx-ai-reasons button.ctx-ai-share-preview { border: 0; padding: 0; background: none; text-decoration: underline; color: var(--olmnp-fg-muted); }
-        .ctx-ai-share-text { flex-basis: 100%; max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 11px; background: var(--olmnp-surface); border: 1px solid var(--olmnp-border); border-radius: 6px; padding: 6px; margin: 0; }
-        .ctx-ai-thanks { font-size: 11.5px; color: var(--olmnp-success-accent); margin-top: 6px; }
-        .ctx-ai-notice { font-size: 12.5px; line-height: 1.5; background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); color: var(--olmnp-warning-fg); border-radius: 8px; padding: 10px 12px; }
+        .ctx-ai-share-text { flex-basis: 100%; max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 13px; background: var(--olmnp-surface); border: 1px solid var(--olmnp-border); border-radius: 6px; padding: 6px; margin: 0; }
+        .ctx-ai-thanks { font-size: 13px; color: var(--olmnp-success-accent); margin-top: 6px; }
+        .ctx-ai-notice { font-size: 13px; line-height: 1.5; background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); color: var(--olmnp-warning-fg); border-radius: 8px; padding: 10px 12px; }
         .ctx-ai-notice a, .ctx-ai-notice button { color: var(--olmnp-warning-fg); text-decoration: underline; }
-        .ctx-ai-pending { font-size: 12.5px; color: var(--olmnp-fg-subtle); font-style: italic; }
+        .ctx-ai-pending { font-size: 13px; color: var(--olmnp-fg-subtle); font-style: italic; }
         /* La zone de flux existe toujours dans le DOM (Livewire y écrit pendant la
            requête) ; elle ne s'affiche que lorsqu'elle contient quelque chose. */
         .ctx-ai-typing:empty { display: none; }
@@ -44,9 +44,9 @@
         .ctx-ai-send { background: var(--olmnp-success-solid); color: var(--olmnp-on-solid); border: none; border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
         .ctx-ai-send:hover:not(:disabled) { background: var(--olmnp-success-solid-hover); }
         .ctx-ai-send:disabled { background: var(--olmnp-border-strong); cursor: not-allowed; }
-        .ctx-ai-reset { background: none; border: none; font-size: 12px; color: var(--olmnp-fg-subtle); cursor: pointer; text-decoration: underline; padding: 0; }
+        .ctx-ai-reset { background: none; border: none; font-size: 13px; color: var(--olmnp-fg-subtle); cursor: pointer; text-decoration: underline; padding: 0; }
         .ctx-ai-reset:hover { color: var(--olmnp-fg); }
-        .ctx-ai-disclaimer { flex-shrink: 0; font-size: 11.5px; color: var(--olmnp-fg-subtle); line-height: 1.45; margin-top: 10px; border-top: 1px solid var(--olmnp-surface-alt); padding-top: 8px; }
+        .ctx-ai-disclaimer { flex-shrink: 0; font-size: 13px; color: var(--olmnp-fg-subtle); line-height: 1.45; margin-top: 10px; border-top: 1px solid var(--olmnp-surface-alt); padding-top: 8px; }
         .ctx-ai-disclaimer a { color: var(--olmnp-success-accent); text-decoration: none; }
         .ctx-ai-disclaimer a:hover { text-decoration: underline; }
     </style>

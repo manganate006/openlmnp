@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Loans\Tables;
 use App\Filament\Pages\LoanDetail;
 use App\Models\Loan;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,6 +21,7 @@ class LoansTable
         return $table
             ->columns([
                 TextColumn::make('property.name')
+                    ->visibleFrom('md')
                     ->label('Bien')
                     ->searchable(),
                 TextColumn::make('bank_name')
@@ -30,18 +32,22 @@ class LoansTable
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('annual_rate')
+                    ->visibleFrom('sm')
                     ->label('Taux')
                     ->suffix(' %')
                     ->sortable(),
                 TextColumn::make('duration_months')
+                    ->visibleFrom('md')
                     ->label('Durée')
                     ->formatStateUsing(fn ($state) => intdiv($state, 12) . ' ans')
                     ->sortable(),
                 TextColumn::make('start_date')
+                    ->visibleFrom('lg')
                     ->label('Début')
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('monthly_payment')
+                    ->visibleFrom('sm')
                     ->label('Mensualité')
                     ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 2, ',', ' ') . ' €' : '—')
                     ->sortable(),
@@ -64,18 +70,23 @@ class LoansTable
                     ->toggleable()
                     ->sortable(),
                 IconColumn::make('is_dedicated')
+                    ->visibleFrom('lg')
                     ->label('Dédié')
                     ->boolean(),
             ])
             ->reorderableColumns()
             ->filters([])
             ->recordActions([
-                Action::make('detail')
-                    ->label('Détail')
-                    ->icon(Heroicon::OutlinedTableCells)
-                    ->color('gray')
-                    ->url(fn ($record) => LoanDetail::getUrl(['loanId' => $record->id])),
-                EditAction::make(),
+                // Regroupées derrière « ⋮ » : deux actions en clair élargissaient la table
+                // au-delà de l'écran d'un téléphone (OP #1252).
+                ActionGroup::make([
+                    Action::make('detail')
+                        ->label('Détail')
+                        ->icon(Heroicon::OutlinedTableCells)
+                        ->color('gray')
+                        ->url(fn ($record) => LoanDetail::getUrl(['loanId' => $record->id])),
+                    EditAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

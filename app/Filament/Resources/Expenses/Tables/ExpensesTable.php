@@ -22,6 +22,8 @@ class ExpensesTable
     public static function configure(Table $table): Table
     {
         return $table
+            // Téléphone : date, catégorie, montant. Le reste n'apparaît qu'à partir de sm/md/lg
+            // (`visibleFrom`) — au plus 4 colonnes sous 640 px, cf. MobileLayoutTest (OP #1252).
             ->columns([
                 TextColumn::make('expense_date')
                     ->label('Date')
@@ -32,6 +34,7 @@ class ExpensesTable
                     ->formatStateUsing(fn ($state) => Expense::categoryLabels()[$state] ?? $state)
                     ->searchable(),
                 TextColumn::make('description')
+                    ->visibleFrom('sm')
                     ->label('Description')
                     ->searchable()
                     ->limit(50),
@@ -43,29 +46,36 @@ class ExpensesTable
                     ->color(fn ($state) => $state < 0 ? 'warning' : null)
                     ->sortable(),
                 IconColumn::make('is_dedicated')
+                    ->visibleFrom('lg')
                     ->label('100%')
                     ->boolean(),
                 TextColumn::make('business_use_bp')
+                    ->visibleFrom('lg')
                     ->label('Usage')
                     ->formatStateUsing(fn ($state) => Expense::formatUsagePercent((int) $state) . ' %')
                     ->placeholder('—')
                     ->toggleable(),
                 TextColumn::make('recurring_type')
+                    ->visibleFrom('md')
                     ->label('Récurrence')
                     ->formatStateUsing(fn ($state) => Expense::recurringLabels()[$state] ?? $state),
                 TextColumn::make('tva_rate')
+                    ->visibleFrom('lg')
                     ->label('TVA')
                     ->formatStateUsing(fn ($state) => $state ? (TvaRate::tryFrom($state)?->label() ?? $state) : '—')
                     ->visible(fn () => Property::where('tva_regime', 'liable')->exists()),
                 TextColumn::make('amount_tva')
+                    ->visibleFrom('lg')
                     ->label('TVA déductible')
                     ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, ',', ' ') . ' €' : '—')
                     ->visible(fn () => Property::where('tva_regime', 'liable')->exists()),
                 TextColumn::make('property.name')
+                    ->visibleFrom('md')
                     ->label('Bien')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('documents_count')
+                    ->visibleFrom('md')
                     ->label('Docs')
                     ->counts('documents')
                     ->icon('heroicon-o-paper-clip')

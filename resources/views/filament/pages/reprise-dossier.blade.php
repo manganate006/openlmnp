@@ -32,11 +32,11 @@
 
         /* ---------- Fil des étapes ---------- */
         .rp-steps { display: flex; gap: 4px; margin: 16px 0 0; padding: 0 20px 14px; border-bottom: 1px solid var(--olmnp-border); overflow-x: auto; }
-        .rp-step { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; white-space: nowrap; font-size: 12.5px; color: var(--olmnp-fg-muted); background: none; border: none; font-family: inherit; }
+        .rp-step { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; white-space: nowrap; font-size: 13px; color: var(--olmnp-fg-muted); background: none; border: none; font-family: inherit; }
         .rp-step-done { cursor: pointer; }
         .rp-num {
             display: inline-flex; align-items: center; justify-content: center;
-            width: 20px; height: 20px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+            width: 20px; height: 20px; border-radius: 999px; font-size: 13px; font-weight: 600;
             background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted);
             border: 1px solid var(--olmnp-border-strong);
         }
@@ -47,10 +47,10 @@
 
         /* ---------- Champs ---------- */
         .rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
-        .rp-field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--olmnp-fg-strong); margin-bottom: 5px; }
-        .rp-hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--olmnp-fg-muted); }
+        .rp-field label { display: block; font-size: 13px; font-weight: 600; color: var(--olmnp-fg-strong); margin-bottom: 5px; }
+        .rp-hint { display: block; margin-top: 5px; font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-cerfa { font-weight: 600; color: var(--olmnp-info-accent); }
-        .rp-error { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 600; color: var(--olmnp-danger-accent); }
+        .rp-error { display: block; margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--olmnp-danger-accent); }
         /* Lecture IA de la liasse (lot 6) */
         .rp-choice-disabled { opacity: .55; cursor: not-allowed; }
         /* Le motif d'indisponibilité ne doit PAS être délavé avec la carte : c'est la seule
@@ -58,7 +58,7 @@
            sur fond d'avertissement, pour se distinguer du texte descriptif éteint. */
         .rp-choice-disabled .rp-error { opacity: 1; margin-top: 10px; padding: 8px 10px; border-radius: 8px;
             background: var(--olmnp-warning-bg); color: var(--olmnp-warning-fg);
-            border: 1px solid var(--olmnp-warning-border); font-size: 12.5px; }
+            border: 1px solid var(--olmnp-warning-border); font-size: 13px; }
         .rp-ai-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer; }
         .rp-ai-consent input { margin-top: 3px; }
 
@@ -90,7 +90,7 @@
         .rp-drop-icon { color: var(--olmnp-fg-subtle); line-height: 0; }
         .rp-drop:hover .rp-drop-icon, .rp-drop-over .rp-drop-icon { color: var(--olmnp-success-accent); }
         .rp-drop-title { font-size: 14.5px; font-weight: 600; color: var(--olmnp-fg-strong); }
-        .rp-drop-sub { font-size: 12px; color: var(--olmnp-fg-muted); }
+        .rp-drop-sub { font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-drop-cta {
             margin-top: 2px; padding: 7px 15px; border-radius: 9px; font-size: 13px; font-weight: 600;
             background: var(--olmnp-success-solid); color: var(--olmnp-on-solid);
@@ -99,7 +99,7 @@
            masque — il faut donc le réécrire nous-mêmes, sinon on perd l'information. */
         .rp-drop-file {
             display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-            padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+            padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600;
             background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg);
         }
         @keyframes rp-ai-rot { to { transform: rotate(360deg); } }
@@ -134,32 +134,33 @@
             animation: rp-ai-rot .8s linear infinite;
         }
         .rp-modal-tip {
-            margin-top: 18px; padding: 11px 13px; border-radius: 10px; font-size: 12.5px; text-align: left;
+            margin-top: 18px; padding: 11px 13px; border-radius: 10px; font-size: 13px; text-align: left;
             background: var(--olmnp-info-bg); color: var(--olmnp-info-fg); border: 1px solid var(--olmnp-info-border);
         }
-        .rp-modal-tip b { display: block; margin-bottom: 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+        .rp-modal-tip b { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
         .rp-modal-late {
-            margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; text-align: left;
+            margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; text-align: left;
             background: var(--olmnp-warning-bg); color: var(--olmnp-warning-fg); border: 1px solid var(--olmnp-warning-border);
         }
         .rp-modal-foot { margin-top: 18px; display: flex; justify-content: center; }
-        .rp-modal-note { margin-top: 8px; font-size: 11.5px; color: var(--olmnp-fg-subtle); }
+        .rp-modal-note { margin-top: 8px; font-size: 13px; color: var(--olmnp-fg-subtle); }
 
         /* Refus de ventilation : une modale QUI AGIT, pas seulement qui explique. */
         .rp-modal-open { display: flex; }
         .rp-modal-wide { width: min(620px, 100%); text-align: left; }
         .rp-modal-wide h3 { margin: 0 0 8px; }
         .rp-modal-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+        @media (max-width: 639px) { .rp-modal-figures { grid-template-columns: 1fr; } }
         .rp-modal-figure { padding: 10px 12px; border-radius: 10px; background: var(--olmnp-surface-muted); border: 1px solid var(--olmnp-border); }
         .rp-modal-figure b { display: block; font-size: 16px; color: var(--olmnp-fg-strong); font-variant-numeric: tabular-nums; }
-        .rp-modal-figure span { font-size: 11.5px; color: var(--olmnp-fg-muted); }
+        .rp-modal-figure span { font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-modal-figure-bad b { color: var(--olmnp-danger-accent); }
         .rp-modal-figure-ok b { color: var(--olmnp-success-accent); }
         .rp-modal-action { margin-top: 14px; padding: 13px 14px; border-radius: 11px; border: 1px solid var(--olmnp-border); background: var(--olmnp-surface-muted); }
         .rp-modal-action h4 { margin: 0 0 4px; font-size: 13px; color: var(--olmnp-fg-strong); }
-        .rp-modal-action p { margin: 0 0 10px; font-size: 12px; }
+        .rp-modal-action p { margin: 0 0 10px; font-size: 13px; }
         .rp-modal-rows { list-style: none; margin: 0 0 10px; padding: 0; max-height: 210px; overflow-y: auto; }
-        .rp-modal-row { display: flex; align-items: center; gap: 9px; padding: 5px 0; font-size: 12.5px; color: var(--olmnp-fg); border-bottom: 1px solid var(--olmnp-border); }
+        .rp-modal-row { display: flex; align-items: center; gap: 9px; padding: 5px 0; font-size: 13px; color: var(--olmnp-fg); border-bottom: 1px solid var(--olmnp-border); }
         .rp-modal-row:last-child { border-bottom: none; }
         .rp-modal-row-amount { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--olmnp-fg-muted); }
         .rp-modal-row-off { color: var(--olmnp-fg-subtle); text-decoration: line-through; }
@@ -179,13 +180,13 @@
         .rp-ai-doc { margin-top: 16px; }
         .rp-ai-doc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
         .rp-ai-doc-label { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--olmnp-fg-strong); }
-        .rp-ai-doc-page { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--olmnp-fg-muted); }
+        .rp-ai-doc-page { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-ai-doc-page input {
-            width: 58px; padding: 4px 6px; font: inherit; font-size: 12px; text-align: center;
+            width: 58px; padding: 4px 6px; font: inherit; font-size: 13px; text-align: center;
             background: var(--olmnp-surface); color: var(--olmnp-fg-strong);
             border: 1px solid var(--olmnp-border-strong); border-radius: 7px;
         }
-        .rp-ai-doc-zoom { min-width: 46px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--olmnp-fg-muted); }
+        .rp-ai-doc-zoom { min-width: 46px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--olmnp-fg-muted); }
         /* Hauteur d'une page entière, bornée pour ne pas dévorer l'écran sur mobile. */
         .rp-ai-doc iframe {
             display: block; width: 100%; height: min(78vh, 960px); min-height: 520px;
@@ -201,8 +202,8 @@
             .rp-ai-doc-scroll { max-height: 60vh; }
         }
         .rp-ai-read h4 { margin: 0 0 6px; font-size: 13px; }
-        .rp-ai-read h4 + .rp-ai-table { margin-bottom: 14px; }
-        .rp-ai-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .rp-ai-read h4 + .olmnp-scroll-x { margin-bottom: 14px; }
+        .rp-ai-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rp-ai-table th, .rp-ai-table td { padding: 5px 8px; border-bottom: 1px solid var(--olmnp-border); text-align: left; }
         /* Ligne déjà portée par l'application : signalée par la LIGNE, pas par une
            pastille dans la cellule du libellé. La pastille passait à la ligne dans une
@@ -214,13 +215,13 @@
         .rp-ai-carried > td { background: var(--olmnp-info-bg); }
         .rp-ai-carried > td:first-child { box-shadow: inset 3px 0 0 var(--olmnp-info-accent); }
         .rp-ai-mark { color: var(--olmnp-info-accent); font-weight: 700; margin-right: 4px; }
-        .rp-ai-legend { margin-top: 8px; font-size: 11.5px; color: var(--olmnp-fg-muted); }
+        .rp-ai-legend { margin-top: 8px; font-size: 12px; color: var(--olmnp-fg-muted); }
         .rp-ai-doubt td { background: var(--olmnp-warning-bg); }
-        .rp-ai-badge { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+        .rp-ai-badge { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
         .rp-ai-badge-high { background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); }
         .rp-ai-badge-medium { background: var(--olmnp-warning-bg); color: var(--olmnp-warning-fg); }
         .rp-ai-badge-low { background: var(--olmnp-danger-bg); color: var(--olmnp-danger-fg); }
-        .rp-ai-empty { font-size: 12.5px; color: var(--olmnp-fg-muted); }
+        .rp-ai-empty { font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-input {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 0 11px; border-radius: 9px; font-size: 13.5px;
@@ -232,7 +233,7 @@
             background: transparent; color: var(--olmnp-fg-strong); border: none; outline: none;
         }
         .rp-input select option { background: var(--olmnp-surface); color: var(--olmnp-fg-strong); }
-        .rp-input i { font-style: normal; color: var(--olmnp-fg-subtle); font-size: 12px; }
+        .rp-input i { font-style: normal; color: var(--olmnp-fg-subtle); font-size: 13px; }
         .rp-input-bad { border-color: var(--olmnp-danger-border); }
         .rp-readonly { color: var(--olmnp-fg-muted); }
 
@@ -244,24 +245,24 @@
             background: var(--olmnp-surface); border: 1px solid var(--olmnp-border-strong);
         }
         .rp-choice b { display: block; font-size: 13.5px; color: var(--olmnp-fg-strong); margin-bottom: 3px; }
-        .rp-choice span { font-size: 12.5px; color: var(--olmnp-fg-muted); }
+        .rp-choice span { font-size: 13px; color: var(--olmnp-fg-muted); }
         .rp-choice-on { border-color: var(--olmnp-success-solid); background: var(--olmnp-success-bg); }
         .rp-choice-on b { color: var(--olmnp-success-fg); }
         .rp-choice-on span { color: var(--olmnp-success-fg); }
         .rp-choice-meta {
             display: block; width: fit-content; margin-top: 9px; padding: 2px 9px; border-radius: 999px;
-            font-size: 11px; font-weight: 600;
+            font-size: 13px; font-weight: 600;
             background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted);
         }
         .rp-choice-on .rp-choice-meta { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
-        .rp-pros { list-style: none; margin: 11px 0 0; padding: 0; font-size: 12px; }
+        .rp-pros { list-style: none; margin: 11px 0 0; padding: 0; font-size: 13px; }
         .rp-pros li { position: relative; padding: 2.5px 0 2.5px 19px; color: var(--olmnp-fg); }
         .rp-pros li::before { position: absolute; left: 1px; top: 2.5px; font-weight: 700; line-height: 1.45; }
         .rp-pros li.pro::before { content: "\2713"; color: var(--olmnp-success-accent); }
         .rp-pros li.con::before { content: "\2717"; color: var(--olmnp-danger-accent); }
 
         /* ---------- Encarts ---------- */
-        .rp-note { margin-top: 16px; padding: 12px 14px; border-radius: 11px; font-size: 12.5px; }
+        .rp-note { margin-top: 16px; padding: 12px 14px; border-radius: 11px; font-size: 13px; }
         .rp-note b { display: block; margin-bottom: 3px; font-size: 13px; }
         .rp-note-info { background: var(--olmnp-info-bg); border: 1px solid var(--olmnp-info-border); color: var(--olmnp-info-fg); }
         .rp-note-warn { background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); color: var(--olmnp-warning-fg); }
@@ -274,14 +275,14 @@
         /* ---------- Tableaux ---------- */
         .rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rp-table th {
-            text-align: left; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+            text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
             color: var(--olmnp-fg-muted); padding: 8px 10px; border-bottom: 1px solid var(--olmnp-border);
         }
         .rp-table td { padding: 9px 10px; border-bottom: 1px solid var(--olmnp-border); color: var(--olmnp-fg); }
         .rp-table td.rp-num-cell, .rp-table th.rp-num-cell { text-align: right; font-variant-numeric: tabular-nums; }
         .rp-table tbody tr:last-child td { border-bottom: none; }
-        .rp-table i { font-style: normal; color: var(--olmnp-fg-muted); font-size: 11.5px; }
-        .rp-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .rp-table i { font-style: normal; color: var(--olmnp-fg-muted); font-size: 13px; }
+        .rp-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
         .rp-pill-ok { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .rp-pill-warn { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .rp-pill-bad { background: var(--olmnp-danger-bg-strong); color: var(--olmnp-danger-fg); }
@@ -296,14 +297,16 @@
         .rp-btn-primary:hover { background: var(--olmnp-success-solid-hover); }
         .rp-btn-ghost { background: var(--olmnp-surface); color: var(--olmnp-fg); border-color: var(--olmnp-border-strong); }
         .rp-btn-ghost:hover { background: var(--olmnp-surface-alt); }
-        .rp-btn-tiny { padding: 3px 9px; font-size: 11px; border-radius: 999px; }
+        .rp-btn-tiny { padding: 3px 9px; font-size: 12px; border-radius: 999px; }
+        /* Écran tactile (OP #1254) : cible de 44 px de haut, le bureau à la souris garde le bouton compact. */
+        @media (pointer: coarse) { .rp-btn-tiny { min-height: 44px; display: inline-flex; align-items: center; } }
         .rp-inline-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 
         /* ---------- Récapitulatif final ---------- */
         .rp-recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
         .rp-recap-card { padding: 13px 14px; border-radius: 12px; background: var(--olmnp-surface-muted); border: 1px solid var(--olmnp-border); }
         .rp-recap-card b { display: block; font-size: 19px; color: var(--olmnp-fg-strong); font-variant-numeric: tabular-nums; }
-        .rp-recap-card span { font-size: 12px; color: var(--olmnp-fg-muted); }
+        .rp-recap-card span { font-size: 13px; color: var(--olmnp-fg-muted); }
     </style>
 
     <div class="rp-wizard">
@@ -884,28 +887,30 @@
                                 <div class="rp-ai-review">
                                     <div class="rp-ai-read">
                                         <h4>Lignes du 2033-C</h4>
-                                        <table class="rp-ai-table">
-                                            <thead><tr><th>Ligne</th><th>Base</th><th>Durée</th><th>Dotation</th><th>Cumul</th><th></th></tr></thead>
-                                            <tbody>
-                                            @forelse($liasseResult->rows as $row)
-                                                @php
-                                                    $bucket = ($row['confidence'] ?? 0) >= 0.85 ? 'high' : (($row['confidence'] ?? 0) >= 0.6 ? 'medium' : 'low');
-                                                    $dejaPortee = ($row['cerfa_category'] ?? null) === \App\Models\PropertyComponent::CERFA_CATEGORY_INTANGIBLE;
-                                                @endphp
-                                                <tr @class(['rp-ai-doubt' => $bucket === 'low', 'rp-ai-carried' => $dejaPortee])
-                                                    @if($dejaPortee) title="Déjà portée par l'application : elle amortit vos frais d'acquisition depuis l'étape 2, cette ligne ne sera pas recopiée." aria-label="Ligne déjà portée par l'application" @endif>
-                                                    <td>@if($dejaPortee)<span class="rp-ai-mark" aria-hidden="true">&#x21A9;</span>@endif{{ $row['label'] }}</td>
-                                                    <td>{{ isset($row['base']) ? $this->formatEuros($row['base']) : '—' }}</td>
-                                                    <td>{{ ($row['duration_years'] ?? null) ? $row['duration_years'] . ' ans' : '—' }}</td>
-                                                    <td>{{ isset($row['annual']) ? $this->formatEuros($row['annual']) : '—' }}</td>
-                                                    <td>{{ isset($row['cumul']) ? $this->formatEuros($row['cumul']) : '—' }}</td>
-                                                    <td><span class="rp-ai-badge rp-ai-badge-{{ $bucket }}">{{ $bucket === 'high' ? 'Lu' : ($bucket === 'medium' ? 'À vérifier' : 'Douteux') }}</span></td>
-                                                </tr>
-                                            @empty
-                                                <tr><td colspan="6">Aucune ligne lue.</td></tr>
-                                            @endforelse
-                                            </tbody>
-                                        </table>
+                                        <div class="olmnp-scroll-x">
+                                            <table class="rp-ai-table">
+                                                <thead><tr><th>Ligne</th><th>Base</th><th>Durée</th><th>Dotation</th><th>Cumul</th><th></th></tr></thead>
+                                                <tbody>
+                                                @forelse($liasseResult->rows as $row)
+                                                    @php
+                                                        $bucket = ($row['confidence'] ?? 0) >= 0.85 ? 'high' : (($row['confidence'] ?? 0) >= 0.6 ? 'medium' : 'low');
+                                                        $dejaPortee = ($row['cerfa_category'] ?? null) === \App\Models\PropertyComponent::CERFA_CATEGORY_INTANGIBLE;
+                                                    @endphp
+                                                    <tr @class(['rp-ai-doubt' => $bucket === 'low', 'rp-ai-carried' => $dejaPortee])
+                                                        @if($dejaPortee) title="Déjà portée par l'application : elle amortit vos frais d'acquisition depuis l'étape 2, cette ligne ne sera pas recopiée." aria-label="Ligne déjà portée par l'application" @endif>
+                                                        <td>@if($dejaPortee)<span class="rp-ai-mark" aria-hidden="true">&#x21A9;</span>@endif{{ $row['label'] }}</td>
+                                                        <td>{{ isset($row['base']) ? $this->formatEuros($row['base']) : '—' }}</td>
+                                                        <td>{{ ($row['duration_years'] ?? null) ? $row['duration_years'] . ' ans' : '—' }}</td>
+                                                        <td>{{ isset($row['annual']) ? $this->formatEuros($row['annual']) : '—' }}</td>
+                                                        <td>{{ isset($row['cumul']) ? $this->formatEuros($row['cumul']) : '—' }}</td>
+                                                        <td><span class="rp-ai-badge rp-ai-badge-{{ $bucket }}">{{ $bucket === 'high' ? 'Lu' : ($bucket === 'medium' ? 'À vérifier' : 'Douteux') }}</span></td>
+                                                    </tr>
+                                                @empty
+                                                    <tr><td colspan="6">Aucune ligne lue.</td></tr>
+                                                @endforelse
+                                                </tbody>
+                                            </table>
+                                        </div>
 
                                         <p class="rp-ai-legend">
                                             <span class="rp-ai-mark" aria-hidden="true">&#x21A9;</span>
@@ -916,25 +921,27 @@
                                     </div>
                                     <div class="rp-ai-read">
                                         <h4>Cases de report</h4>
-                                        <table class="rp-ai-table">
-                                            <tbody>
-                                            @php $v = $liasseResult->values; @endphp
-                                            <tr><td>Exercice de la liasse</td><td>{{ $v['fiscal_year'] ?? '—' }}</td></tr>
-                                            <tr><td>Amortissements différés <span class="rp-cerfa">870</span></td><td>{{ isset($v['deferred_depreciation']) ? $this->formatEuros($v['deferred_depreciation']) : '— (rien à reprendre)' }}</td></tr>
-                                            <tr><td>Cumul d'amortissements <span class="rp-cerfa">030</span></td><td>{{ isset($v['accumulated_depreciation']) ? $this->formatEuros($v['accumulated_depreciation']) : '—' }}</td></tr>
-                                            <tr><td>Immobilisations corporelles brutes <span class="rp-cerfa">028</span></td><td>{{ isset($v['gross_assets']) ? $this->formatEuros($v['gross_assets']) : '—' }}</td></tr>
-                                            <tr><td>Incorporelles <span class="rp-cerfa">014</span></td><td>{{ isset($v['intangible_assets']) ? $this->formatEuros($v['intangible_assets']) : '—' }}</td></tr>
-                                            <tr><td>Total des immobilisations brutes <span class="rp-cerfa">044</span></td><td>{{ isset($v['total_gross_assets']) ? $this->formatEuros($v['total_gross_assets']) : '—' }}</td></tr>
-                                            <tr><td>Déficits reportables <span class="rp-cerfa">980-984</span></td>
-                                                <td>
-                                                    @forelse(($v['deficits'] ?? []) as $deficit)
-                                                        {{ $deficit['origin_year'] }} : {{ $this->formatEuros($deficit['amount']) }}@if(! $loop->last) · @endif
-                                                    @empty
-                                                        — (aucun suivi)
-                                                    @endforelse
-                                                </td></tr>
-                                            </tbody>
-                                        </table>
+                                        <div class="olmnp-scroll-x">
+                                            <table class="rp-ai-table">
+                                                <tbody>
+                                                @php $v = $liasseResult->values; @endphp
+                                                <tr><td>Exercice de la liasse</td><td>{{ $v['fiscal_year'] ?? '—' }}</td></tr>
+                                                <tr><td>Amortissements différés <span class="rp-cerfa">870</span></td><td>{{ isset($v['deferred_depreciation']) ? $this->formatEuros($v['deferred_depreciation']) : '— (rien à reprendre)' }}</td></tr>
+                                                <tr><td>Cumul d'amortissements <span class="rp-cerfa">030</span></td><td>{{ isset($v['accumulated_depreciation']) ? $this->formatEuros($v['accumulated_depreciation']) : '—' }}</td></tr>
+                                                <tr><td>Immobilisations corporelles brutes <span class="rp-cerfa">028</span></td><td>{{ isset($v['gross_assets']) ? $this->formatEuros($v['gross_assets']) : '—' }}</td></tr>
+                                                <tr><td>Incorporelles <span class="rp-cerfa">014</span></td><td>{{ isset($v['intangible_assets']) ? $this->formatEuros($v['intangible_assets']) : '—' }}</td></tr>
+                                                <tr><td>Total des immobilisations brutes <span class="rp-cerfa">044</span></td><td>{{ isset($v['total_gross_assets']) ? $this->formatEuros($v['total_gross_assets']) : '—' }}</td></tr>
+                                                <tr><td>Déficits reportables <span class="rp-cerfa">980-984</span></td>
+                                                    <td>
+                                                        @forelse(($v['deficits'] ?? []) as $deficit)
+                                                            {{ $deficit['origin_year'] }} : {{ $this->formatEuros($deficit['amount']) }}@if(! $loop->last) · @endif
+                                                        @empty
+                                                            — (aucun suivi)
+                                                        @endforelse
+                                                    </td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -1275,42 +1282,44 @@
                         <div class="rp-field" style="margin-top:16px">
                             <label>Déficits reportables, par année d'origine</label>
                             @if($this->deficits !== [])
-                                <table class="rp-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Année d'origine</th>
-                                            <th class="rp-num-cell">Montant restant</th>
-                                            <th class="rp-num-cell">Imputable jusqu'à</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($this->deficits as $index => $deficit)
+                                <div class="olmnp-scroll-x">
+                                    <table class="rp-table">
+                                        <thead>
                                             <tr>
-                                                <td>
-                                                    <div class="rp-input" style="max-width:130px">
-                                                        <input type="number" wire:model.live="deficits.{{ $index }}.origin_year" min="2000" max="{{ date('Y') }}">
-                                                    </div>
-                                                </td>
-                                                <td class="rp-num-cell">
-                                                    <div class="rp-input" style="max-width:150px;margin-left:auto">
-                                                        <input type="text" inputmode="decimal" wire:model="deficits.{{ $index }}.amount">
-                                                        <i>€</i>
-                                                    </div>
-                                                </td>
-                                                <td class="rp-num-cell">{{ $this->deficitExpiryYear((int) ($deficit['origin_year'] ?? 0)) }}</td>
-                                                <td class="rp-num-cell">
-                                                    <button type="button" class="rp-btn rp-btn-ghost rp-btn-tiny" wire:click="removeDeficit({{ $index }})">retirer</button>
-                                                </td>
+                                                <th>Année d'origine</th>
+                                                <th class="rp-num-cell">Montant restant</th>
+                                                <th class="rp-num-cell">Imputable jusqu'à</th>
+                                                <th></th>
                                             </tr>
-                                            @isset($this->stepErrors['deficits.' . $index])
+                                        </thead>
+                                        <tbody>
+                                            @foreach($this->deficits as $index => $deficit)
                                                 <tr>
-                                                    <td colspan="4"><span class="rp-error">{{ $this->stepErrors['deficits.' . $index] }}</span></td>
+                                                    <td>
+                                                        <div class="rp-input" style="max-width:130px">
+                                                            <input type="number" wire:model.live="deficits.{{ $index }}.origin_year" min="2000" max="{{ date('Y') }}">
+                                                        </div>
+                                                    </td>
+                                                    <td class="rp-num-cell">
+                                                        <div class="rp-input" style="max-width:150px;margin-left:auto">
+                                                            <input type="text" inputmode="decimal" wire:model="deficits.{{ $index }}.amount">
+                                                            <i>€</i>
+                                                        </div>
+                                                    </td>
+                                                    <td class="rp-num-cell">{{ $this->deficitExpiryYear((int) ($deficit['origin_year'] ?? 0)) }}</td>
+                                                    <td class="rp-num-cell">
+                                                        <button type="button" class="rp-btn rp-btn-ghost rp-btn-tiny" wire:click="removeDeficit({{ $index }})">retirer</button>
+                                                    </td>
                                                 </tr>
-                                            @endisset
-                                        @endforeach
-                                    </tbody>
-                                </table>
+                                                @isset($this->stepErrors['deficits.' . $index])
+                                                    <tr>
+                                                        <td colspan="4"><span class="rp-error">{{ $this->stepErrors['deficits.' . $index] }}</span></td>
+                                                    </tr>
+                                                @endisset
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
                             @endif
                             <span class="rp-hint">
                                 Liasse <span class="rp-cerfa">2033-D, cases 980 à 984</span>. Laissez vide si vous n'en
@@ -1331,41 +1340,43 @@
                     {{-- ==================== Étape 5 — contrôle ==================== --}}
                     @if($this->step === 5)
                         @php $report = $this->report; @endphp
-                        <table class="rp-table">
-                            <thead>
-                                <tr>
-                                    <th>Ce que dit votre liasse {{ $this->referenceYear() }}</th>
-                                    <th class="rp-num-cell">Votre liasse</th>
-                                    <th class="rp-num-cell">OpenLMNP</th>
-                                    <th class="rp-num-cell">Écart</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($report['lines'] ?? [] as $line)
-                                    @php
-                                        $transcription = in_array($line['key'], [
-                                            \App\Services\ReprisesCheckService::LINE_DEFERRED_DEPRECIATION,
-                                            \App\Services\ReprisesCheckService::LINE_DEFICIT_CARRYFORWARD,
-                                        ], true);
-                                        $pill = match ($line['verdict']) {
-                                            \App\Services\ReprisesCheckService::VERDICT_MATCH => ['rp-pill-ok', $transcription ? 'repris' : 'identique'],
-                                            \App\Services\ReprisesCheckService::VERDICT_EXPLAINED => ['rp-pill-ok', 'expliqué'],
-                                            \App\Services\ReprisesCheckService::VERDICT_CLOSE => ['rp-pill-warn', 'proche'],
-                                            \App\Services\ReprisesCheckService::VERDICT_MISMATCH => ['rp-pill-bad', 'à vérifier'],
-                                            default => ['rp-pill-muted', 'non renseigné'],
-                                        };
-                                    @endphp
+                        <div class="olmnp-scroll-x">
+                            <table class="rp-table">
+                                <thead>
                                     <tr>
-                                        <td>{{ $line['label'] }} <i>· {{ $line['cerfa'] }}</i></td>
-                                        <td class="rp-num-cell">{{ $this->formatEuros($line['declared']) }}</td>
-                                        <td class="rp-num-cell">{{ $this->formatEuros($line['computed']) }}</td>
-                                        <td class="rp-num-cell">{{ $this->formatSignedEuros($line['difference']) }}</td>
-                                        <td><span class="rp-pill {{ $pill[0] }}">{{ $pill[1] }}</span></td>
+                                        <th>Ce que dit votre liasse {{ $this->referenceYear() }}</th>
+                                        <th class="rp-num-cell">Votre liasse</th>
+                                        <th class="rp-num-cell">OpenLMNP</th>
+                                        <th class="rp-num-cell">Écart</th>
+                                        <th></th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach($report['lines'] ?? [] as $line)
+                                        @php
+                                            $transcription = in_array($line['key'], [
+                                                \App\Services\ReprisesCheckService::LINE_DEFERRED_DEPRECIATION,
+                                                \App\Services\ReprisesCheckService::LINE_DEFICIT_CARRYFORWARD,
+                                            ], true);
+                                            $pill = match ($line['verdict']) {
+                                                \App\Services\ReprisesCheckService::VERDICT_MATCH => ['rp-pill-ok', $transcription ? 'repris' : 'identique'],
+                                                \App\Services\ReprisesCheckService::VERDICT_EXPLAINED => ['rp-pill-ok', 'expliqué'],
+                                                \App\Services\ReprisesCheckService::VERDICT_CLOSE => ['rp-pill-warn', 'proche'],
+                                                \App\Services\ReprisesCheckService::VERDICT_MISMATCH => ['rp-pill-bad', 'à vérifier'],
+                                                default => ['rp-pill-muted', 'non renseigné'],
+                                            };
+                                        @endphp
+                                        <tr>
+                                            <td>{{ $line['label'] }} <i>· {{ $line['cerfa'] }}</i></td>
+                                            <td class="rp-num-cell">{{ $this->formatEuros($line['declared']) }}</td>
+                                            <td class="rp-num-cell">{{ $this->formatEuros($line['computed']) }}</td>
+                                            <td class="rp-num-cell">{{ $this->formatSignedEuros($line['difference']) }}</td>
+                                            <td><span class="rp-pill {{ $pill[0] }}">{{ $pill[1] }}</span></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
 
                         @if($report['warning'] ?? null)
                             <div class="rp-note rp-note-warn">

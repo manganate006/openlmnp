@@ -16,7 +16,7 @@
         .help-step { display: flex; gap: 12px; margin-bottom: 12px; }
         .help-step-num { flex-shrink: 0; width: 28px; height: 28px; background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
         .help-step-text { font-size: 14px; color: var(--olmnp-fg); }
-        .help-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .help-badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
         .help-badge-once { background: var(--olmnp-info-bg-strong); color: var(--olmnp-info-fg); }
         .help-badge-regular { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .help-badge-annual { background: var(--olmnp-pink-bg); color: var(--olmnp-pink-fg); }
@@ -30,6 +30,8 @@
         .help-faq dt { font-weight: 500; color: var(--olmnp-fg); margin-bottom: 4px; font-size: 14px; }
         .help-faq dd { color: var(--olmnp-fg-muted); margin-bottom: 16px; font-size: 14px; }
         .help-tip { background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--olmnp-warning-fg); margin-top: 8px; }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .help-section, .help-intro { padding: 16px; } }
     </style>
 
     <div style="max-width: 800px;">
@@ -167,6 +169,8 @@
                 <dd>Vos justificatifs deviennent d&eacute;finitivement illisibles &mdash; elle n'est enregistr&eacute;e nulle part et il n'existe aucune proc&eacute;dure de r&eacute;cup&eacute;ration. Elle est <strong>ind&eacute;pendante de votre mot de passe de connexion</strong> : changer ce dernier n'a aucun effet sur le coffre, et une r&eacute;initialisation de mot de passe vous rend l'acc&egrave;s &agrave; votre compte, pas &agrave; vos fichiers. Notez-la ailleurs avant d'activer.</dd>
                 <dt>Pourquoi une photo de bien n'appara&icirc;t-elle plus ?</dt>
                 <dd>Si vous avez activ&eacute; le coffre-fort, sa cl&eacute; expire &agrave; la fermeture du navigateur et apr&egrave;s deux heures d'inactivit&eacute;. Coffre verrouill&eacute;, les photos et justificatifs ne s'affichent pas, les champs de d&eacute;p&ocirc;t sont gris&eacute;s et l'export ZIP des justificatifs est refus&eacute;. Rien n'est perdu : d&eacute;verrouillez le coffre depuis <a href="/vault" style="color:var(--olmnp-info-accent);text-decoration:underline;font-weight:600;">Param&egrave;tres &gt; Coffre-fort</a>.</dd>
+                <dt>Puis-je utiliser OpenLMNP sur mon t&eacute;l&eacute;phone ?</dt>
+                <dd>Oui. Sur un petit &eacute;cran, les listes (charges, recettes, emprunts, exercices&hellip;) n'affichent que leurs colonnes essentielles&nbsp;: date, libell&eacute;, montant. Les autres r&eacute;apparaissent sur une tablette ou un ordinateur, ou en tournant le t&eacute;l&eacute;phone &agrave; l'horizontale. Les tableaux plus larges que l'&eacute;cran (projection, t&eacute;l&eacute;d&eacute;claration, &eacute;ch&eacute;ancier d'un emprunt&hellip;) se font d&eacute;filer du doigt, de gauche &agrave; droite.</dd>
                 <dt>Puis-je g&eacute;rer plusieurs biens ?</dt>
                 <dd>Oui. Les calculs fiscaux consolident automatiquement tous vos biens.</dd>
                 <dt>Combien de temps conserver les justificatifs ?</dt>
@@ -176,6 +180,6 @@
             </dl>
         </div>
 
-        <p style="text-align:center;font-size:12px;color:var(--olmnp-fg-subtle);padding:16px;">OpenLMNP &mdash; Logiciel libre sous licence AGPLv3</p>
+        <p style="text-align:center;font-size:13px;color:var(--olmnp-fg-subtle);padding:16px;">OpenLMNP &mdash; Logiciel libre sous licence AGPLv3</p>
     </div>
 </x-filament-panels::page>
