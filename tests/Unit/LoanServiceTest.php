@@ -158,3 +158,41 @@ it('returns the remaining capital after the last payment of each year', function
     // Après la dernière : zéro.
     expect($loan->getRemainingCapitalAtEndOfYear(2035))->toBe(0);
 });
+
+it('filters active loans with a date computation the database understands', function () {
+    $this->actingAs($this->user);
+
+    $finished = Loan::create([
+        'property_id' => $this->property->id,
+        'amount' => 1000000,
+        'annual_rate' => 2.000,
+        'duration_months' => 24,
+        'start_date' => '2018-01-01',
+        'monthly_payment' => 0,
+        'insurance_monthly' => 0,
+    ]);
+    $this->service->generateSchedule($finished);
+
+    $running = Loan::create([
+        'property_id' => $this->property->id,
+        'amount' => 10000000,
+        'annual_rate' => 2.000,
+        'duration_months' => 240,
+        'start_date' => '2020-01-01',
+        'monthly_payment' => 0,
+        'insurance_monthly' => 0,
+    ]);
+    $this->service->generateSchedule($running);
+
+    $future = Loan::create([
+        'property_id' => $this->property->id,
+        'amount' => 1000000,
+        'annual_rate' => 2.000,
+        'duration_months' => 24,
+        'start_date' => now()->addYear()->toDateString(),
+        'monthly_payment' => 0,
+        'insurance_monthly' => 0,
+    ]);
+
+    expect(Loan::query()->active()->pluck('id')->all())->toBe([$running->id]);
+});

@@ -285,9 +285,17 @@ class Loan extends Model
      */
     public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): void
     {
+        // Date de fin calculée en SQL : DATE_ADD n'existe qu'en MySQL, SQLite et
+        // PostgreSQL ont chacun leur syntaxe.
+        $endDate = match ($query->getConnection()->getDriverName()) {
+            'sqlite' => "date(start_date, '+' || duration_months || ' months')",
+            'pgsql' => "(start_date + make_interval(months => duration_months))::date",
+            default => 'DATE_ADD(start_date, INTERVAL duration_months MONTH)',
+        };
+
         $query->where('start_date', '<=', now()->toDateString())
-              ->where(function ($q) {
-                  $q->whereRaw('DATE_ADD(start_date, INTERVAL duration_months MONTH) >= ?', [now()->toDateString()])
+              ->where(function ($q) use ($endDate) {
+                  $q->whereRaw("{$endDate} >= ?", [now()->toDateString()])
                     ->orWhereDoesntHave('payments', function ($pq) {
                         $pq->where('remaining_capital', 0);
                     });
