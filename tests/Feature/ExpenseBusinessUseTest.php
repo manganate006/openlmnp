@@ -46,7 +46,7 @@ beforeEach(function () {
 
 it('arrondit au centime le plus proche, à l\'identique en PHP et en SQL', function () {
     $property = bienUsage($this->user);
-    $cas = [[3333, 3000], [1001, 3333], [999, 1250], [-2500, 3000], [12345, 0], [100, null]];
+    $cas = [[3333, 3000], [1001, 3333], [999, 1250], [-2500, 3000], [-100, 3333], [12345, 0], [100, null]];
     foreach ($cas as [$amount, $bp]) {
         chargeUsage($property, $amount, $bp);
     }
@@ -57,6 +57,14 @@ it('arrondit au centime le plus proche, à l\'identique en PHP et en SQL', funct
     expect(Expense::applyUsage(3333, 3000))->toBe(1000)   // 999,9 → 1000
         ->and(Expense::applyUsage(999, 1250))->toBe(125)  // 124,875 → 125
         ->and(Expense::applyUsage(100, null))->toBe(100)
+        // Régularisation négative (OP 3011) : -2500 × 30 % = -750 exactement. L'ancienne
+        // formule ajoutait TOUJOURS le demi-centime en positif avant de tronquer vers
+        // zéro, ce qui arrondissait ce produit négatif vers zéro au lieu de s'en
+        // éloigner (-749 au lieu de -750) — l'arrondi doit suivre le signe du produit.
+        ->and(Expense::applyUsage(-2500, 3000))->toBe(-750)
+        // Division non exacte : -1 € à 33,33 % = -33,33 € → -33 (le plus proche), pas
+        // -32 (ce que rendait l'ancienne formule en arrondissant vers zéro).
+        ->and(Expense::applyUsage(-100, 3333))->toBe(-33)
         ->and($sql)->toBe($php);
 });
 

@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
-#[Description('Crée une charge d\'exploitation pour un bien LMNP. Le montant est en euros. Catégories disponibles : property_tax, insurance, energy, maintenance, supplies, platform_fees, accounting, telecom, travel, cleaning, other.')]
+#[Description('Crée une charge d\'exploitation pour un bien LMNP. Le montant est en euros ; négatif pour une régularisation (avoir, trop-perçu remboursé), qui réduit les charges de l\'année. Catégories disponibles : property_tax, insurance, energy, maintenance, supplies, platform_fees, accounting, telecom, travel, cleaning, other.')]
 #[IsDestructive]
 class CreateExpense extends Tool
 {
@@ -43,7 +43,8 @@ class CreateExpense extends Tool
         $validated = $request->validate([
             'property_id'    => 'required|integer',
             'expense_date'   => 'required|date_format:Y-m-d',
-            'amount'         => 'required|numeric|min:0',
+            // Pas de `min:0` : un montant négatif saisit une régularisation (OP 3011).
+            'amount'         => 'required|numeric',
             'category'       => "required|in:{$categoryList}",
             'description'    => 'required|string|max:500',
             'is_dedicated'   => 'nullable|boolean',
@@ -97,7 +98,7 @@ class CreateExpense extends Tool
         return [
             'property_id'    => $schema->integer()->description('Identifiant du bien immobilier')->required(),
             'expense_date'   => $schema->string()->description('Date de la charge au format Y-m-d (ex: 2025-03-15)')->required(),
-            'amount'         => $schema->number()->description('Montant TTC en euros (ex: 250.00)')->required(),
+            'amount'         => $schema->number()->description('Montant TTC en euros (ex: 250.00). Négatif pour une régularisation (avoir, trop-perçu remboursé).')->required(),
             'category'       => $schema->string()->description('Catégorie : property_tax, insurance, energy, maintenance, supplies, platform_fees, accounting, telecom, travel, cleaning, other')->required(),
             'description'    => $schema->string()->description('Description de la charge')->required(),
             'is_dedicated'   => $schema->boolean()->description('Charge 100% dédiée à la location (true) ou au prorata de la quote-part (false, défaut)')->nullable(),

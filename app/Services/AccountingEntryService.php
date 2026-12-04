@@ -181,6 +181,13 @@ class AccountingEntryService
      * Écritures de charges.
      * TVA-exempt : 6xx débit TTC / 512 crédit TTC
      * TVA-liable : 6xx débit HT / 44566 débit TVA / 512 crédit TTC
+     *
+     * ⚠️ Une charge de RÉGULARISATION (avoir, trop-perçu remboursé, OP 3011) est saisie en
+     * montant négatif : `usageAdjusted()` et la quote-part préservent ce signe tout du long.
+     * Une écriture au débit ou au crédit NÉGATIF est invalide au FEC (les deux colonnes sont
+     * positives par construction, art. A47 A-1 du LPF) — c'est le sens qui s'inverse, pas le
+     * signe du montant porté. `signedLine()` fait ce travail une seule fois : compte de charge
+     * CRÉDITÉ (il diminue) et banque DÉBITÉE (l'argent revient), valeur absolue des deux côtés.
      */
     private function generateExpenseEntries(FiscalYear $fiscalYear, Property $property, int $pieceNum): int
     {
@@ -192,7 +199,11 @@ class AccountingEntryService
             $accountCode = self::EXPENSE_ACCOUNT_MAP[$expense->category] ?? '65';
             $ref = "CHG-{$pieceNum}";
 
-            if ($isTvaLiable && $expense->amount_tva > 0) {
+            // ⚠️ `!= 0`, pas `> 0` : sur une régularisation TTC avec TVA, amount_tva est
+            // négatif comme le reste — un test `> 0` la ferait passer, à tort, dans la
+            // branche sans TVA ci-dessous, et la TVA déductible de l'avoir ne serait jamais
+            // reprise (044 et le tableau de contrôle de la liasse s'en trouveraient faux).
+            if ($isTvaLiable && $expense->amount_tva != 0) {
                 // Part d'usage (#17) puis quote-part surface, comme FiscalYearService.
                 $effectiveHt = $expense->is_dedicated
                     ? $expense->usageAdjusted('amount_ht')
@@ -202,80 +213,72 @@ class AccountingEntryService
                     : (int) bcmul((string) $expense->usageAdjusted('amount_tva'), $property->quota_share, 0);
                 $effectiveTtc = $effectiveHt + $effectiveTva;
 
-                // Débit charge (HT)
-                $this->push([
-                    'fiscal_year_id' => $fiscalYear->id,
-                    'property_id'    => $property->id,
-                    'entry_date'     => $expense->expense_date,
-                    'account_code'   => $accountCode,
-                    'label'          => $expense->description,
-                    'debit'          => $effectiveHt,
-                    'credit'         => 0,
-                    'piece_ref'      => $ref,
-                    'journal'        => 'HA',
-                ]);
+                // Charge (HT)
+                $this->push($this->signedLine(
+                    $fiscalYear, $property, $expense->expense_date, $accountCode,
+                    $expense->description, $effectiveHt, $ref,
+                ));
 
-                // Débit TVA déductible
-                $this->push([
-                    'fiscal_year_id' => $fiscalYear->id,
-                    'property_id'    => $property->id,
-                    'entry_date'     => $expense->expense_date,
-                    'account_code'   => '44566',
-                    'label'          => 'TVA déductible - ' . $expense->description,
-                    'debit'          => $effectiveTva,
-                    'credit'         => 0,
-                    'piece_ref'      => $ref,
-                    'journal'        => 'HA',
-                ]);
+                // TVA déductible
+                $this->push($this->signedLine(
+                    $fiscalYear, $property, $expense->expense_date, '44566',
+                    'TVA déductible - ' . $expense->description, $effectiveTva, $ref,
+                ));
 
-                // Crédit banque (TTC)
-                $this->push([
-                    'fiscal_year_id' => $fiscalYear->id,
-                    'property_id'    => $property->id,
-                    'entry_date'     => $expense->expense_date,
-                    'account_code'   => '512',
-                    'label'          => $expense->description,
-                    'debit'          => 0,
-                    'credit'         => $effectiveTtc,
-                    'piece_ref'      => $ref,
-                    'journal'        => 'HA',
-                ]);
+                // Banque (TTC) — sens opposé à la charge + la TVA ci-dessus.
+                $this->push($this->signedLine(
+                    $fiscalYear, $property, $expense->expense_date, '512',
+                    $expense->description, -$effectiveTtc, $ref,
+                ));
             } else {
                 $effectiveAmount = $expense->is_dedicated
                     ? $expense->usageAdjusted('amount')
                     : (int) bcmul((string) $expense->usageAdjusted('amount'), $property->quota_share, 0);
 
-                // Débit charge
-                $this->push([
-                    'fiscal_year_id' => $fiscalYear->id,
-                    'property_id'    => $property->id,
-                    'entry_date'     => $expense->expense_date,
-                    'account_code'   => $accountCode,
-                    'label'          => $expense->description,
-                    'debit'          => $effectiveAmount,
-                    'credit'         => 0,
-                    'piece_ref'      => $ref,
-                    'journal'        => 'HA',
-                ]);
+                // Charge
+                $this->push($this->signedLine(
+                    $fiscalYear, $property, $expense->expense_date, $accountCode,
+                    $expense->description, $effectiveAmount, $ref,
+                ));
 
-                // Crédit banque
-                $this->push([
-                    'fiscal_year_id' => $fiscalYear->id,
-                    'property_id'    => $property->id,
-                    'entry_date'     => $expense->expense_date,
-                    'account_code'   => '512',
-                    'label'          => $expense->description,
-                    'debit'          => 0,
-                    'credit'         => $effectiveAmount,
-                    'piece_ref'      => $ref,
-                    'journal'        => 'HA',
-                ]);
+                // Banque — sens opposé à la charge.
+                $this->push($this->signedLine(
+                    $fiscalYear, $property, $expense->expense_date, '512',
+                    $expense->description, -$effectiveAmount, $ref,
+                ));
             }
 
             $pieceNum++;
         }
 
         return $pieceNum;
+    }
+
+    /**
+     * Une ligne d'écriture à partir d'un montant SIGNÉ : positif au débit, négatif au
+     * crédit (valeur absolue). Le FEC n'admet que des montants positifs dans ses deux
+     * colonnes — c'est la colonne qui porte le sens, jamais le signe du montant.
+     */
+    private function signedLine(
+        FiscalYear $fiscalYear,
+        Property $property,
+        $entryDate,
+        string $accountCode,
+        string $label,
+        int $amount,
+        string $pieceRef,
+    ): array {
+        return [
+            'fiscal_year_id' => $fiscalYear->id,
+            'property_id'    => $property->id,
+            'entry_date'     => $entryDate,
+            'account_code'   => $accountCode,
+            'label'          => $label,
+            'debit'          => $amount > 0 ? $amount : 0,
+            'credit'         => $amount < 0 ? -$amount : 0,
+            'piece_ref'      => $pieceRef,
+            'journal'        => 'HA',
+        ];
     }
 
     /**

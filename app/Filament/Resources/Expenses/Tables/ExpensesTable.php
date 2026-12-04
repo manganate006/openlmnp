@@ -38,6 +38,9 @@ class ExpensesTable
                 TextColumn::make('amount')
                     ->label('Montant TTC')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 2, ',', ' ') . ' €')
+                    // Une régularisation (avoir, OP 3011) se repère d'un coup d'œil dans
+                    // la liste, sans colonne supplémentaire : le signe le dit déjà.
+                    ->color(fn ($state) => $state < 0 ? 'warning' : null)
                     ->sortable(),
                 IconColumn::make('is_dedicated')
                     ->label('100%')

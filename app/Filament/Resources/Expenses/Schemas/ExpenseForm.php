@@ -102,7 +102,14 @@ class ExpenseForm
                     ->live(onBlur: true)
                     ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
                     ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
-                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Montant total de la charge. Si partagée, la quote-part sera calculée automatiquement.'),
+                    // Un montant négatif saisit une RÉGULARISATION (avoir, trop-perçu
+                    // remboursé, OP 3011) : elle réduit les charges déduites de l'année
+                    // où elle est reçue, plutôt qu'une recette — c'est la même charge qui
+                    // diminue, pas une nouvelle activité. L'icône se contente de le dire
+                    // une fois saisi ; rien ne bloque la saisie elle-même.
+                    ->hint(fn (callable $get) => (float) ($get('amount') ?? 0) < 0 ? 'Régularisation (avoir)' : null)
+                    ->hintColor('warning')
+                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Montant total de la charge. Si partagée, la quote-part sera calculée automatiquement. Un montant négatif saisit un avoir ou un remboursement, qui réduit la charge de l\'année.'),
                 // Le montant saisi est celui d'UNE échéance, jamais un total annuel.
                 // L'avertissement était un tooltip caché derrière une icône « ? »,
                 // introuvable sur mobile : d'où l'issue #9, où une charge mensuelle
