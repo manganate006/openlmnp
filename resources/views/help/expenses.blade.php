@@ -62,7 +62,10 @@
     onglet ou <strong>téléchargé</strong> depuis sa vignette.</p>
     <p>La liste des charges affiche une colonne <strong>Docs</strong> qui compte les pièces de chaque
     ligne : un coup d'œil suffit pour repérer une charge sans justificatif. Vous pouvez la masquer par
-    le bouton de choix des colonnes, en haut à droite du tableau.</p>
+    le bouton de choix des colonnes, en haut à droite du tableau. Sur un téléphone, la liste se limite à
+    la date, la catégorie et le montant : la colonne <strong>Docs</strong> (comme la description ou la
+    récurrence) n'apparaît qu'à partir d'un écran de tablette. Pour retrouver les charges sans
+    justificatif depuis un téléphone, utilisez plutôt le filtre <strong>Sans justificatif</strong>.</p>
 
     <div class="ctx-warning">
         <strong>Important :</strong> Conservez tous les justificatifs pendant 6 ans minimum (10 ans recommandés). Joignez-les directement à chaque charge.

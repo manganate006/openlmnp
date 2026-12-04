@@ -17,7 +17,7 @@
         .vc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
         .vc-label { font-size: 12px; font-weight: 600; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
         .vc-version { font-size: 32px; font-weight: 800; color: var(--olmnp-success-accent); line-height: 1.1; }
-        .vc-date { font-size: 12px; color: var(--olmnp-fg-subtle); margin-top: 2px; }
+        .vc-date { font-size: 13px; color: var(--olmnp-fg-subtle); margin-top: 2px; }
         .vc-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); }
         .vc-badge-new { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .vc-badge-muted { background: var(--olmnp-surface-muted); color: var(--olmnp-fg-muted); }
@@ -28,8 +28,8 @@
         .vc-release:last-child { margin-bottom: 0; }
         .vc-release-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
         .vc-release-version { font-size: 14px; font-weight: 700; color: var(--olmnp-fg-strong); }
-        .vc-release-date { font-size: 11px; color: var(--olmnp-fg-subtle); }
-        .vc-tag { display: inline-flex; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: var(--olmnp-accent-bg); color: var(--olmnp-accent-fg); }
+        .vc-release-date { font-size: 13px; color: var(--olmnp-fg-subtle); }
+        .vc-tag { display: inline-flex; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--olmnp-accent-bg); color: var(--olmnp-accent-fg); }
         .vc-tag-installed { background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); }
 
         /* Notes rendues depuis le Markdown de GitHub : le HTML produit ne porte aucune
@@ -44,7 +44,7 @@
         .vc-notes strong { font-weight: 700; color: var(--olmnp-fg-strong); }
         .vc-notes em { font-style: italic; }
         .vc-notes a { color: var(--olmnp-accent-accent); text-decoration: underline; }
-        .vc-notes code { font-family: monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: var(--olmnp-code-bg); color: var(--olmnp-code-fg); }
+        .vc-notes code { font-family: monospace; font-size: 13px; padding: 1px 5px; border-radius: 4px; background: var(--olmnp-code-bg); color: var(--olmnp-code-fg); }
         .vc-notes pre { padding: 10px 12px; border-radius: 8px; background: var(--olmnp-code-bg); color: var(--olmnp-code-fg); overflow-x: auto; margin: 8px 0; }
         .vc-notes pre code { padding: 0; background: none; }
         .vc-notes blockquote { border-left: 3px solid var(--olmnp-border-strong); padding-left: 10px; color: var(--olmnp-fg-muted); margin: 8px 0; }

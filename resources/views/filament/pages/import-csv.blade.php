@@ -5,9 +5,9 @@
            couleurs viennent des jetons --olmnp-* (partials/theme-tokens). */
         .csvi-card { background: var(--olmnp-surface); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid var(--olmnp-border); margin-top: 16px; }
         .csvi-title { font-size: 13px; font-weight: 700; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--olmnp-border); }
-        .csvi-hint { font-size: 12px; color: var(--olmnp-fg-muted); line-height: 1.5; margin-bottom: 12px; }
+        .csvi-hint { font-size: 13px; color: var(--olmnp-fg-muted); line-height: 1.5; margin-bottom: 12px; }
 
-        .csvi-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .csvi-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
         .csvi-map-row { display: flex; flex-direction: column; gap: 4px; }
         .csvi-map-label { font-size: 13px; font-weight: 600; color: var(--olmnp-fg); }
         .csvi-required { color: var(--olmnp-danger-accent); margin-left: 3px; }
@@ -30,20 +30,20 @@
         .csvi-table th:first-child, .csvi-table td:first-child { position: sticky; left: 0; z-index: 1; }
         .csvi-table td:first-child { background: var(--olmnp-surface); }
         .csvi-table th:first-child { background: var(--olmnp-surface-muted); }
-        .csvi-scroll-hint { font-size: 11.5px; color: var(--olmnp-fg-muted); margin-bottom: 8px; }
+        .csvi-scroll-hint { font-size: 13px; color: var(--olmnp-fg-muted); margin-bottom: 8px; }
 
         /* Aperçu BRUT : le fichier tel qu'il est, en-tête réel compris. */
-        .csvi-raw-head { font-family: monospace; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
-        .csvi-raw td { font-family: monospace; font-size: 12px; white-space: nowrap; }
-        .csvi-colnum { display: block; font-size: 10px; font-weight: 400; color: var(--olmnp-fg-subtle); text-transform: uppercase; }
+        .csvi-raw-head { font-family: monospace; font-size: 12px; text-transform: none; letter-spacing: 0; }
+        .csvi-raw td { font-family: monospace; font-size: 13px; white-space: nowrap; }
+        .csvi-colnum { display: block; font-size: 12px; font-weight: 400; color: var(--olmnp-fg-subtle); text-transform: uppercase; }
         .csvi-rownum { color: var(--olmnp-fg-subtle); font-variant-numeric: tabular-nums; }
 
         /* Exemple tiré du fichier, à côté du libellé du champ : c'est lui qui dit d'un
            coup d'œil si la colonne choisie est la bonne. */
-        .csvi-sample { display: block; margin-top: 3px; font-family: monospace; font-size: 11.5px; color: var(--olmnp-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .csvi-sample { display: block; margin-top: 3px; font-family: monospace; font-size: 13px; color: var(--olmnp-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .csvi-sample-empty { font-family: inherit; font-style: italic; }
 
-        .csvi-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .csvi-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
         .csvi-badge-new { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .csvi-badge-dup { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
 
@@ -68,13 +68,15 @@
         .csvi-alert-info { background: var(--olmnp-info-bg); border: 1px solid var(--olmnp-info-border); color: var(--olmnp-info-fg); }
         .csvi-alert ul { margin: 6px 0 0; padding-left: 20px; }
 
-        .csvi-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+        .csvi-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 16px; }
         .csvi-result-item { border-radius: 10px; padding: 16px; }
         .csvi-result-ok { background: var(--olmnp-success-bg); }
         .csvi-result-dup { background: var(--olmnp-warning-bg); }
         .csvi-result-skip { background: var(--olmnp-surface-muted); }
         .csvi-result-val { font-size: 28px; font-weight: 700; color: var(--olmnp-fg); }
         .csvi-result-label { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        /* Téléphone (OP #1255) : cartes moins rembourrées, pour rendre ~16 px de largeur utile. */
+        @media (max-width: 639px) { .csvi-card { padding: 16px; } }
     </style>
 
     @if(! $previewData)

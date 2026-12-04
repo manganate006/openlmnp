@@ -34,6 +34,7 @@ class FurnitureRelationManager extends RelationManager
                     ->searchable()
                     ->limit(50),
                 TextColumn::make('purchase_date')
+                    ->visibleFrom('sm')
                     ->label('Date')
                     ->date('d/m/Y')
                     ->sortable(),
@@ -42,20 +43,25 @@ class FurnitureRelationManager extends RelationManager
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('duration_years')
+                    ->visibleFrom('md')
                     ->label('Durée')
                     ->suffix(' ans')
                     ->sortable(),
                 TextColumn::make('annual_depreciation')
+                    ->visibleFrom('md')
                     ->label('Amort./an')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 IconColumn::make('is_dedicated')
+                    ->visibleFrom('lg')
                     ->label('100%')
                     ->boolean(),
                 IconColumn::make('is_second_hand')
+                    ->visibleFrom('lg')
                     ->label('Occasion')
                     ->boolean(),
                 TextColumn::make('documents_count')
+                    ->visibleFrom('md')
                     ->label('Docs')
                     ->counts('documents')
                     ->icon('heroicon-o-paper-clip')

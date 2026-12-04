@@ -12,7 +12,7 @@
         .ai-badge-high { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .ai-badge-medium { background: var(--olmnp-warning-bg-strong); color: var(--olmnp-warning-fg); }
         .ai-badge-low { background: var(--olmnp-danger-bg-strong); color: var(--olmnp-danger-fg); }
-        .ai-badge-model { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); font-family: ui-monospace, monospace; font-size: 11px; }
+        .ai-badge-model { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); font-family: ui-monospace, monospace; font-size: 12px; }
         .ai-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
         @media (max-width: 1024px) { .ai-split { grid-template-columns: 1fr; } }
         .ai-viewer { width: 100%; height: 640px; border: 1px solid var(--olmnp-border); border-radius: 10px; background: var(--olmnp-surface-muted); }
@@ -26,13 +26,13 @@
         .ai-btn-secondary:hover { background: var(--olmnp-border); }
         .ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .ai-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .ai-table th { background: var(--olmnp-surface-alt); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ai-table th { background: var(--olmnp-surface-alt); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
         .ai-table th, .ai-table td { padding: 8px 12px; border-bottom: 1px solid var(--olmnp-border); text-align: left; }
         .ai-table td.num, .ai-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
         .ai-table tr.muted { opacity: 0.5; }
         .ai-scroll { max-height: 420px; overflow-y: auto; border: 1px solid var(--olmnp-border); border-radius: 8px; }
-        .ai-quota { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 8px; }
-        .ai-select { border-radius: 6px; border: 1px solid var(--olmnp-border-strong); padding: 3px 6px; font-size: 12px; background: var(--olmnp-surface); }
+        .ai-quota { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 8px; }
+        .ai-select { border-radius: 6px; border: 1px solid var(--olmnp-border-strong); padding: 3px 6px; font-size: 13px; background: var(--olmnp-surface); }
         /* ⚠️ Jetons seuls, aucune valeur en dur : une couleur littérale ne se
            décline pas en thème sombre, et PanelStylesheetTest la refuse — y
            compris en simple repli de var(). Il a raison : le repli sert
@@ -190,7 +190,7 @@
                     <h3 style="font-size: 14px; font-weight: 700; margin: 0;">Document déposé</h3>
                     @if($this->previewUrl())
                         <a href="{{ $this->previewUrl() }}" target="_blank" rel="noopener"
-                           style="font-size: 12px; text-decoration: underline;">Ouvrir dans un onglet</a>
+                           style="font-size: 13px; text-decoration: underline;">Ouvrir dans un onglet</a>
                     @endif
                 </div>
                 @if($this->previewUrl() && $this->previewIsImage())

@@ -29,7 +29,7 @@
         .vf-warning { border-radius: 12px; padding: 18px; border: 1px solid var(--olmnp-danger-border); background: var(--olmnp-danger-bg); margin-bottom: 20px; }
         .vf-warning-title { font-size: 14px; font-weight: 700; color: var(--olmnp-danger-fg); display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
         .vf-warning-body { font-size: 13px; color: var(--olmnp-danger-fg); line-height: 1.6; }
-        .vf-report { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 10px; font-family: monospace; }
+        .vf-report { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 10px; font-family: monospace; }
     </style>
 
     @php

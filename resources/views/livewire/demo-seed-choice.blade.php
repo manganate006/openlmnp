@@ -59,12 +59,12 @@
                 font-size: 13.5px; font-weight: 600; color: var(--olmnp-fg-strong);
             }
             .dsc-badge {
-                padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+                padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700;
                 letter-spacing: .03em; text-transform: uppercase;
                 background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg);
                 border: 1px solid var(--olmnp-success-border);
             }
-            .dsc-desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--olmnp-fg-muted); }
+            .dsc-desc { margin: 0; font-size: 13px; line-height: 1.5; color: var(--olmnp-fg-muted); }
             .dsc-count { display: block; margin-top: 4px; font-size: 12px; color: var(--olmnp-fg-subtle); }
             .dsc-warn {
                 display: flex; align-items: flex-start; gap: 9px; margin: 13px 0 0;
@@ -72,7 +72,7 @@
                 background: var(--olmnp-warning-bg); border: 1px solid var(--olmnp-warning-border);
             }
             .dsc-warn svg { flex: none; margin-top: 1px; color: var(--olmnp-warning-accent); }
-            .dsc-warn p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--olmnp-warning-fg); }
+            .dsc-warn p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--olmnp-warning-fg); }
             .dsc-submit {
                 display: inline-flex; align-items: center; justify-content: center; gap: 7px;
                 width: 100%; margin-top: 14px; padding: 9px 15px; border-radius: 10px;
@@ -80,7 +80,7 @@
                 background: var(--olmnp-success-solid); color: var(--olmnp-on-solid); border: none;
             }
             .dsc-submit:hover { background: var(--olmnp-success-solid-hover); }
-            .dsc-fine { margin: 12px 0 0; text-align: center; font-size: 11.5px; color: var(--olmnp-fg-subtle); }
+            .dsc-fine { margin: 12px 0 0; text-align: center; font-size: 13px; color: var(--olmnp-fg-subtle); }
         </style>
 
         <div class="dsc-overlay">

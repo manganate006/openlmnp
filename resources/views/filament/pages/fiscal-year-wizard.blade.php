@@ -7,7 +7,15 @@
         .wz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         .wz-stat { text-align: center; }
         .wz-stat-value { font-size: 1.5rem; font-weight: 700; }
-        .wz-stat-label { font-size: 0.75rem; color: var(--olmnp-fg-muted); margin-top: 0.25rem; }
+        .wz-stat-label { font-size: 0.8125rem; color: var(--olmnp-fg-muted); margin-top: 0.25rem; }
+        /* Téléphone : trois colonnes de ~70 px cassaient chaque libellé sur trois lignes
+           (OP #1253). Sous 640 px, une ligne par chiffre : libellé à gauche, valeur à droite. */
+        @media (max-width: 639px) {
+            .wz-grid { grid-template-columns: 1fr; gap: 0.5rem; }
+            .wz-stat { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 0.75rem; text-align: left; }
+            .wz-stat-value { font-size: 1.25rem; }
+            .wz-stat-label { margin-top: 0; }
+        }
 
         /* Colors */
         .wz-indigo { color: var(--olmnp-accent-fg); }
@@ -23,7 +31,7 @@
         /* Amount + detail lines */
         .wz-amount { display: flex; flex-direction: column; gap: 0.125rem; }
         .wz-amount-value { font-size: 1.25rem; font-weight: 700; }
-        .wz-amount-detail { font-size: 0.75rem; color: var(--olmnp-fg-muted); }
+        .wz-amount-detail { font-size: 0.8125rem; color: var(--olmnp-fg-muted); }
 
         /* Result box */
         .wz-result { border-radius: 0.5rem; border: 1px solid; padding: 1rem; }

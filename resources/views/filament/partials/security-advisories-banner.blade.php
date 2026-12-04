@@ -32,7 +32,7 @@
     .olmnp-advisory-title { font-weight: 600; font-size: 0.9375rem; margin: 0 0 0.25rem; }
     .olmnp-advisory-badge {
         display: inline-block;
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.03em;

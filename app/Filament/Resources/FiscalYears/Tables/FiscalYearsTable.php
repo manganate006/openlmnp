@@ -121,6 +121,7 @@ class FiscalYearsTable
                 // Une liasse générée n'est pas une liasse déposée : c'est la seule colonne qui
                 // le dise. Elle ne se remplit que par la saisie de l'utilisateur (action « Dépôt »).
                 TextColumn::make('transmitted_at')
+                    ->visibleFrom('lg')
                     ->label('Dépôt')
                     ->badge()
                     ->state(fn (FiscalYear $record) => $record->transmitted_at === null ? null : 'Déposée')
@@ -129,6 +130,7 @@ class FiscalYearsTable
                     ->tooltip(fn (FiscalYear $record) => $record->transmissionSummary())
                     ->placeholder('—'),
                 TextColumn::make('opening_source')
+                    ->visibleFrom('lg')
                     ->label('Reprise')
                     ->badge()
                     ->state(fn (FiscalYear $record) => $record->hasOpeningBalances() ? 'Reprise' : null)
@@ -139,23 +141,28 @@ class FiscalYearsTable
                     ->tooltip(fn (FiscalYear $record) => self::getOpeningTooltip($record))
                     ->placeholder('—'),
                 TextColumn::make('total_income')
+                    ->visibleFrom('md')
                     ->label('Recettes')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('total_expenses')
+                    ->visibleFrom('md')
                     ->label('Charges')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('capped_depreciation')
+                    ->visibleFrom('lg')
                     ->label('Amort. déduits')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('previous_deferred')
+                    ->visibleFrom('lg')
                     ->label('Report N−1')
                     ->formatStateUsing(fn ($state) => $state > 0 ? '← ' . number_format($state / 100, 0, ',', ' ') . ' €' : '—')
                     ->color('gray')
                     ->sortable(),
                 TextColumn::make('deferred_depreciation')
+                    ->visibleFrom('lg')
                     ->label('Différé → N+1')
                     ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 0, ',', ' ') . ' € →' : '—')
                     ->color(fn (FiscalYear $record) => self::getChainStatusColor($record))

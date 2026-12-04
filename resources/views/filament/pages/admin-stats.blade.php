@@ -5,9 +5,9 @@
         .as-grid-3 { grid-template-columns: repeat(3, 1fr); }
         .as-grid-2 { grid-template-columns: repeat(2, 1fr); }
         .as-card { background: var(--olmnp-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); border: 1px solid var(--olmnp-border); }
-        .as-card-label { font-size: 11px; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .as-card-label { font-size: 12px; color: var(--olmnp-fg-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .as-card-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
-        .as-card-sub { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        .as-card-sub { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
         .as-section { margin-bottom: 24px; }
         .as-section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--olmnp-border); }
         .as-table { width: 100%; font-size: 13px; border-collapse: collapse; }
@@ -16,6 +16,7 @@
         .as-highlight { color: var(--olmnp-success-accent); }
         .as-muted { color: var(--olmnp-fg-muted); }
         @media (max-width: 768px) { .as-grid-4 { grid-template-columns: repeat(2, 1fr); } .as-grid-3 { grid-template-columns: repeat(1, 1fr); } }
+        @media (max-width: 639px) { .as-grid-2 { grid-template-columns: 1fr; } }
     </style>
 
     @php $stats = $this->getStats(); @endphp
@@ -104,36 +105,40 @@
         @if(!empty($stats['financial']['income_by_source']))
             <div class="as-card" style="margin-top:12px;">
                 <div class="as-card-label" style="margin-bottom:8px;">Recettes par source</div>
-                <table class="as-table">
-                    <thead><tr><th>Source</th><th>Nombre</th><th>Montant</th></tr></thead>
-                    <tbody>
-                    @foreach($stats['financial']['income_by_source'] as $source => $data)
-                        <tr>
-                            <td>{{ ucfirst($source) }}</td>
-                            <td>{{ $data->count ?? 0 }}</td>
-                            <td class="as-highlight">{{ number_format(($data->total ?? 0) / 100, 0, ',', ' ') }} &euro;</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+                <div class="olmnp-scroll-x">
+                    <table class="as-table">
+                        <thead><tr><th>Source</th><th>Nombre</th><th>Montant</th></tr></thead>
+                        <tbody>
+                        @foreach($stats['financial']['income_by_source'] as $source => $data)
+                            <tr>
+                                <td>{{ ucfirst($source) }}</td>
+                                <td>{{ $data->count ?? 0 }}</td>
+                                <td class="as-highlight">{{ number_format(($data->total ?? 0) / 100, 0, ',', ' ') }} &euro;</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
         @if(!empty($stats['financial']['expense_by_category']))
             <div class="as-card" style="margin-top:12px;">
                 <div class="as-card-label" style="margin-bottom:8px;">Charges par catégorie</div>
-                <table class="as-table">
-                    <thead><tr><th>Categorie</th><th>Nombre</th><th>Montant</th></tr></thead>
-                    <tbody>
-                    @foreach($stats['financial']['expense_by_category'] as $cat => $data)
-                        <tr>
-                            <td>{{ ucfirst(str_replace('_', ' ', $cat)) }}</td>
-                            <td>{{ $data->count ?? 0 }}</td>
-                            <td style="color:var(--olmnp-danger-accent);">{{ number_format(($data->total ?? 0) / 100, 0, ',', ' ') }} &euro;</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+                <div class="olmnp-scroll-x">
+                    <table class="as-table">
+                        <thead><tr><th>Categorie</th><th>Nombre</th><th>Montant</th></tr></thead>
+                        <tbody>
+                        @foreach($stats['financial']['expense_by_category'] as $cat => $data)
+                            <tr>
+                                <td>{{ ucfirst(str_replace('_', ' ', $cat)) }}</td>
+                                <td>{{ $data->count ?? 0 }}</td>
+                                <td style="color:var(--olmnp-danger-accent);">{{ number_format(($data->total ?? 0) / 100, 0, ',', ' ') }} &euro;</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
     </div>

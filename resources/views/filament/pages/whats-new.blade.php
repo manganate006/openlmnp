@@ -9,7 +9,7 @@
         .wn-novelty { background: var(--olmnp-surface); border: 1px solid var(--olmnp-border); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
         .wn-novelty-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
         .wn-novelty-icon { flex: none; width: 22px; height: 22px; color: var(--olmnp-success-accent); margin-top: 2px; }
-        .wn-novelty-badge { display: inline-block; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); border: 1px solid var(--olmnp-success-border); }
+        .wn-novelty-badge { display: inline-block; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--olmnp-success-bg); color: var(--olmnp-success-fg); border: 1px solid var(--olmnp-success-border); }
         .wn-novelty-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--olmnp-fg-strong); }
         .wn-novelty-head p { margin: 2px 0 0; font-size: 13px; color: var(--olmnp-fg-muted); }
         .wn-novelty-close { margin-left: auto; flex: none; background: none; border: none; cursor: pointer; padding: 4px; color: var(--olmnp-fg-subtle); border-radius: 6px; }
@@ -23,7 +23,7 @@
         .wn-novelty-btn-primary:hover { background: var(--olmnp-success-solid-hover); }
         .wn-novelty-btn-secondary { padding: 8px 16px; border-radius: 8px; background: var(--olmnp-surface); color: var(--olmnp-fg); border: 1px solid var(--olmnp-border-strong); font-size: 13px; font-weight: 600; text-decoration: none; }
         .wn-novelty-btn-secondary:hover { background: var(--olmnp-surface-alt); }
-        .wn-novelty-small { margin: 10px 0 0; font-size: 12px; color: var(--olmnp-fg-muted); }
+        .wn-novelty-small { margin: 10px 0 0; font-size: 13px; color: var(--olmnp-fg-muted); }
     </style>
 
     {{-- Carte « Nouveauté » (maquette écran 8, variante B) : une seule à la fois, fermable,

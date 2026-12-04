@@ -9,7 +9,7 @@
         .bw-pitem { flex: 1; min-width: 100px; }
         .bw-pbar { height: 6px; border-radius: 3px; background: var(--olmnp-surface-muted); overflow: hidden; margin-top: 4px; }
         .bw-pfill { height: 100%; border-radius: 3px; transition: width 0.3s; }
-        .bw-plabel { font-size: 11px; color: var(--olmnp-fg-muted); display: flex; justify-content: space-between; }
+        .bw-plabel { font-size: 12px; color: var(--olmnp-fg-muted); display: flex; justify-content: space-between; }
 
         /* Heatmap */
         .bw-heatmap { display: flex; gap: 4px; margin-top: 8px; }
@@ -26,15 +26,15 @@
         .bw-badge-icon { width: 20px; height: 20px; }
         .bw-badge-info { display: flex; flex-direction: column; }
         .bw-badge-name { font-weight: 600; color: var(--olmnp-fg); font-size: 12px; }
-        .bw-badge-date { font-size: 10px; color: var(--olmnp-fg-muted); }
+        .bw-badge-date { font-size: 12px; color: var(--olmnp-fg-muted); }
 
         /* Next badge */
         .bw-next { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: color-mix(in oklab, var(--olmnp-accent-accent) 6%, transparent); border: 1px solid color-mix(in oklab, var(--olmnp-accent-accent) 15%, transparent); }
-        .bw-next-title { font-size: 12px; font-weight: 600; color: var(--olmnp-accent-accent); }
-        .bw-next-desc { font-size: 11px; color: var(--olmnp-fg-muted); margin-top: 2px; }
+        .bw-next-title { font-size: 13px; font-weight: 600; color: var(--olmnp-accent-accent); }
+        .bw-next-desc { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px; }
 
         /* Counter */
-        .bw-counter { font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 8px; }
+        .bw-counter { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 8px; }
         .bw-counter strong { color: var(--olmnp-fg); }
     </style>
 
@@ -49,7 +49,7 @@
         <div class="bw-grid">
             {{-- Left: Completeness + Heatmap --}}
             <div>
-                <div style="font-size: 12px; font-weight: 600; color: var(--olmnp-fg-muted); margin-bottom: 6px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--olmnp-fg-muted); margin-bottom: 6px;">
                     Completude de l'exercice : {{ $data['completeness']['total'] }}%
                 </div>
                 <div class="bw-progress">
@@ -74,7 +74,7 @@
                     @endforeach
                 </div>
 
-                <div style="font-size: 12px; font-weight: 600; color: var(--olmnp-fg-muted); margin-top: 12px; margin-bottom: 2px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--olmnp-fg-muted); margin-top: 12px; margin-bottom: 2px;">
                     Saisie mensuelle
                 </div>
                 <div class="bw-heatmap">
@@ -91,11 +91,11 @@
 
             {{-- Right: Badges --}}
             <div>
-                <div style="font-size: 12px; font-weight: 600; color: var(--olmnp-fg-muted); margin-bottom: 6px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--olmnp-fg-muted); margin-bottom: 6px;">
                     Derniers badges obtenus
                 </div>
                 @if($data['recentBadges']->isEmpty())
-                    <div style="font-size: 12px; color: var(--olmnp-fg-muted); padding: 8px 0;">
+                    <div style="font-size: 13px; color: var(--olmnp-fg-muted); padding: 8px 0;">
                         Aucun badge obtenu pour le moment.
                     </div>
                 @else
@@ -124,7 +124,7 @@
                         <div class="bw-pbar" style="margin-top: 6px;">
                             <div class="bw-pfill" style="width: {{ $data['nextBadge']['progress']['percentage'] }}%; background: var(--olmnp-accent-solid);"></div>
                         </div>
-                        <div style="font-size: 10px; color: var(--olmnp-fg-muted); margin-top: 2px;">
+                        <div style="font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 2px;">
                             {{ $data['nextBadge']['progress']['current'] }} / {{ $data['nextBadge']['progress']['target'] }}
                         </div>
                     </div>
@@ -134,7 +134,7 @@
                     <strong>{{ $data['totalBadges'] }}</strong> badge(s) obtenu(s)
                     &middot; <strong>{{ $data['yearlyEarned'] }}/{{ $data['yearlyTotal'] }}</strong> badges annuels {{ $data['year'] }}
                     <br>
-                    <a href="/badges" style="color: var(--olmnp-accent-accent); text-decoration: none; font-size: 11px;">Voir tous les badges &rarr;</a>
+                    <a href="/badges" style="color: var(--olmnp-accent-accent); text-decoration: none; font-size: 13px;">Voir tous les badges &rarr;</a>
                 </div>
             </div>
         </div>

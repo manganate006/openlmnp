@@ -7,16 +7,16 @@
         .dp-card > summary::-webkit-details-marker { display: none; }
         .dp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
         .dp-name { font-weight: 600; font-size: 14px; color: var(--olmnp-fg-strong); }
-        .dp-origin { font-size: 12px; color: var(--olmnp-fg-muted); margin-left: 6px; }
-        .dp-facts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--olmnp-fg-muted); margin-top: 6px; }
+        .dp-origin { font-size: 13px; color: var(--olmnp-fg-muted); margin-left: 6px; }
+        .dp-facts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 6px; }
         .dp-facts strong { color: var(--olmnp-fg); font-weight: 600; }
         .dp-body { padding: 0 18px 16px; overflow-x: auto; }
-        .dp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .dp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .dp-table th, .dp-table td { padding: 6px 8px; border-bottom: 1px solid var(--olmnp-border); }
-        .dp-table th { background: var(--olmnp-surface-muted); font-weight: 600; font-size: 11px; text-align: left; }
+        .dp-table th { background: var(--olmnp-surface-muted); font-weight: 600; font-size: 12px; text-align: left; }
         .dp-table .dp-r { text-align: right; font-family: monospace; white-space: nowrap; }
         .dp-table .dp-current { background: var(--olmnp-success-bg); font-weight: 600; }
-        .dp-note { font-size: 11px; color: var(--olmnp-fg-muted); }
+        .dp-note { font-size: 13px; color: var(--olmnp-fg-muted); }
         .dp-empty { background: var(--olmnp-surface); border: 1px solid var(--olmnp-border); border-radius: 12px; padding: 32px; text-align: center; color: var(--olmnp-fg-muted); }
     </style>
 

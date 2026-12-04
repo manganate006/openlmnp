@@ -14,19 +14,19 @@
         .ld-meter-bar.is-full span.is-used { background: var(--olmnp-warning-solid); }
         .ld-meter-text { font-size: 13px; color: var(--olmnp-fg-muted); }
         .ld-meter-text b { color: var(--olmnp-fg); }
-        .ld-muted { color: var(--olmnp-fg-subtle); font-size: 12px; }
+        .ld-muted { color: var(--olmnp-fg-subtle); font-size: 13px; }
 
         .ld-card { border: 1px solid var(--olmnp-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--olmnp-surface); }
         .ld-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
         .ld-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .ld-card-title { font-size: 14px; font-weight: 700; color: var(--olmnp-fg-strong); }
-        .ld-card-siren { font-size: 12px; color: var(--olmnp-fg-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .ld-card-siren { font-size: 13px; color: var(--olmnp-fg-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-        .ld-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .ld-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
         .ld-badge-success { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
         .ld-badge-gray { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); }
 
-        .ld-facts { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--olmnp-fg-muted); margin-bottom: 10px; }
+        .ld-facts { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--olmnp-fg-muted); margin-bottom: 10px; }
         .ld-facts b { display: block; color: var(--olmnp-fg); font-weight: 600; }
 
         .ld-members { list-style: none; margin: 0 0 4px; padding: 0; font-size: 13px; }
@@ -34,9 +34,9 @@
         .ld-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .ld-who-text { display: flex; flex-direction: column; min-width: 0; }
         .ld-who-name { color: var(--olmnp-fg-strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ld-who-mail { color: var(--olmnp-fg-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ld-who-mail { color: var(--olmnp-fg-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ld-avatar { flex: none; width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
-            font-size: 11px; font-weight: 700; background: var(--olmnp-surface-alt); color: var(--olmnp-fg); }
+            font-size: 13px; font-weight: 700; background: var(--olmnp-surface-alt); color: var(--olmnp-fg); }
         .ld-avatar.is-you { background: var(--olmnp-success-bg-strong); color: var(--olmnp-success-fg); }
 
         .ld-actions { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -62,11 +62,11 @@
         .ld-invite { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
         .ld-invite input { flex: 1; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--olmnp-border); background: var(--olmnp-surface); color: var(--olmnp-fg); }
         .ld-invite input:focus-visible { outline: 2px solid var(--olmnp-success-solid); outline-offset: 1px; }
-        .ld-invitations { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; }
+        .ld-invitations { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
         .ld-invitations li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); }
 
         .ld-slot { margin-top: 4px; padding: 12px; border: 1px dashed var(--olmnp-border-strong); border-radius: 10px;
-            display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--olmnp-fg-muted); }
+            display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--olmnp-fg-muted); }
 
         .ld-vide { padding: 24px; text-align: center; color: var(--olmnp-fg-muted); font-size: 13px; }
     </style>

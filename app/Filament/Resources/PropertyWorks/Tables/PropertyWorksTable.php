@@ -25,6 +25,7 @@ class PropertyWorksTable
                     ->searchable()
                     ->limit(50),
                 TextColumn::make('work_date')
+                    ->visibleFrom('sm')
                     ->label('Date')
                     ->date('d/m/Y')
                     ->sortable(),
@@ -33,25 +34,31 @@ class PropertyWorksTable
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('duration_years')
+                    ->visibleFrom('md')
                     ->label('Durée')
                     ->suffix(' ans')
                     ->sortable(),
                 TextColumn::make('annual_depreciation')
+                    ->visibleFrom('md')
                     ->label('Amort./an')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 IconColumn::make('is_dedicated')
+                    ->visibleFrom('lg')
                     ->label('100%')
                     ->boolean(),
                 TextColumn::make('tva_rate')
+                    ->visibleFrom('lg')
                     ->label('TVA')
                     ->formatStateUsing(fn ($state) => $state ? (TvaRate::tryFrom($state)?->label() ?? $state) : '—')
                     ->visible(fn () => Property::where('tva_regime', 'liable')->exists()),
                 TextColumn::make('property.name')
+                    ->visibleFrom('md')
                     ->label('Bien')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('documents_count')
+                    ->visibleFrom('md')
                     ->label('Docs')
                     ->counts('documents')
                     ->icon('heroicon-o-paper-clip')
