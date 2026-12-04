@@ -279,6 +279,32 @@ it('puts every Chart.js canvas in a sized responsive container', function () {
     expect($offenders)->toBe([], "Canvas hors de <div class=\"olmnp-chart\"> :\n".implode("\n", $offenders));
 });
 
+it('keeps every Chart.js internal font size readable on a phone', function () {
+    // Les couleurs de séries Chart.js restent en JS (un canvas ne résout pas les
+    // `var()`), mais rien n'empêche leurs TAILLES de police de suivre la même règle
+    // que le CSS du panel : lisible sur un téléphone. `loan-detail.blade.php` les
+    // avait à 9-10 px (OP #3040, suite de #1251-1256) — portées à 11-12 px.
+    $offenders = [];
+
+    foreach (mobilePanelViews() as $file) {
+        $relative = mobileRelative($file);
+        $source = mobileViewSource($file);
+
+        preg_match_all('/font:\s*\{\s*size:\s*(\d+)/', $source, $matches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+
+        foreach ($matches as $match) {
+            $px = (int) $match[1][0];
+
+            if ($px < 11) {
+                $offset = $match[0][1];
+                $offenders[] = "{$relative}:".(substr_count($source, "\n", 0, $offset) + 1)." ({$px} px)";
+            }
+        }
+    }
+
+    expect($offenders)->toBe([], "Police Chart.js trop petite pour un téléphone :\n".implode("\n", $offenders));
+});
+
 it('serves the shared mobile rules on every panel page', function () {
     $this->actingAs(\App\Models\User::factory()->create());
 
