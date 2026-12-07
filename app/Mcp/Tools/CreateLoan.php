@@ -111,7 +111,7 @@ class CreateLoan extends Tool
             'amount'                 => $schema->number()->description('Capital emprunté en euros')->required(),
             'annual_rate'            => $schema->number()->description('Taux nominal annuel en % (ex : 1.5 pour 1,5 %)')->required(),
             'duration_months'        => $schema->integer()->description('Durée totale en mois (ex : 240 pour 20 ans)')->required(),
-            'start_date'             => $schema->string()->description('Date de la 1ère échéance (Y-m-d)')->required(),
+            'start_date'             => $schema->string()->description('Date d\'effet du prêt, c\'est-à-dire du déblocage des fonds (Y-m-d). La 1re échéance tombe un mois plus tard.')->required(),
             'monthly_payment'        => $schema->number()->description('Mensualité hors assurance en euros. Absent ou 0 = calcul automatique')->nullable(),
             'insurance_type'         => $schema->string()->description('fixed (montant fixe mensuel, défaut) ou variable (taux sur capital restant dû)')->nullable(),
             'insurance_monthly'      => $schema->number()->description('Montant mensuel de l\'assurance en euros, si insurance_type=fixed')->nullable(),
