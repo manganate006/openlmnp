@@ -4,6 +4,15 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Serveur MCP en HTTP** : les réponses de `/mcp` portent désormais un `Content-Length`. Le
+  serveur de l'image Docker n'en envoyait pas, et la fin de chaque réponse n'était signalée que
+  par la fermeture de la connexion. C'est valide en HTTP/1.1, mais c'est le cas que les clients
+  HTTP gèrent le moins bien, et il pouvait expliquer le rejet de la réponse à `initialize` par
+  `mcp-remote` lancé depuis Claude Desktop (« Invalid character in chunk size », #28). Les flux
+  SSE ne changent pas.
+
 ## [2.4.0] - 2026-12-04
 
 ### Ajouté

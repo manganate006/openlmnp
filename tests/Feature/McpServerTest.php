@@ -92,6 +92,44 @@ it('announces the application version from version.json in initialize', function
         ->assertJsonPath('result.serverInfo.version', $expected);
 });
 
+// === DÉLIMITATION DES RÉPONSES (issue #28) ===
+
+it('delimits the initialize response with an exact Content-Length', function () {
+    $response = $this->withToken($this->token->plainTextToken)
+        ->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'initialize',
+            'params' => [
+                'protocolVersion' => '2025-11-25',
+                'capabilities' => [],
+                'clientInfo' => ['name' => 'test', 'version' => '1.0'],
+            ],
+        ])
+        ->assertOk();
+
+    expect($response->headers->get('Content-Length'))->toBe((string) strlen($response->getContent()))
+        ->and($response->headers->has('Transfer-Encoding'))->toBeFalse();
+});
+
+it('sends Content-Length 0 on the empty 202 of notifications/initialized', function () {
+    $this->withToken($this->token->plainTextToken)
+        ->postJson('/mcp', ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'])
+        ->assertStatus(202)
+        ->assertHeader('Content-Length', '0');
+});
+
+it('delimits error responses too', function () {
+    $response = $this->postJson('/mcp', [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'initialize',
+        'params' => [],
+    ])->assertUnauthorized();
+
+    expect($response->headers->get('Content-Length'))->toBe((string) strlen($response->getContent()));
+});
+
 // === DATA ISOLATION ===
 
 it('prevents user A from seeing user B properties via MCP', function () {

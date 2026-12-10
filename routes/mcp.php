@@ -4,6 +4,7 @@ use Laravel\Mcp\Facades\Mcp;
 
 Mcp::web('/mcp', \App\Mcp\OpenLmnpServer::class)
     ->middleware([
+        \App\Http\Middleware\McpContentLength::class, // en premier : couvre aussi les 401/403/404
         \App\Http\Middleware\DemoTokenQuery::class, // requête sans Authorization → jeton démo (avant auth)
         'auth:sanctum',
         \App\Http\Middleware\McpGuard::class,
