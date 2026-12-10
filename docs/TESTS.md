@@ -51,7 +51,7 @@ vendor/bin/pest --filter="Vault"
 | API de provisioning | 11 | Jeton requis (404/401), création idempotente, suspension idempotente (réponse uniforme) |
 | Inscription (RegistrationGate) | 8 | Mode auto (fermée après le premier compte), démo exclue, true/false |
 | Commande reset-password | 4 | Lien de réinitialisation, --password, validations |
-| Télémétrie instances (opt-out) | 4 | Check-in anonyme, désactivable, silencieux sur erreur |
+| Télémétrie instances (opt-out) | 12 | Check-in anonyme, désactivable (compteurs compris), silencieux sur erreur ; compteurs d'usage agrégés sans donnée personnelle, comptes démo exclus, table absente tolérée |
 | Page politique de confidentialité | 4 | Rendu et accessibilité de la page légale |
 | En-têtes de sécurité (F8) | 1 | X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy |
 | Coffre-fort — chiffrement | 24 | Aller-retour octet pour octet, altération et troncature détectées, mauvaise phrase de passe refusée, changement de phrase sans réécriture des fichiers, flux sans charge mémoire |

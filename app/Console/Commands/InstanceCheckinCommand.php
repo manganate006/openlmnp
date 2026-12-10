@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Setting;
+use App\Services\InstanceUsageService;
 use App\Services\SecurityAdvisoryService;
 use App\Services\UpdateService;
 use Illuminate\Console\Command;
@@ -13,8 +14,10 @@ use Illuminate\Support\Str;
  * Check-in anonyme d'instance (télémétrie opt-out).
  *
  * Envoie au projet un identifiant aléatoire stable + la version de l'app afin de
- * compter les instances auto-hébergées. Ne transmet AUCUNE donnée comptable,
- * personnelle ou fiscale. Entièrement désactivable via TELEMETRY_ENABLED=false.
+ * compter les instances auto-hébergées, et des compteurs d'usage agrégés de
+ * l'instance (clé `usage`, voir InstanceUsageService : nombres seulement, comptes
+ * de démonstration exclus). Ne transmet AUCUNE donnée comptable, personnelle ou
+ * fiscale. Entièrement désactivable via TELEMETRY_ENABLED=false, compteurs compris.
  *
  * La réponse peut porter des avis de sécurité (clé `advisories`), affichés ensuite aux
  * administrateurs par un bandeau du panel : voir SecurityAdvisoryService. Sans
@@ -24,7 +27,7 @@ class InstanceCheckinCommand extends Command
 {
     protected $signature = 'app:instance-checkin';
 
-    protected $description = 'Envoie un check-in anonyme (UUID + version) pour compter les instances. Désactivable via TELEMETRY_ENABLED=false.';
+    protected $description = 'Envoie un check-in anonyme (UUID + version + compteurs d\'usage agrégés, sans donnée personnelle ni comptable) pour compter les instances. Désactivable via TELEMETRY_ENABLED=false.';
 
     public function handle(): int
     {
@@ -42,11 +45,20 @@ class InstanceCheckinCommand extends Command
         }
 
         try {
-            $response = Http::timeout(5)->asJson()->post($url, [
+            $payload = [
                 'instance_id' => $this->instanceId(),
                 'version' => (new UpdateService())->getCurrentVersion(),
                 'install_type' => config('services.telemetry.install_type'),
-            ]);
+            ];
+
+            // Compteurs facultatifs : un relevé vide (toutes les requêtes en échec)
+            // n'est pas envoyé, le check-in part quand même.
+            $usage = app(InstanceUsageService::class)->collect();
+            if ($usage !== []) {
+                $payload['usage'] = $usage;
+            }
+
+            $response = Http::timeout(5)->asJson()->post($url, $payload);
             $this->info('Check-in envoyé.');
 
             // Réponse en erreur ou illisible : on garde les avis déjà connus.

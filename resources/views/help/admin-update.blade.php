@@ -22,7 +22,7 @@
     <h3>Avis de sécurité</h3>
     <p>Quand le projet publie un avis de sécurité qui concerne votre version, un bandeau rouge ou ambre s'affiche en haut de chaque page, pour les administrateurs seulement. Il indique la version qui corrige le problème et, le cas échéant, un lien « Lire l'avis ».</p>
     <p>Le bandeau ne se ferme pas : il disparaît de lui-même une fois OpenLMNP mis à jour vers la version indiquée (avec Docker, récupérez la nouvelle image puis recréez le conteneur).</p>
-    <p>Ces avis arrivent avec le check-in quotidien de télémétrie anonyme. Si la télémétrie est désactivée (<strong>TELEMETRY_ENABLED=false</strong>), aucun avis n'est reçu : surveillez alors les publications de sécurité du dépôt GitHub.</p>
+    <p>Ces avis arrivent avec le check-in quotidien de télémétrie anonyme (un identifiant aléatoire, la version et des compteurs d'usage agrégés, sans montant, nom ni adresse : le détail est dans la documentation d'installation, section « Télémétrie anonyme »). Si la télémétrie est désactivée (<strong>TELEMETRY_ENABLED=false</strong>), aucun avis n'est reçu : surveillez alors les publications de sécurité du dépôt GitHub.</p>
 
     <div class="ctx-warning">
         <strong>Important :</strong> Un backup automatique est créé avant chaque mise à jour. Vos données (base SQLite, fichiers uploadés) ne sont jamais écrasées.
