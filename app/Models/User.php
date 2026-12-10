@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\AccountKind;
 use App\Enums\NavMode;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use SensitiveParameter;
 
 // ⚠️ UNION des deux côtés à chaque fusion : une colonne oubliée ici est ignorée
 // EN SILENCE par update(), sans erreur ni test rouge. Treize champs communs,
@@ -32,9 +35,14 @@ use Laravel\Sanctum\HasApiTokens;
 // (promotion au paiement) — jamais par un `update()` de formulaire, sans quoi
 // n'importe qui pourrait s'auto-déclarer « membre » (quota 0 mais aussi hors
 // statistiques d'abonnés) ou, pire, un compte membre s'auto-promouvoir `standard`.
+// ⚠️ `app_authentication_secret`/`app_authentication_recovery_codes` suivent le MÊME
+// principe que `is_admin`/`is_linked_dossier` : VOLONTAIREMENT ABSENTS de cette liste,
+// posés UNIQUEMENT par les méthodes du contrat `HasAppAuthentication`/
+// `HasAppAuthenticationRecovery` ci-dessous (appelées par les actions Filament
+// elles-mêmes, jamais par un `update()` de formulaire).
 #[Fillable(['name', 'email', 'password', 'siren', 'is_indivision', 'co_owners', 'loan_fees_spread_from', 'is_admin', 'linked_dossier_quota', 'nav_mode', 'timezone', 'onboarding_dismissed_at', 'whats_new_dismissed_version', 'mcp_enabled', 'is_demo', 'demo_expires_at', 'feedback_prompted_at', 'feedback_answered_at', 'demo_reminders_seen', 'demo_seed', 'demo_email', 'demo_email_consent_at', 'demo_newsletter_at', 'demo_extended_at', 'demo_claim_token', 'demo_promoted_at', 'demo_seed_choice', 'demo_upsell_prompted_at', 'ai_api_key', 'ai_consented_at', 'ai_data_access', 'ai_model_documents', 'ai_model_chat'])]
-#[Hidden(['password', 'remember_token', 'ai_api_key'])]
-class User extends Authenticatable implements FilamentUser
+#[Hidden(['password', 'remember_token', 'ai_api_key', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -90,6 +98,50 @@ class User extends Authenticatable implements FilamentUser
     {
         return (bool) $this->is_demo
             || ($this->email !== null && $this->email === config('demo.email'));
+    }
+
+    /**
+     * Double authentification par application (OP #1180) — contrats
+     * `Filament\Auth\MultiFactor\App\Contracts\{HasAppAuthentication,HasAppAuthenticationRecovery}`.
+     *
+     * Colonnes posées UNIQUEMENT par ces quatre méthodes (jamais par un `update()` de
+     * formulaire — ni l'une ni l'autre ne figurent dans `#[Fillable]`), appelées par les
+     * actions Filament natives (`SetUpAppAuthenticationAction`, `DisableAppAuthenticationAction`,
+     * `RegenerateAppAuthenticationRecoveryCodesAction`). `saveAppAuthenticationSecret()` écrit
+     * directement l'attribut puis `save()` : l'assignation directe contourne le mass-assignment
+     * guard, ce `#[Fillable]` ne regarde que `fill()`/`create()`/`update()`.
+     */
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $secret): void
+    {
+        $this->app_authentication_secret = $secret;
+        $this->save();
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return array<string> | null
+     */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /**
+     * @param  array<string> | null  $codes
+     */
+    public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $codes): void
+    {
+        $this->app_authentication_recovery_codes = $codes;
+        $this->save();
     }
 
     public function documentVault(): HasOne
@@ -206,6 +258,11 @@ class User extends Authenticatable implements FilamentUser
             'ai_api_key' => 'encrypted',
             'ai_consented_at' => 'datetime',
             'ai_data_access' => 'boolean',
+            // Secret TOTP : chiffré au repos par APP_KEY, même patron que `ai_api_key`
+            // (OP #1180). Les codes de récupération sont déjà hachés un par un par
+            // Filament avant l'écriture (`Hash::make()`) : un simple `array` suffit.
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'array',
         ];
     }
 

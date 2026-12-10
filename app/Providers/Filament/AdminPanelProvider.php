@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Livewire\NavModeToggle;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -78,6 +79,20 @@ class AdminPanelProvider extends PanelProvider
 
         return $panel
             ->profile(\App\Filament\Pages\EditProfile::class)
+            // Double authentification (OP #1180) — app TOTP + codes de récupération,
+            // fournis nativement par Filament 5 (aucune dépendance composer à ajouter :
+            // `pragmarx/google2fa(-qrcode)` et `chillerlan/php-qrcode` sont déjà requis
+            // par `filament/panels`). `isRequired: false` (3ᵉ argument, défaut) : chaque
+            // utilisateur l'active ou non depuis son profil — rien n'est imposé.
+            // Le bloc de gestion s'affiche de lui-même sur /profile (Filament\Auth\Pages\
+            // EditProfile::content(), jamais surchargée côté app) ; masqué pour un compte
+            // démo ou un dossier lié dans App\Filament\Pages\EditProfile (identité du
+            // PRINCIPAL uniquement — un dossier n'est jamais connecté par mot de passe).
+            // N'affecte ni les jetons MCP (Sanctum, hors du guard de session de ce panel)
+            // ni l'API de provisioning (son propre jeton `PROVISION_TOKEN`).
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ])
             /*
              * Aller-retour OAuth « Se connecter avec OpenRouter ».
              *
