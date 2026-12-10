@@ -201,6 +201,9 @@ de saisir le loyer douze fois.
   facultative sont gardées sur la recette, pour mémoire seulement : aucun calcul ne les lit. Une
   régularisation annuelle de charges se saisit comme une recette supplémentaire de l'année où elle
   est appelée. Le dépôt de garantie n'est pas une recette, sauf la part définitivement conservée
+- **Rappel de révision IRL** : un mois avant comme un mois après la date anniversaire du bail,
+  un bandeau d'alerte invite à vérifier l'indice de référence des loyers. Rien n'est calculé ni
+  relevé automatiquement, aucun appel réseau : c'est un simple rappel
 - **MCP** : outil `list_leases`, et `list_incomes` se filtre par bail ou par source
 
 ## Charges et pièces justificatives

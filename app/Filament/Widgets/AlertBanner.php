@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Leases\LeaseResource;
 use App\Filament\Resources\Properties\PropertyResource;
 use App\Models\Property;
 use Filament\Widgets\Widget;
@@ -59,6 +60,17 @@ class AlertBanner extends Widget
                     'message' => "DPE bientôt expiré — {$property->name}",
                     'url' => PropertyResource::getUrl('edit', ['record' => $property]),
                 ];
+            }
+
+            // Révision IRL (OP 1178) : un rappel, jamais un calcul — l'utilisateur
+            // relève lui-même l'indice applicable.
+            foreach ($property->leases as $lease) {
+                if ($lease->irlReviewDueSoon()) {
+                    $alerts[] = [
+                        'message' => "Révision IRL à prévoir — bail de {$lease->tenant_name}",
+                        'url' => LeaseResource::getUrl('edit', ['record' => $lease]),
+                    ];
+                }
             }
         }
 

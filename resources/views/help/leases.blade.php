@@ -26,6 +26,9 @@
     <h3>Encaissement</h3>
     <p>Un loyer compte à la date de son échéance. Le jour où l'argent arrive se note sur la recette, dans <strong>Encaissé le</strong> : pour mémoire, aucun calcul ne le lit.</p>
 
+    <h3>Révision du loyer (IRL)</h3>
+    <p>Un bandeau d'alerte signale, un mois avant comme un mois après la date anniversaire du bail, qu'une révision du loyer selon l'indice de référence des loyers (IRL) peut être demandée. OpenLMNP ne relève ni ne calcule l'indice : c'est un simple rappel, à vous de consulter l'indice applicable (INSEE) et de mettre à jour le <strong>Loyer hors charges</strong> du bail si vous révisez.</p>
+
     <div class="ctx-tip">
         <strong>Astuce :</strong> le bail signé, l'état des lieux et l'attestation d'assurance du locataire se joignent au bail lui-même, dans ses <strong>Pièces justificatives</strong>.
     </div>
