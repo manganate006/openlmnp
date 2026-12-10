@@ -67,7 +67,7 @@ class LoanForm
                                     ->label('Date de début')
                                     ->required()
                                     ->displayFormat('d/m/Y')
-                                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Date de la 1ère échéance'),
+                                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Date d\'effet du prêt (déblocage des fonds). La 1re échéance tombe un mois plus tard.'),
                             ]),
                             TextInput::make('monthly_payment')
                                 ->label('Mensualité (hors assurance)')

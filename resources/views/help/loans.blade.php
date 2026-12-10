@@ -7,6 +7,7 @@
         <li data-icon="&#x1F4B5;"><strong>Capital emprunté</strong> &mdash; Montant total du prêt</li>
         <li data-icon="&#x1F4C8;"><strong>Taux d'intérêt</strong> &mdash; Taux nominal annuel</li>
         <li data-icon="&#x1F4C5;"><strong>Durée</strong> &mdash; Nombre de mois du prêt</li>
+        <li data-icon="&#x1F5D3;"><strong>Date de début</strong> &mdash; Date d'effet du prêt (déblocage des fonds) : la 1re échéance tombe un mois plus tard. Sur le tableau de votre banque, reculez d'un mois la date de la 1re échéance</li>
         <li data-icon="&#x1F6E1;"><strong>Assurance</strong> &mdash; Montant mensuel de l'assurance emprunteur</li>
     </ul>
 

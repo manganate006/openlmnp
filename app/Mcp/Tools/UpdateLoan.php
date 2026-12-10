@@ -125,7 +125,7 @@ class UpdateLoan extends Tool
             'amount'                 => $schema->number()->description('Capital emprunté en euros')->nullable(),
             'annual_rate'            => $schema->number()->description('Taux nominal annuel en %')->nullable(),
             'duration_months'        => $schema->integer()->description('Durée totale en mois')->nullable(),
-            'start_date'             => $schema->string()->description('Date de la 1ère échéance (Y-m-d)')->nullable(),
+            'start_date'             => $schema->string()->description('Date d\'effet du prêt, c\'est-à-dire du déblocage des fonds (Y-m-d). La 1re échéance tombe un mois plus tard.')->nullable(),
             'monthly_payment'        => $schema->number()->description('Mensualité hors assurance en euros (0 = calcul automatique)')->nullable(),
             'insurance_type'         => $schema->string()->description('fixed ou variable')->nullable(),
             'insurance_monthly'      => $schema->number()->description('Montant mensuel de l\'assurance en euros, si insurance_type=fixed')->nullable(),
