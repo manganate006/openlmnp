@@ -203,7 +203,7 @@
                         todayLine: {
                             type: 'line', xMin: todayIdx, xMax: todayIdx,
                             borderColor: '#ef4444', borderWidth: 2, borderDash: [5, 3],
-                            label: { display: true, content: "Aujourd'hui", position: 'start', font: { size: 10 }, backgroundColor: '#ef4444', color: '#fff' }
+                            label: { display: true, content: "Aujourd'hui", position: 'start', font: { size: 12 }, backgroundColor: '#ef4444', color: '#fff' }
                         }
                     }
                 } : {};
@@ -225,8 +225,8 @@
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
-                        scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } }, x: { ticks: { font: { size: 9 }, maxRotation: 45 } } }
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
+                        scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 12 } } }, x: { ticks: { font: { size: 11 }, maxRotation: 45 } } }
                     }
                 });
 
@@ -247,8 +247,8 @@
                         }]
                     },
                     options: {
-                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
-                        scales: { x: { stacked: true, ticks: { font: { size: 9 }, maxRotation: 45 } }, y: { stacked: true, ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } } }
+                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ' : ' + fmtEur(c.raw) } }, annotation: todayAnnotation },
+                        scales: { x: { stacked: true, ticks: { font: { size: 11 }, maxRotation: 45 } }, y: { stacked: true, ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 12 } } } }
                     }
                 });
 
@@ -264,8 +264,8 @@
                         }]
                     },
                     options: {
-                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => fmtEur(c.raw) } }, annotation: todayAnnotation },
-                        scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 10 } } }, x: { ticks: { font: { size: 9 }, maxRotation: 45 } } }
+                        responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, tooltip: { callbacks: { label: (c) => fmtEur(c.raw) } }, annotation: todayAnnotation },
+                        scales: { y: { ticks: { callback: (v) => Math.round(v/1000) + 'k €', font: { size: 12 } } }, x: { ticks: { font: { size: 11 }, maxRotation: 45 } } }
                     }
                 });
 
@@ -278,7 +278,7 @@
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: (c) => c.label + ' : ' + fmtEur(c.raw / 100) } } }
+                        plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, tooltip: { callbacks: { label: (c) => c.label + ' : ' + fmtEur(c.raw / 100) } } }
                     }
                 });
             });
