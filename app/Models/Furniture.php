@@ -77,6 +77,9 @@ class Furniture extends Model
             if ($furniture->amount > 0 && $furniture->duration_years > 0) {
                 $furniture->computeAnnualDepreciation();
             }
+
+            // Colonne NOT NULL : sans durée, la dotation vaut 0 plutôt qu'une erreur SQL.
+            $furniture->annual_depreciation ??= 0;
         });
     }
 

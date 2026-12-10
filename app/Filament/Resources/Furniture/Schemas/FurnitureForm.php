@@ -107,6 +107,12 @@ class FurnitureForm
                     ->suffix('ans')
                     ->required()
                     ->numeric()
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(50)
+                    ->validationMessages([
+                        'min' => 'Un meuble amorti l\'est sur 1 an au moins. Pour déduire en une fois un achat de moins de 600 € TTC, enregistrez-le plutôt dans Dépenses.',
+                    ])
                     ->default(5)
                     ->live(onBlur: true)
                     ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Durées usuelles : Literie, linge, petits meubles → 5 ans · TV, réfrigérateur, lave-vaisselle → 7 ans · Cuisine équipée, climatisation, jacuzzi, bac à douche → 10 ans · Mobilier d\'occasion → 3 ans. En cas de contrôle, ces durées doivent refléter la durée réelle d\'utilisation.'),
