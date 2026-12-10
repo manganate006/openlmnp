@@ -6,6 +6,7 @@ use App\Enums\TvaRate;
 use App\Models\Expense;
 use App\Models\Furniture;
 use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Loan;
 use App\Models\Property;
 use App\Models\PropertyComponent;
@@ -82,6 +83,8 @@ final class Normalizer
             'loan_schedule' => $this->loanValues($property),
             'bank_statement' => $this->statementValues(),
             'income_statement' => $this->earningsValues($property),
+            'lease' => $this->leaseValues($property),
+            'rent_receipt' => $this->rentReceiptValues($property),
             'liasse_2033' => $this->liasseValues((array) ($payload['carryforwards'] ?? [])),
             default => $this->expenseValues($type, $property),
         };
@@ -673,6 +676,96 @@ final class Normalizer
                 number_format($taxe / 100, 2, ',', ' '),
             );
         }
+    }
+
+    // =========================================================================
+    // Bail et quittance (OP 1176, discussion #15)
+    // =========================================================================
+
+    /**
+     * En-tête d'un bail : les mêmes champs que `LeaseForm`, mais sans sa validation de
+     * chevauchement (hors de portée du Normalizer, qui ne lit jamais la base) — c'est
+     * `Lease::assertValid()` qui reste le dernier rempart à `apply()`.
+     */
+    private function leaseValues(Property $property): array
+    {
+        return [
+            'property_id'    => $property->id,
+            'tenant_name'    => $this->text('tenant_name', 'tenant_name'),
+            'start_date'     => $this->date('lease_start_date', 'start_date'),
+            'end_date'       => $this->date('lease_end_date', 'end_date'),
+            'rent_amount'    => $this->amount('rent_amount', 'rent_amount'),
+            // `?? 0` : un bail sans charges distinctes est le cas le plus courant, et
+            // c'est aussi le défaut du formulaire de saisie manuelle (`LeaseForm`).
+            'charges_amount' => $this->amount('charges_amount', 'charges_amount') ?? 0,
+            'charges_mode'   => $this->chargesMode('charges_mode'),
+            'due_day'        => $this->dueDay('due_day'),
+        ];
+    }
+
+    /** `"provisions"` par défaut, comme le formulaire de saisie manuelle du bail. */
+    private function chargesMode(string $name): string
+    {
+        $raw = $this->raw($name);
+
+        if ($raw === null) {
+            return Lease::CHARGES_PROVISIONS;
+        }
+
+        $this->carry($name, 'charges_mode');
+
+        return $this->matches(mb_strtolower($raw), ['forfait', 'flat', 'fixe'])
+            ? Lease::CHARGES_FLAT
+            : Lease::CHARGES_PROVISIONS;
+    }
+
+    /**
+     * Jour d'échéance ramené à 1 si absent ou hors de 1-31, comme le défaut du
+     * formulaire de saisie manuelle — jamais une valeur lue hors de cette plage, qui
+     * ferait échouer `Lease::assertValid()` sans que l'utilisateur sache pourquoi.
+     */
+    private function dueDay(string $name): int
+    {
+        $value = $this->integer($name, 'due_day');
+
+        if ($value === null) {
+            return 1;
+        }
+
+        if ($value < 1 || $value > 31) {
+            $this->warnings[] = "Jour d'échéance du bail non reconnu ({$value}) : ramené au 1er, à vérifier.";
+            $this->confidences['due_day'] = self::CORRECTED_CONFIDENCE;
+
+            return 1;
+        }
+
+        return $value;
+    }
+
+    /**
+     * En-tête d'une quittance : une recette de bail, jamais déduite du bail lui-même
+     * (le rattachement au bail actif se fait APRÈS la normalisation, dans
+     * `DocumentAnalysisService`, qui seul interroge la base).
+     *
+     * ⚠️ `rent_amount` reste `null` si illisible — jamais une base amortissable de
+     * 0 € qui masquerait une lecture manquée. `charges_amount` défaut à 0, comme pour
+     * un bail : l'absence de mention de charges est le cas le plus courant.
+     */
+    private function rentReceiptValues(Property $property): array
+    {
+        $rent = $this->amount('rent_amount', 'rent_amount');
+        $charges = $this->amount('charges_amount', 'charges_amount') ?? 0;
+
+        return [
+            'property_id'    => $property->id,
+            'income_date'    => $this->date('receipt_date', 'income_date'),
+            'paid_date'      => $this->date('payment_date', 'paid_date'),
+            'amount'         => $rent === null ? null : (int) bcadd((string) $rent, (string) $charges, 0),
+            'charges_amount' => $charges,
+            'tva_rate'       => $property->defaultIncomeTvaRate(),
+            'source'         => Income::SOURCE_LEASE_RENT,
+            'guest_name'     => $this->text('tenant_name', 'guest_name'),
+        ];
     }
 
     /**

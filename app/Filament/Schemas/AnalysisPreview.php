@@ -7,6 +7,7 @@ use App\Filament\Resources\Furniture\Schemas\FurnitureForm;
 use App\Filament\Resources\PropertyWorks\Schemas\PropertyWorkForm;
 use App\Enums\TvaRate;
 use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Loan;
 use App\Services\Ai\Analysis\AnalysisResult;
 use Filament\Forms\Components\DatePicker;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 /**
@@ -80,6 +82,11 @@ class AnalysisPreview
             // ce chemin. Ses lignes vivent dans le tableau Blade, pas dans le schéma.
             'statement' => static::statementFields(),
             'earnings' => static::earningsFields($analysis),
+            // ⚠️ `lease` et `income` (quittance) DOIVENT avoir leur branche, pour la
+            // même raison que `statement` ci-dessus : sans elle, le cas par défaut
+            // casse en silence à la confirmation (piège déjà rencontré, OP 1176).
+            'lease' => static::leaseFields(),
+            'income' => static::rentReceiptFields(),
             default => ExpenseForm::fields(),
         };
     }
@@ -268,6 +275,125 @@ class AnalysisPreview
                     ->displayFormat('d/m/Y')
                     ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Laissez vide pour reprendre la date d\'effet de l\'emprunt.'),
             ]),
+        ];
+    }
+
+    /**
+     * En-tête d'un bail (OP 1176). Dédié plutôt que réutilisé de `LeaseForm` : celui-ci
+     * répartit ses champs sur deux Sections visuelles propres à l'écran de saisie, et
+     * la validation de chevauchement y est câblée au `Get` du formulaire complet — la
+     * relecture n'a besoin que des champs, `Lease::assertValid()` reste le dernier
+     * rempart à `apply()`, même parti que `loanFields()` ci-dessus pour `LoanForm`.
+     *
+     * @return array<int, Component>
+     */
+    private static function leaseFields(): array
+    {
+        return [
+            TextInput::make('tenant_name')
+                ->label('Locataire')
+                ->required()
+                ->maxLength(255),
+            Grid::make(2)->schema([
+                DatePicker::make('start_date')
+                    ->label('Début du bail')
+                    ->required()
+                    ->displayFormat('d/m/Y'),
+                DatePicker::make('end_date')
+                    ->label('Fin du bail')
+                    ->displayFormat('d/m/Y')
+                    ->helperText('Laissez vide tant que le bail court.'),
+            ]),
+            Grid::make(3)->schema([
+                TextInput::make('rent_amount')
+                    ->label('Loyer hors charges')
+                    ->suffix('€')
+                    ->required()
+                    ->numeric()
+                    ->step(0.01)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
+                    ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
+                TextInput::make('charges_amount')
+                    ->label('Charges')
+                    ->suffix('€')
+                    ->numeric()
+                    ->step(0.01)
+                    ->default(0)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : '0')
+                    ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
+                Select::make('charges_mode')
+                    ->label('Charges')
+                    ->options(Lease::chargesModeLabels())
+                    ->default(Lease::CHARGES_PROVISIONS)
+                    ->required()
+                    ->selectablePlaceholder(false),
+            ]),
+            TextInput::make('due_day')
+                ->label('Jour d\'échéance')
+                ->required()
+                ->integer()
+                ->minValue(1)
+                ->maxValue(31)
+                ->default(1)
+                ->helperText('Chaque loyer généré depuis ce bail sera daté de ce jour.'),
+        ];
+    }
+
+    /**
+     * En-tête d'une quittance (OP 1176) : une recette de location à l'année, rattachée
+     * au bail actif sur le bien à cette date si `DocumentAnalysisService` en a trouvé
+     * un — `lease_id` reste modifiable, pour une quittance sans bail saisi dans l'app.
+     *
+     * @return array<int, Component>
+     */
+    private static function rentReceiptFields(): array
+    {
+        return [
+            Select::make('lease_id')
+                ->label('Bail')
+                ->options(fn (Get $get) => Lease::withoutGlobalScopes()
+                    ->where('property_id', $get('property_id'))
+                    ->orderByDesc('start_date')
+                    ->get()
+                    ->mapWithKeys(fn (Lease $lease) => [
+                        $lease->id => $lease->tenant_name . ' — depuis le ' . $lease->start_date->format('d/m/Y'),
+                    ])
+                    ->all())
+                ->searchable()
+                ->native(false)
+                ->helperText('Rattaché automatiquement au bail actif sur ce bien à cette date, s\'il y en a un. Laissez vide pour une recette sans bail.'),
+            Grid::make(2)->schema([
+                DatePicker::make('income_date')
+                    ->label('Date du loyer')
+                    ->required()
+                    ->displayFormat('d/m/Y'),
+                DatePicker::make('paid_date')
+                    ->label('Encaissé le')
+                    ->displayFormat('d/m/Y'),
+            ]),
+            Grid::make(2)->schema([
+                TextInput::make('amount')
+                    ->label('Montant perçu')
+                    ->suffix('€')
+                    ->required()
+                    ->numeric()
+                    ->step(0.01)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
+                    ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
+                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Loyer et charges, ce que le locataire a versé : c\'est la recette imposable.'),
+                TextInput::make('charges_amount')
+                    ->label('Dont charges')
+                    ->suffix('€')
+                    ->numeric()
+                    ->step(0.01)
+                    ->default(0)
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : '0')
+                    ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
+            ]),
+            TextInput::make('guest_name')
+                ->label('Locataire'),
+            Hidden::make('source')
+                ->default(Income::SOURCE_LEASE_RENT),
         ];
     }
 }

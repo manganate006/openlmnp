@@ -490,6 +490,8 @@ class ImportDocument extends Page implements HasForms
             'loan_schedule' => 'Tableau d\'amortissement',
             'bank_statement' => 'Relevé bancaire',
             'income_statement' => 'Relevé annuel de plateforme',
+            'lease' => 'Bail de location',
+            'rent_receipt' => 'Quittance de loyer',
         ];
     }
 

@@ -1,0 +1,16 @@
+{
+  "document_type": "lease",
+  "confidence": 0.91,
+  "fields": [
+    { "name": "tenant_name", "value": "Camille Martin", "confidence": 0.96, "evidence": "ENTRE LES SOUSSIGNÉS ... ET Camille Martin, ci-après « le locataire »" },
+    { "name": "lease_start_date", "value": "2026-01-01", "confidence": 0.94, "evidence": "Le présent contrat prend effet le 01/01/2026" },
+    { "name": "rent_amount", "value": "650.00", "confidence": 0.95, "evidence": "Loyer mensuel hors charges : 650,00 €" },
+    { "name": "charges_amount", "value": "50.00", "confidence": 0.9, "evidence": "Provision sur charges : 50,00 € par mois" },
+    { "name": "charges_mode", "value": "provisions", "confidence": 0.85, "evidence": "provisions sur charges, régularisables annuellement" },
+    { "name": "due_day", "value": "5", "confidence": 0.9, "evidence": "Le loyer est payable le 5 de chaque mois" },
+    { "name": "address_on_document", "value": "12 rue des Lilas, 69003 Lyon", "confidence": 0.9, "evidence": "sis 12 rue des Lilas, 69003 Lyon" }
+  ],
+  "items": [],
+  "schedule": [],
+  "lines": []
+}

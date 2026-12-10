@@ -1,0 +1,14 @@
+{
+  "document_type": "rent_receipt",
+  "confidence": 0.9,
+  "fields": [
+    { "name": "tenant_name", "value": "Camille Martin", "confidence": 0.95, "evidence": "Reçu de Camille Martin" },
+    { "name": "receipt_date", "value": "2026-03-05", "confidence": 0.92, "evidence": "au titre du loyer de mars 2026" },
+    { "name": "payment_date", "value": "2026-03-03", "confidence": 0.85, "evidence": "réglé le 03/03/2026" },
+    { "name": "rent_amount", "value": "650.00", "confidence": 0.95, "evidence": "Loyer : 650,00 €" },
+    { "name": "charges_amount", "value": "50.00", "confidence": 0.9, "evidence": "Provision sur charges : 50,00 €" }
+  ],
+  "items": [],
+  "schedule": [],
+  "lines": []
+}

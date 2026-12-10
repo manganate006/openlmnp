@@ -4,6 +4,8 @@ use App\Models\AiUsageLog;
 use App\Models\Document;
 use App\Models\Expense;
 use App\Models\Furniture;
+use App\Models\Income;
+use App\Models\Lease;
 use App\Models\Loan;
 use App\Models\Property;
 use App\Models\User;
@@ -1162,4 +1164,97 @@ it('rend un emprunt rechargé depuis la base sur les deux branches de createLoan
         ->and($loanAvecEcheances->fees_amount)->toBe(0)
         ->and($loanAvecEcheances->fees_paid_on)->toBeNull()
         ->and($loanAvecEcheances->schedule_source)->toBe(Loan::SCHEDULE_IMPORTED);
+});
+
+// =============================================================================
+// Bail et quittance (OP 1176, discussion #15)
+// =============================================================================
+
+it('extrait un bail et le propose sans rien créer', function () {
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('bail')))]);
+
+    $result = $this->service->analyze(deposerPdf($this->user, 'bail.pdf'), $this->property);
+
+    expect($result->documentType)->toBe('lease')
+        ->and($result->entity())->toBe('lease')
+        ->and($result->values['tenant_name'])->toBe('Camille Martin')
+        ->and($result->values['start_date'])->toBe('2026-01-01')
+        ->and($result->values['rent_amount'])->toBe(65000)
+        ->and($result->values['charges_amount'])->toBe(5000)
+        ->and($result->values['due_day'])->toBe(5)
+        ->and(Lease::count())->toBe(0);
+});
+
+it('crée le bail validé par l\'utilisateur', function () {
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('bail')))]);
+
+    $chemin = deposerPdf($this->user, 'bail.pdf');
+    $result = $this->service->analyze($chemin, $this->property)->withFile($chemin, 'bail.pdf');
+
+    $lease = $this->service->apply($result, $result->values, $this->user);
+
+    expect($lease)->toBeInstanceOf(Lease::class)
+        ->and($lease->tenant_name)->toBe('Camille Martin')
+        ->and($lease->rent_amount)->toBe(65000)
+        ->and($lease->charges_amount)->toBe(5000)
+        ->and($lease->charges_mode)->toBe(Lease::CHARGES_PROVISIONS)
+        ->and($lease->due_day)->toBe(5)
+        // Le bail porte lui aussi son justificatif, comme toute autre entité importée.
+        ->and(Document::where('documentable_id', $lease->id)->exists())->toBeTrue();
+});
+
+it('rattache une quittance au bail actif sur le bien à sa date', function () {
+    $lease = Lease::create([
+        'property_id' => $this->property->id,
+        'tenant_name' => 'Camille Martin',
+        'start_date' => '2026-01-01',
+        'rent_amount' => 65000,
+        'charges_amount' => 5000,
+        'charges_mode' => Lease::CHARGES_PROVISIONS,
+        'due_day' => 5,
+    ]);
+
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('quittance')))]);
+
+    $result = $this->service->analyze(deposerPdf($this->user, 'quittance.pdf'), $this->property);
+
+    expect($result->entity())->toBe('income')
+        ->and($result->values['lease_id'])->toBe($lease->id)
+        ->and($result->values['amount'])->toBe(70000)
+        ->and($result->warnings)->toBe([]);
+});
+
+it('signale l\'absence de bail actif sur une quittance, sans bloquer la saisie', function () {
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('quittance')))]);
+
+    $result = $this->service->analyze(deposerPdf($this->user, 'quittance.pdf'), $this->property);
+
+    expect($result->values)->not->toHaveKey('lease_id')
+        ->and(collect($result->warnings)->filter(fn ($w) => str_contains($w, 'bail')))->not->toBeEmpty();
+});
+
+it('crée la recette d\'une quittance, rattachée à son bail', function () {
+    $lease = Lease::create([
+        'property_id' => $this->property->id,
+        'tenant_name' => 'Camille Martin',
+        'start_date' => '2026-01-01',
+        'rent_amount' => 65000,
+        'charges_amount' => 5000,
+        'charges_mode' => Lease::CHARGES_PROVISIONS,
+        'due_day' => 5,
+    ]);
+
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('quittance')))]);
+
+    $chemin = deposerPdf($this->user, 'quittance.pdf');
+    $result = $this->service->analyze($chemin, $this->property)->withFile($chemin, 'quittance.pdf');
+
+    $income = $this->service->apply($result, $result->values, $this->user);
+
+    expect($income)->toBeInstanceOf(Income::class)
+        ->and($income->lease_id)->toBe($lease->id)
+        ->and($income->amount)->toBe(70000)
+        ->and((int) $income->charges_amount)->toBe(5000)
+        ->and($income->source)->toBe(Income::SOURCE_LEASE_RENT)
+        ->and($income->guest_name)->toBe('Camille Martin');
 });
