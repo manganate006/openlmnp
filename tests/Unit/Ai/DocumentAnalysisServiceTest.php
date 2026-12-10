@@ -1114,10 +1114,52 @@ it('leaves the fees at their column default when the document does not mention t
 
     $loan = $this->service->apply($result, $result->values, $this->user);
 
-    // ⚠️ `$loan` en mémoire n'est PAS rechargé ici : `createLoan()` ne rend `fresh()` que
-    // sur la branche « échéances importées » (comportement antérieur à ce ticket, hors
-    // scope). C'est la valeur réellement PERSISTÉE (le défaut `0` de la colonne) qui
-    // compte, pas l'attribut en mémoire — d'où `fresh()`.
-    expect($loan->fresh()->fees_amount)->toBe(0)
-        ->and($loan->fresh()->fees_paid_on)->toBeNull();
+    // `createLoan()` rend désormais `fresh()` sur les deux branches (OP #3041) : l'objet
+    // renvoyé par `apply()` porte déjà la valeur réellement PERSISTÉE (le défaut `0` de
+    // la colonne), sans qu'il faille le relire soi-même.
+    expect($loan->fees_amount)->toBe(0)
+        ->and($loan->fees_paid_on)->toBeNull();
+});
+
+it('rend un emprunt rechargé depuis la base sur les deux branches de createLoan (OP #3041)', function () {
+    // Branche « sans échéances » : aucune ligne `rows`, donc aucun `LoanPayment` créé.
+    // Avant le correctif, `createLoan()` rendait directement l'objet issu de
+    // `Loan::create()`, dont les colonnes absentes de $values (ici `fees_amount`,
+    // à défaut SQL `0`) restaient `null` en mémoire.
+    $sansEcheances = new AnalysisResult(
+        documentType: 'loan_schedule',
+        confidence: 0.9,
+        values: [
+            'property_id' => $this->property->id,
+            'bank_name' => 'BNP',
+            'amount' => 15_000_000,
+            'annual_rate' => '1.500',
+            'duration_months' => 240,
+            'start_date' => '2026-01-01',
+            'monthly_payment' => 0,
+            // Pas de fees_amount/fees_paid_on, pas de rows.
+        ],
+        propertyId: $this->property->id,
+    );
+
+    $loanSansEcheances = $this->service->apply($sansEcheances, $sansEcheances->values, $this->user);
+
+    expect($loanSansEcheances->payments()->count())->toBe(0)
+        ->and($loanSansEcheances->fees_amount)->toBe(0)
+        ->and($loanSansEcheances->fees_paid_on)->toBeNull()
+        ->and($loanSansEcheances->exists)->toBeTrue();
+
+    // Branche « échéances importées » : déjà rechargée avant ce ticket, verrouillée ici
+    // pour que les deux branches restent alignées.
+    Http::fake([ENDPOINT_IA => Http::response(reponseIa(fixtureIa('tableau-amortissement')))]);
+
+    $chemin = deposerPdf($this->user, 'pret.pdf');
+    $avecEcheances = $this->service->analyze($chemin, $this->property)->withFile($chemin, 'pret.pdf');
+
+    $loanAvecEcheances = $this->service->apply($avecEcheances, $avecEcheances->values, $this->user);
+
+    expect($loanAvecEcheances->payments()->count())->toBe(12)
+        ->and($loanAvecEcheances->fees_amount)->toBe(0)
+        ->and($loanAvecEcheances->fees_paid_on)->toBeNull()
+        ->and($loanAvecEcheances->schedule_source)->toBe(Loan::SCHEDULE_IMPORTED);
 });
