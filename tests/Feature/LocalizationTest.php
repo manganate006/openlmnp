@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Filament\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\File;
 
 // L'UI et les emails sont en français, mais le répertoire lang/ n'a longtemps contenu
 // que les traductions Filament (lang/vendor/filament-*). Tout ce qui vient du CŒUR de
@@ -189,4 +190,27 @@ it('propagates the locale variables through the Docker entrypoint', function () 
 
     expect($allowlist)->toContain('APP_LOCALE')
         ->and($allowlist)->toContain('APP_FALLBACK_LOCALE');
+});
+
+// Dans un nowdoc (<<<'BLADE'), rien n'est interprété : un \' s'affiche tel quel. La
+// traduction officielle de Filament en portait un (« d\'une application » dans la modale
+// de double authentification), visible à l'écran sur la bêta de la 2.5.0.
+it('has no escaped quote inside a nowdoc translation', function () {
+    $offenders = [];
+
+    foreach (File::allFiles(lang_path()) as $file) {
+        if ($file->getExtension() !== 'php') {
+            continue;
+        }
+
+        preg_match_all("/<<<'(\w+)'\n(.*?)\n\s*\\1/s", $file->getContents(), $blocks);
+
+        foreach ($blocks[2] as $block) {
+            if (str_contains($block, "\\'")) {
+                $offenders[] = $file->getRelativePathname();
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
 });
