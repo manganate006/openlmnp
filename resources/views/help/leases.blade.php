@@ -13,12 +13,15 @@
     <h3>Générer les loyers</h3>
     <p>Dans la liste, l'action <strong>Générer les loyers</strong> crée les loyers d'une année civile. Son <strong>Aperçu</strong> dit ce qui sera créé avant que rien ne s'écrive. Un exercice déjà clôturé est refusé. La relancer ne crée pas de doublon : un mois qui a déjà son loyer est laissé tel quel, même si vous l'avez modifié depuis.</p>
     <div class="ctx-warning">
-        <strong>Les mois d'entrée et de sortie ne sont pas générés.</strong> Leur montant dépend de ce que prévoit le bail (jours réels, base de 30 jours, mois entier dû). L'aperçu les nomme : saisissez-les à la main dans Recettes, en source « Direct ».
+        <strong>Les mois d'entrée et de sortie ne sont pas générés.</strong> Leur montant dépend de ce que prévoit le bail (jours réels, base de 30 jours, mois entier dû). L'aperçu les nomme : saisissez-les à la main dans Recettes, en source « Loyer (location longue durée) ».
     </div>
 
     <h3>Sur la liasse</h3>
-    <p>En location meublée, ce que verse le locataire est une recette <strong>charges comprises</strong> : chaque loyer porte le loyer et les charges, et c'est ce montant qui va en ligne <strong>218</strong> du 2033-B. Les dépenses que vous payez réellement (copropriété, eau, électricité) se saisissent dans <strong>Charges</strong>, où elles sont déduites. La part de charges reste notée sur chaque loyer, pour l'affichage seulement.</p>
-    <p>Le mode de charges, au forfait ou en provisions, ne change rien au calcul. En provisions, la régularisation annuelle sur les dépenses réelles se saisit à part.</p>
+    <p>En location meublée, ce que verse le locataire est une recette <strong>charges comprises</strong> : chaque loyer porte le loyer et les charges, et c'est ce montant qui va en ligne <strong>218</strong> du 2033-B. C'est vrai des charges facturées au forfait comme de celles facturées en provisions : aucune des deux ne bénéficie de l'exclusion qui existe pour les locations nues (CGI, art. 29) — en location meublée, la totalité de ce que verse le locataire est une recette imposable. Les dépenses que vous payez réellement (copropriété, eau, électricité) se saisissent dans <strong>Charges</strong>, où elles sont déduites normalement, qu'elles soient ou non remboursées par le locataire. La part de charges reste notée sur chaque loyer, pour l'affichage seulement.</p>
+    <p>Le mode de charges, au forfait ou en provisions, ne change rien au calcul. En provisions, la régularisation annuelle sur les dépenses réelles se saisit à part : un complément facturé au locataire est une recette supplémentaire de l'année où il est appelé, jamais une correction rétroactive de l'année du loyer concerné.</p>
+
+    <h3>Dépôt de garantie</h3>
+    <p>Le dépôt de garantie versé par le locataire à l'entrée n'est <strong>pas une recette</strong> : ne le saisissez pas dans Recettes. Il ne le devient que l'année où vous le conservez définitivement — en tout ou partie — pour couvrir un loyer impayé ou des dégradations constatées à son départ. C'est seulement la part retenue, cette année-là, qui se saisit comme une recette.</p>
 
     <h3>Encaissement</h3>
     <p>Un loyer compte à la date de son échéance. Le jour où l'argent arrive se note sur la recette, dans <strong>Encaissé le</strong> : pour mémoire, aucun calcul ne le lit.</p>

@@ -198,6 +198,20 @@ it('takes a direct income entered by hand on the due date for the rent', functio
     expect($this->service->generate($lease, 2026))->toBe(['created' => 11, 'skipped' => 1]);
 });
 
+it('takes a lease-rent income entered by hand on the due date for the rent', function () {
+    Income::create([
+        'property_id' => $this->property->id,
+        'income_date' => '2026-03-05',
+        'amount' => 70000,
+        'tva_rate' => 0,
+        'source' => Income::SOURCE_LEASE_RENT,
+    ]);
+
+    $lease = rentLease($this->property);
+
+    expect($this->service->generate($lease, 2026))->toBe(['created' => 11, 'skipped' => 1]);
+});
+
 it('does not take an income from a platform for the rent', function () {
     Income::create([
         'property_id' => $this->property->id,
@@ -223,7 +237,7 @@ it('ignores the rents of another property', function () {
 
 // --- Ce que porte un loyer ------------------------------------------------------------
 
-it('writes the rent as a direct income, charges included and kept apart', function () {
+it('writes the rent as a lease-rent income, charges included and kept apart', function () {
     $lease = rentLease($this->property);
     $this->service->generate($lease, 2026);
 
@@ -231,7 +245,7 @@ it('writes the rent as a direct income, charges included and kept apart', functi
 
     expect($rent->amount)->toBe(70000)
         ->and((int) $rent->charges_amount)->toBe(5000)
-        ->and($rent->source)->toBe(Income::SOURCE_DIRECT)
+        ->and($rent->source)->toBe(Income::SOURCE_LEASE_RENT)
         ->and($rent->guest_name)->toBe('Camille Martin')
         ->and((int) $rent->tva_rate)->toBe(0)
         ->and((int) $rent->platform_fee)->toBe(0)

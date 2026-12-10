@@ -14,11 +14,12 @@ class Income extends Model
 {
     use HasDocuments;
 
-    public const SOURCE_AIRBNB  = 'airbnb';
-    public const SOURCE_BOOKING = 'booking';
-    public const SOURCE_ABRITEL = 'abritel';
-    public const SOURCE_DIRECT  = 'direct';
-    public const SOURCE_OTHER   = 'other';
+    public const SOURCE_AIRBNB     = 'airbnb';
+    public const SOURCE_BOOKING    = 'booking';
+    public const SOURCE_ABRITEL    = 'abritel';
+    public const SOURCE_DIRECT     = 'direct';
+    public const SOURCE_LEASE_RENT = 'lease_rent';
+    public const SOURCE_OTHER      = 'other';
 
     protected $fillable = [
         'property_id',
@@ -62,11 +63,12 @@ class Income extends Model
     public static function sourceLabels(): array
     {
         return [
-            self::SOURCE_AIRBNB  => 'Airbnb',
-            self::SOURCE_BOOKING => 'Booking.com',
-            self::SOURCE_ABRITEL => 'Abritel',
-            self::SOURCE_DIRECT  => 'Direct',
-            self::SOURCE_OTHER   => 'Autre',
+            self::SOURCE_AIRBNB     => 'Airbnb',
+            self::SOURCE_BOOKING    => 'Booking.com',
+            self::SOURCE_ABRITEL    => 'Abritel',
+            self::SOURCE_DIRECT     => 'Direct',
+            self::SOURCE_LEASE_RENT => 'Loyer (location longue durée)',
+            self::SOURCE_OTHER      => 'Autre',
         ];
     }
 
