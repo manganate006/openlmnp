@@ -15,6 +15,10 @@
         <li data-icon="&#x1F4B0;"><strong>Base imposable</strong> &mdash; Le montant soumis à l'impôt dans chaque régime</li>
     </ul>
 
+    <h3>Prélèvements sociaux : pas toujours 18,6 %</h3>
+    <p>Quand le réel l'emporte, le simulateur ajoute à l'économie d'impôt une économie de <strong>prélèvements sociaux</strong>, à 18,6 % de l'écart entre les deux régimes.</p>
+    <p>Elle disparaît si vous louez en courte durée et que vos recettes de l'année dépassent <strong>23 000 €</strong> : vous êtes alors affilié à la sécurité sociale des indépendants, vos revenus supportent des cotisations sociales et pas ces prélèvements. Un encadré orange le signale. Le simulateur ne chiffre pas ces cotisations, qui dépendent de votre statut social : le simulateur de l'Urssaf le fait. Pour corriger le calcul, utilisez le bouton « Cotisations sociales » de l'écran Télédéclaration.</p>
+
     <h3>Filtres</h3>
     <p>Sélectionnez l'année et le bien pour affiner la simulation. Les données sont calculées à partir de vos recettes, charges et amortissements réels.</p>
 

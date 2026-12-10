@@ -8,6 +8,7 @@ use App\Models\Property;
 use App\Models\PropertyComponent;
 use App\Models\User;
 use App\Support\Indivision;
+use App\Support\SocialContributions;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
@@ -1160,15 +1161,27 @@ class TaxReturnService
     }
 
     /**
-     * 2042-C-PRO — Cases pour la déclaration de revenus
+     * 2042-C-PRO — Cases pour la déclaration de revenus (régime réel, déclarant 1).
+     *
+     * Millésime revenus 2025, page 5 « Revenus des locations meublées non professionnelles » :
+     * - cas général : bénéfice 5NA, déficit 5NY — soumis aux prélèvements sociaux par la DGFiP ;
+     * - revenus soumis aux cotisations sociales (loueur de courte durée au-delà de 23 000 €,
+     *   CSS art. L. 611-1, 6°) : bénéfice 5NM, déficit 5WE — pas de prélèvements sociaux.
+     * L'ancienne distinction avec ou sans OGA (5NK / 5NZ) n'existe plus : sur ce millésime, 5NK
+     * est une case du micro-BIC (meublé de tourisme non classé soumis aux cotisations).
      */
     public function compute2042(FiscalYear $fy): array
     {
+        $social = SocialContributions::status((int) $fy->user_id, (int) $fy->year, $fy);
+
         return [
-            'case_benefice' => '5NA', // Bénéfice avec OGA (ou 5NK sans)
-            'case_deficit' => '5NY',  // Déficit avec OGA (ou 5NZ sans)
+            'case_benefice' => $social['subject'] ? '5NM' : '5NA',
+            'case_deficit' => $social['subject'] ? '5WE' : '5NY',
             'montant' => abs($fy->fiscal_result),
             'is_benefice' => $fy->fiscal_result >= 0,
+            'social_contributions' => $social['subject'],
+            'social_contributions_source' => $social['source'],
+            'short_term_receipts' => $social['receipts'],
         ];
     }
 

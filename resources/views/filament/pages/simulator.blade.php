@@ -120,6 +120,12 @@
                 </div>
             @endif
 
+            @if($r['social_contributions'] ?? false)
+                <div class="sim-verdict sim-verdict-amber">
+                    <div>{{ $r['social_contributions_notice'] }} Leur montant dépend de votre statut social (travailleur indépendant, micro-entrepreneur ou régime général) : le simulateur de l'Urssaf le chiffre pour votre situation.</div>
+                </div>
+            @endif
+
             {{-- Verdict --}}
             @if($r['recommended'] === 'real')
                 <div class="sim-verdict sim-verdict-green">
@@ -127,7 +133,10 @@
                     <div>
                         <div style="font-size:16px;font-weight:700;color:var(--olmnp-success-fg);">Le régime réel est plus avantageux de {{ $r['advantage'] }} €</div>
                         <div style="font-size:13px;color:var(--olmnp-success-accent);margin-top:2px;">
-                            Économie d'impôt : {{ $r['tax_saving_11'] }} € (TMI 11%) à {{ $r['tax_saving_30'] }} € (TMI 30%) + {{ $r['ps_saving'] }} € de PS
+                            Économie d'impôt : {{ $r['tax_saving_11'] }} € (TMI 11%) à {{ $r['tax_saving_30'] }} € (TMI 30%)
+                            @unless($r['social_contributions'] ?? false)
+                                + {{ $r['ps_saving'] }} € de PS
+                            @endunless
                         </div>
                     </div>
                 </div>

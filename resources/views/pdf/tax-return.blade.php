@@ -527,8 +527,13 @@
         @endif
     </table>
     <p class="small">
-        5NA = bénéfice avec adhésion OGA | 5NK = bénéfice sans OGA (même effet fiscal depuis 2023)<br>
-        5NY = déficit avec OGA | 5NZ = déficit sans OGA
+        @if($form2042['social_contributions'] ?? false)
+            Revenus soumis aux cotisations sociales (location de courte durée au-delà de 23 000 € de recettes) :
+            5NM = bénéfice | 5WE = déficit. Pas de prélèvements sociaux sur ces revenus.
+        @else
+            5NA = bénéfice | 5NY = déficit (cas général, soumis aux prélèvements sociaux).
+            Si vous êtes affilié aux cotisations sociales des indépendants : 5NM et 5WE.
+        @endif
     </p>
 
     {{-- ANNEXE --}}

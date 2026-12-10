@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Actions\RecordTransmissionAction;
 use App\Filament\Actions\SireneCheckAction;
+use App\Filament\Actions\SocialContributionsAction;
 use App\Filament\Pages\Concerns\NavigationAware;
 use App\Filament\Pages\Concerns\ShowsDiagnosticReport;
 use App\Models\FiscalYear;
@@ -50,6 +51,13 @@ class Teledeclaration extends Page
             // l'accusé sous les yeux, que le numéro est disponible — pas plus tard.
             RecordTransmissionAction::forYear(fn () => $this->fiscalYearForYear)
                 ->after(fn () => $this->resetTransmission()),
+            // Affiliation aux cotisations sociales : déduite des recettes, forçable ici, là où
+            // la case de la 2042-C-PRO en dépend (OP 2941).
+            SocialContributionsAction::forYear(fn () => $this->fiscalYearForYear)
+                ->after(function () {
+                    $this->resetTransmission();
+                    unset($this->declarationData);
+                }),
             // Proposée seulement si un SIREN est déjà renseigné : sans lui, il n'y a rien
             // à vérifier, et le bouton ne doit pas envoyer chercher une saisie vide.
             SireneCheckAction::make(
@@ -345,10 +353,23 @@ class Teledeclaration extends Page
                 'title' => '2042-C-PRO — Déclaration de revenus',
                 'cerfa' => 'CERFA 11222',
                 'open' => true,
+                // Loueur de courte durée au-delà de 23 000 € (CSS art. L. 611-1, 6°) : cases
+                // 5NM / 5WE, sans prélèvements sociaux (OP 2941, App\Support\SocialContributions).
+                'note' => ($f2042['social_contributions'] ?? false)
+                    ? 'Revenus soumis aux cotisations sociales : vos recettes de courte durée '
+                        . (($f2042['social_contributions_source'] ?? '') === \App\Support\SocialContributions::SOURCE_FORCED
+                            ? 'sont déclarées au-delà de 23 000 € (réglage « Cotisations sociales »)'
+                            : 'dépassent 23 000 €')
+                        . ', vous êtes affilié à la sécurité sociale des indépendants. Le résultat va en '
+                        . '5NM (bénéfice) ou 5WE (déficit), et non en 5NA ou 5NY : l\'administration '
+                        . 'ne lui applique pas les prélèvements sociaux de 18,6 %, remplacés par vos '
+                        . 'cotisations.'
+                    : null,
                 'lines' => [
                     [
                         'line' => $f2042['is_benefice'] ? $f2042['case_benefice'] : $f2042['case_deficit'],
-                        'desc' => ($f2042['is_benefice'] ? 'Bénéfice' : 'Déficit') . ' LMNP',
+                        'desc' => ($f2042['is_benefice'] ? 'Bénéfice' : 'Déficit') . ' LMNP'
+                            . (($f2042['social_contributions'] ?? false) ? ' soumis aux cotisations sociales' : ''),
                         'value' => $fmt($f2042['montant']),
                         'raw' => $f2042['montant'],
                     ],

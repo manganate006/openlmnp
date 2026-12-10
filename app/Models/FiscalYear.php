@@ -50,6 +50,8 @@ class FiscalYear extends Model
         'deficit_carryforward',
         'deficit_detail',
         'fiscal_result',
+        // null = automatique (recettes de courte durée), true/false = forcé (OP 2941).
+        'social_contributions_override',
         'total_tva_collected',
         'total_tva_deductible',
         'tva_balance',
@@ -78,6 +80,7 @@ class FiscalYear extends Model
             'tax_return_generated_at' => 'datetime',
             'fec_generated_at'        => 'datetime',
             'transmitted_at'          => 'datetime',
+            'social_contributions_override' => 'boolean',
         ];
     }
 
