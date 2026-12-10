@@ -4,14 +4,73 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-12
+
+### Ajouté
+
+- **Double authentification** facultative, par une application TOTP (Google Authenticator,
+  Aegis, 1Password…), avec des codes de récupération à usage unique. Elle s'active dans le
+  profil et n'est jamais imposée. Elle n'est pas proposée aux comptes de démonstration ni aux
+  dossiers liés, qui ne se connectent pas par mot de passe.
+- **Import IA d'un bail et d'une quittance** : l'analyse de justificatifs reconnaît ces deux
+  types de documents. Un bail propose un bail à créer, une quittance une recette rattachée au
+  bail en cours sur le bien à sa date. Rien n'est enregistré sans relecture.
+- **Rappel de révision IRL** : un mois avant et un mois après la date anniversaire d'un bail,
+  un bandeau invite à vérifier l'indice de référence des loyers. C'est un simple rappel :
+  rien n'est calculé ni relevé automatiquement, aucun appel réseau.
+- **Source de recette « Loyer (location longue durée) »**, distincte d'un paiement direct sans
+  plateforme. Les loyers générés depuis un bail la portent. L'aide des baux et des recettes
+  précise le traitement des charges refacturées, de la régularisation annuelle et du dépôt de
+  garantie.
+
+### Modifié
+
+- **Loueur de courte durée au-delà de 23 000 € de recettes** : il est affilié aux cotisations
+  sociales des indépendants (CSS art. L. 611-1, 6°) même s'il reste LMNP pour l'impôt. Ses
+  revenus se déclarent alors en cases **5NM** (bénéfice) et **5WE** (déficit) de la 2042-C-PRO,
+  au lieu de 5NA et 5NY, et ne supportent pas les prélèvements sociaux de 18,6 % : le
+  simulateur et l'outil MCP `get_simulation` n'en comptent plus l'économie. La situation est
+  détectée d'après les recettes des biens saisonniers ou mixtes, et peut être forcée par
+  exercice avec le bouton **« Cotisations sociales »** de l'écran Télédéclaration.
+- **Télémétrie anonyme** : le check-in quotidien joint désormais des compteurs d'usage
+  agrégés de l'instance (objet `usage`) : fonctions d'IA activées et origine de la clé,
+  appels d'IA aboutis et en erreur sur 30 jours par fonction, nombre de comptes, de dossiers
+  liés, de biens, d'exercices avec liasse générée (total et sur 30 jours), de justificatifs
+  et de jetons MCP actifs. Uniquement des nombres : aucun montant, nom, adresse ni e-mail,
+  et les comptes de démonstration sont exclus. `TELEMETRY_ENABLED=false` coupe tout,
+  compteurs compris. Liste exacte dans `docs/INSTALLATION.md`, section « Télémétrie
+  anonyme ».
+- **Démonstration** : une proposition d'abonnement peut s'afficher une fois par bac à sable,
+  juste après une liasse générée, un exercice clôturé, une déclaration préparée ou un FEC
+  exporté. Elle n'existe que si `DEMO_URL_PRICING` (ou `FEEDBACK_URL_PRO`) est renseignée,
+  vide par défaut : rien ne change sur une instance auto-hébergée. Voir `docs/DEMO.md`.
+- **Affichage sur téléphone** : les graphiques du détail d'un emprunt passent leurs textes à
+  11-12 px, comme le reste du panel.
+
 ### Corrigé
 
+- **Petit mobilier** : un meuble saisi avec une durée de 0 an provoquait une erreur. Le
+  formulaire refuse désormais cette durée et renvoie vers les charges pour un achat déductible
+  immédiatement. L'aide et le message affirmaient aussi qu'un achat de moins de 500 € HT
+  *devait* passer en charge : c'est une tolérance (BOI-BIC-CHG-20-30-10 § 10), l'amortir reste
+  permis.
+- **Date de début d'un emprunt** : c'est la date d'effet du prêt, la première échéance tombant
+  un mois plus tard. Le formulaire et les outils MCP `create_loan` et `update_loan` parlaient à
+  tort de « date de la 1ère échéance » ; l'aide explique la conversion depuis le tableau de la
+  banque (#29).
+- **Import IA d'un emprunt** sans échéancier : l'emprunt rendu après enregistrement est relu
+  depuis la base, comme dans l'autre cas.
 - **Serveur MCP en HTTP** : les réponses de `/mcp` portent désormais un `Content-Length`. Le
   serveur de l'image Docker n'en envoyait pas, et la fin de chaque réponse n'était signalée que
   par la fermeture de la connexion. C'est valide en HTTP/1.1, mais c'est le cas que les clients
   HTTP gèrent le moins bien, et il pouvait expliquer le rejet de la réponse à `initialize` par
   `mcp-remote` lancé depuis Claude Desktop (« Invalid character in chunk size », #28). Les flux
   SSE ne changent pas.
+
+Merci à [@cocool97](https://github.com/cocool97) pour l'issue #29, à
+[@ptitzgeg-on-git](https://github.com/ptitzgeg-on-git) pour la discussion #15, d'où vient la
+source « loyer », et à
+[@stuckert5](https://github.com/stuckert5) pour ses mesures sur l'issue #28.
 
 ## [2.4.0] - 2026-12-04
 
