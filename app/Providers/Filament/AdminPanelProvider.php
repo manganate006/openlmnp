@@ -219,6 +219,9 @@ class AdminPanelProvider extends PanelProvider
             // démonstration le composant n'est pas monté du tout, et une instance normale ne
             // paie pas un aller-retour Livewire par page pour un compteur qui n'existe pas.
             ->renderHook('panels::body.end', fn () => config('demo.enabled') ? view('livewire.demo-expiry-prompt-hook') : '')
+            // Proposition d'abonnement au moment clé du bac à sable (liasse générée, exercice
+            // clos…). Même condition que ci-dessus : hors démonstration, rien n'est monté.
+            ->renderHook('panels::body.end', fn () => config('demo.enabled') ? view('livewire.demo-upsell-prompt-hook') : '')
             // Déverrouillage du coffre-fort dans le navigateur. La vue se rend
             // vide si le coffre n'est pas activé sur le compte, et le module
             // libsodium (~730 Ko) n'est chargé qu'au premier clic sur un cadenas.
