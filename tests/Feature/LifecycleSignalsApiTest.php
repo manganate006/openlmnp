@@ -129,6 +129,63 @@ it('reports a closed fiscal year without its tax return', function () {
         ->and($signal['has_fec'])->toBeFalse();
 });
 
+// === Liasse de l'exercice de travail (OP 2987) ===
+
+it('dit si la liasse de l exercice demande est generee, pas celle d un autre', function () {
+    $user = User::factory()->create(['email' => 'liasse@example.com']);
+
+    // Liasse générée pour 2024 seulement ; 2025 clôturé sans liasse.
+    FiscalYear::create([
+        'user_id' => $user->id,
+        'year' => 2024,
+        'status' => FiscalYear::STATUS_CLOSED,
+        'tax_return_generated_at' => '2025-04-20 10:00:00',
+    ]);
+    FiscalYear::create([
+        'user_id' => $user->id,
+        'year' => 2025,
+        'status' => FiscalYear::STATUS_CLOSED,
+    ]);
+
+    $pour = fn (int $year) => $this->getJson(
+        "/api/admin/lifecycle-signals?emails[]=liasse@example.com&year={$year}",
+        signalsHeaders(),
+    )->assertOk()->json('signals.0');
+
+    // `has_tax_return` vaut pour n'importe quel exercice : vrai dans les deux cas.
+    expect($pour(2025)['has_tax_return'])->toBeTrue()
+        ->and($pour(2025)['tax_return_current_year'])->toBeFalse()
+        ->and($pour(2024)['tax_return_current_year'])->toBeTrue();
+});
+
+it('suit par defaut l exercice N-1, celui qu on declare au printemps', function () {
+    $this->travelTo('2027-04-10 09:00:00');
+    $user = User::factory()->create(['email' => 'printemps@example.com']);
+
+    FiscalYear::create([
+        'user_id' => $user->id,
+        'year' => 2026,
+        'status' => FiscalYear::STATUS_CLOSED,
+        'tax_return_generated_at' => '2027-04-02 10:00:00',
+    ]);
+
+    $response = $this->getJson('/api/admin/lifecycle-signals?emails[]=printemps@example.com', signalsHeaders())
+        ->assertOk();
+
+    expect($response->json('year'))->toBe(2026)
+        ->and($response->json('signals.0.tax_return_current_year'))->toBeTrue();
+});
+
+it('repond faux quand l exercice demande n existe pas', function () {
+    User::factory()->create(['email' => 'sans-exercice@example.com']);
+
+    $signal = $this->getJson('/api/admin/lifecycle-signals?emails[]=sans-exercice@example.com&year=2025', signalsHeaders())
+        ->assertOk()->json('signals.0');
+
+    // Booléen strict, jamais null : la vitrine lit `null` comme « app pas à jour ».
+    expect($signal['tax_return_current_year'])->toBeFalse();
+});
+
 // === Exclusions ===
 
 it('never reports demo accounts', function () {
