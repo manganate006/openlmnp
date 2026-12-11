@@ -1,6 +1,6 @@
 <div class="ctx-help">
     <h3>Importer un justificatif</h3>
-    <p>Déposez une facture, un avis d'imposition, une attestation d'assurance, un tableau d'amortissement ou un relevé de compte : l'analyse en <strong>propose</strong> l'écriture, vous la <strong>relisez</strong>, vous la <strong>corrigez</strong> si besoin, puis vous la validez. <strong>Rien n'est jamais enregistré sans votre relecture.</strong></p>
+    <p>Déposez une facture, un avis d'imposition, une attestation d'assurance, un tableau d'amortissement, un relevé de compte, un bail ou une quittance de loyer : l'analyse en <strong>propose</strong> l'écriture, vous la <strong>relisez</strong>, vous la <strong>corrigez</strong> si besoin, puis vous la validez. <strong>Rien n'est jamais enregistré sans votre relecture.</strong></p>
 
     <h3>Documents acceptés</h3>
     <ul>

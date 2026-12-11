@@ -95,7 +95,7 @@ class ImportDocument extends Page implements HasForms
     public function getSubheading(): ?string
     {
         return 'Déposez une facture, un avis de taxe foncière, une attestation d\'assurance, '
-            . 'un tableau d\'amortissement ou un relevé : l\'analyse vous propose une écriture, vous la relisez.';
+            . 'un tableau d\'amortissement, un relevé, un bail ou une quittance de loyer : l\'analyse vous propose une écriture, vous la relisez.';
     }
 
     public function mount(): void
