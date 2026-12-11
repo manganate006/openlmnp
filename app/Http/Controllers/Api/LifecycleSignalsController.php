@@ -95,6 +95,14 @@ class LifecycleSignalsController extends Controller
             'closed_fiscal_years' => $fiscalYears
                 ->where('status', FiscalYear::STATUS_CLOSED)->count(),
             'has_tax_return' => $fiscalYears->contains(fn ($fy) => $fy->tax_return_generated_at !== null),
+            // Liasse générée pour L'EXERCICE DEMANDÉ (`year`, N-1 par défaut : celui qu'on
+            // déclare au printemps), et non pour un exercice quelconque comme `has_tax_return`.
+            // Sans lui, la vitrine ne pouvait pas distinguer « liasse de cette année déjà faite »
+            // de « liasse d'une année précédente », et retenait dans le doute les e-mails de sa
+            // campagne liasse (OP 2987). Booléen strict, jamais null : côté vitrine, null veut
+            // dire « app pas encore à jour ». Une réouverture de l'exercice n'efface pas la
+            // date : une liasse générée reste générée.
+            'tax_return_current_year' => $currentYear?->tax_return_generated_at !== null,
             'has_fec' => $fiscalYears->contains(fn ($fy) => $fy->fec_generated_at !== null),
             'current_year_status' => $currentYear?->status,
 
