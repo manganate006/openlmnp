@@ -444,6 +444,25 @@ it('carries fees_spread_method and the early repayment columns through the round
         ->and((int) $imported->fees_amount)->toBe((int) $loan->fees_amount);
 });
 
+/**
+ * Issue #31 (format 8) : la date de 1re échéance voyage, et le tableau recalculé à l'import
+ * garde les intérêts de la 1re période brisée.
+ */
+it('carries first_payment_date through the round trip and rebuilds the broken first period', function () {
+    $source = archiveLoan($this->property, ['first_payment_date' => '2021-05-20']);
+
+    $target = User::factory()->create(['email' => 'cible@example.test']);
+    $this->archive->import($target, $this->archive->export($this->user), allowForeignOwner: true);
+
+    $imported = importedLoanFor($target);
+    $first = fn (Loan $l) => \App\Models\LoanPayment::withoutGlobalScopes()->where('loan_id', $l->id)
+        ->orderBy('month_number')->first();
+
+    expect($imported->first_payment_date->format('Y-m-d'))->toBe('2021-05-20')
+        ->and($first($imported)->payment_date->format('Y-m-d'))->toBe('2021-05-20')
+        ->and((int) $first($imported)->interest_amount)->toBe((int) $first($source)->interest_amount);
+});
+
 it('reads a format 4 archive that lacks the method and early repayment columns, defaulting to linear', function () {
     archiveLoan($this->property, ['fees_amount' => 90000, 'fees_paid_on' => '2021-04-01']);
     $payload = $this->archive->export($this->user);
@@ -469,9 +488,9 @@ it('reads a format 4 archive that lacks the method and early repayment columns, 
  * Baux (format 6) : un bail voyage avec ses loyers, et chaque loyer retrouve le sien à
  * l'import. Une version qui ne lirait que le format 5 perdrait les baux en silence.
  */
-it('stamps the archive with schema version 7', function () {
-    expect(DossierArchive::SCHEMA_VERSION)->toBe(7)
-        ->and($this->archive->export($this->user)['schema_version'])->toBe(7);
+it('stamps the archive with schema version 8', function () {
+    expect(DossierArchive::SCHEMA_VERSION)->toBe(8)
+        ->and($this->archive->export($this->user)['schema_version'])->toBe(8);
 });
 
 /** Un bail d'un an et ses douze loyers, dont le premier encaissé quatre jours après l'échéance. */

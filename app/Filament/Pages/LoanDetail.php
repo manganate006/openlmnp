@@ -207,26 +207,19 @@ class LoanDetail extends Page
 
     /**
      * Intérêts théoriques d'une année, simulés sans toucher aux LoanPayment
-     * existants — les recalculer en base effacerait le tableau importé.
+     * existants — les recalculer en base effacerait le tableau importé. Même calcul
+     * que le tableau théorique, 1re période brisée comprise (issue #31).
      */
     private function theoreticalInterests(Loan $loan, int $year): int
     {
-        $remaining = (int) $loan->amount;
-        $monthlyRate = ((float) $loan->annual_rate / 100) / 12;
-        $monthly = (int) $loan->monthly_payment;
-        $total = 0;
+        $total = '0';
 
-        for ($i = 1; $i <= (int) $loan->duration_months; $i++) {
-            $interest = (int) round($remaining * $monthlyRate);
-            $capital = $i === (int) $loan->duration_months ? $remaining : $monthly - $interest;
-
-            if ((int) $loan->start_date->copy()->addMonths($i)->format('Y') === $year) {
-                $total = (int) bcadd((string) $total, (string) $interest, 0);
+        foreach (app(LoanService::class)->computeScheduleRows($loan) as $row) {
+            if ((int) substr($row['payment_date'], 0, 4) === $year) {
+                $total = bcadd($total, (string) $row['interest_amount'], 0);
             }
-
-            $remaining = max(0, $remaining - $capital);
         }
 
-        return $total;
+        return (int) $total;
     }
 }

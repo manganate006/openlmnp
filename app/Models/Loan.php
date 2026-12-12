@@ -21,7 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int         $amount             centimes - capital emprunté
  * @property float       $annual_rate        taux annuel (ex : 1.500 pour 1,5 %)
  * @property int         $duration_months
- * @property \Carbon\Carbon $start_date
+ * @property \Carbon\Carbon $start_date         date de déblocage des fonds
+ * @property \Carbon\Carbon|null $first_payment_date date de la 1re échéance, si elle ne tombe pas un mois après le déblocage (issue #31)
  * @property int         $monthly_payment    centimes
  * @property int         $insurance_monthly  centimes
  * @property bool        $is_dedicated       finance exclusivement le logement loué (pas de quote-part)
@@ -45,6 +46,15 @@ class Loan extends Model
     /** Échéances réelles de la banque : à ne jamais écraser sans confirmation. */
     public const SCHEDULE_IMPORTED = 'imported';
 
+    /**
+     * Champs qui alimentent directement LoanService::generateSchedule() : les modifier
+     * invalide le tableau théorique, que l'édition (panel comme MCP) régénère alors.
+     */
+    public const AMORTIZATION_FIELDS = [
+        'amount', 'annual_rate', 'duration_months', 'start_date', 'first_payment_date',
+        'monthly_payment', 'insurance_type', 'insurance_monthly', 'insurance_rate',
+    ];
+
     /** Étalement en fractions annuelles égales, sans prorata temporis (BOI-BIC-CHG-20-30-40 § 70). */
     public const FEES_METHOD_LINEAR = 'linear';
 
@@ -58,6 +68,7 @@ class Loan extends Model
         'annual_rate',
         'duration_months',
         'start_date',
+        'first_payment_date',
         'monthly_payment',
         'insurance_monthly',
         'insurance_type',
@@ -91,6 +102,7 @@ class Loan extends Model
     {
         return [
             'start_date'    => 'date',
+            'first_payment_date' => 'date',
             'annual_rate'   => 'decimal:3',
             'is_dedicated'  => 'boolean',
             'fees_paid_on'  => 'date',
@@ -107,6 +119,59 @@ class Loan extends Model
     public function feesEffectiveDate(): \Carbon\Carbon
     {
         return $this->fees_paid_on ?? $this->start_date;
+    }
+
+    /**
+     * Date de l'échéance n° `$number` (1 = la première). Sans `first_payment_date`, la
+     * règle historique : `$number` mois après le déblocage. Avec, la 1re échéance tombe
+     * à cette date et les suivantes de mois en mois (issue #31). Les deux branches ne
+     * sont pas fusionnées : `addMonths()` déborde en fin de mois (31 janvier + 1 mois =
+     * 3 mars), et composer deux ajouts changerait les dates des emprunts existants.
+     */
+    public function paymentDate(int $number): \Carbon\Carbon
+    {
+        return $this->first_payment_date !== null
+            ? $this->first_payment_date->copy()->addMonths($number - 1)
+            : $this->start_date->copy()->addMonths($number);
+    }
+
+    /**
+     * Contrôle de cohérence de la date de 1re échéance, commun au formulaire et aux
+     * outils MCP : postérieure au déblocage, et dans l'année qui suit. Au-delà, il
+     * s'agit d'un différé d'amortissement, que le tableau théorique ne modélise pas
+     * (le tableau de la banque, importé, le porte).
+     *
+     * @return string|null Message d'erreur, ou null si la date est acceptable.
+     */
+    public static function firstPaymentDateError(mixed $startDate, mixed $firstPaymentDate): ?string
+    {
+        if ($firstPaymentDate === null || $firstPaymentDate === '' || $startDate === null || $startDate === '') {
+            return null;
+        }
+
+        $start = \Carbon\Carbon::parse($startDate)->startOfDay();
+        $first = \Carbon\Carbon::parse($firstPaymentDate)->startOfDay();
+
+        if ($first->lessThanOrEqualTo($start)) {
+            return 'La 1re échéance doit tomber après le déblocage des fonds.';
+        }
+
+        if ($first->greaterThan($start->copy()->addYear())) {
+            return 'La 1re échéance doit tomber dans l\'année qui suit le déblocage. Pour un différé plus long, importez le tableau de la banque.';
+        }
+
+        return null;
+    }
+
+    /**
+     * 1re période brisée (issue #31) : la 1re échéance ne tombe pas un mois après le
+     * déblocage, et la banque facture les intérêts des jours réels de cette période,
+     * plus d'un mois (cas courant) ou moins.
+     */
+    public function hasBrokenFirstPeriod(): bool
+    {
+        return $this->first_payment_date !== null
+            && ! $this->first_payment_date->isSameDay($this->start_date->copy()->addMonths(1));
     }
 
     public function getFeesAmountEurosAttribute(): string
@@ -206,7 +271,7 @@ class Loan extends Model
      */
     public function getEndDateAttribute(): \Carbon\Carbon
     {
-        return $this->start_date->copy()->addMonths($this->duration_months);
+        return $this->paymentDate((int) $this->duration_months);
     }
 
     /**
@@ -321,10 +386,18 @@ class Loan extends Model
     {
         // Date de fin calculée en SQL : DATE_ADD n'existe qu'en MySQL, SQLite et
         // PostgreSQL ont chacun leur syntaxe.
+        // Dernière échéance, comme Loan::paymentDate() : start_date + durée sans 1re
+        // échéance saisie, sinon 1re échéance + (durée - 1) mois (issue #31).
         $endDate = match ($query->getConnection()->getDriverName()) {
-            'sqlite' => "date(start_date, '+' || duration_months || ' months')",
-            'pgsql' => "(start_date + make_interval(months => duration_months))::date",
-            default => 'DATE_ADD(start_date, INTERVAL duration_months MONTH)',
+            'sqlite' => "CASE WHEN first_payment_date IS NULL"
+                . " THEN date(start_date, '+' || duration_months || ' months')"
+                . " ELSE date(first_payment_date, '+' || (duration_months - 1) || ' months') END",
+            'pgsql' => 'CASE WHEN first_payment_date IS NULL'
+                . ' THEN (start_date + make_interval(months => duration_months))::date'
+                . ' ELSE (first_payment_date + make_interval(months => duration_months - 1))::date END',
+            default => 'CASE WHEN first_payment_date IS NULL'
+                . ' THEN DATE_ADD(start_date, INTERVAL duration_months MONTH)'
+                . ' ELSE DATE_ADD(first_payment_date, INTERVAL (duration_months - 1) MONTH) END',
         };
 
         $query->where('start_date', '<=', now()->toDateString())

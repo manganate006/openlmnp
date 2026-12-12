@@ -4,6 +4,27 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Corrigé
+
+- **1re échéance d'emprunt à période brisée** : quand la 1re échéance tombe plus d'un mois
+  après le déblocage des fonds (fonds débloqués le 10 mars, échéances le 20 à partir du
+  20 avril), la banque facture les intérêts des jours réels de cette période, alors que le
+  tableau théorique les comptait toujours sur un mois. Les intérêts déductibles de la première
+  année étaient sous-évalués : sur 100 000 € à 3 % et 41 jours, 336,99 € au lieu de 250 €. Une
+  nouvelle date facultative, **« Date de la 1re échéance »**, place les échéances au bon jour
+  et compte les intérêts de la 1re période sur le taux annuel et 365 jours. Vide, rien ne
+  change pour les emprunts existants. Disponible aussi dans les outils MCP `create_loan` et
+  `update_loan`, et dans l'archive du dossier (format 8) (#31).
+- **Modifier un emprunt recalcule son tableau d'amortissement** : changer le taux, la durée,
+  les dates, la mensualité ou l'assurance depuis le formulaire laissait en place les échéances
+  des anciennes conditions. Un tableau importé de la banque reste protégé. Les exercices en
+  brouillon sont désormais recalculés, depuis le formulaire comme depuis l'outil MCP
+  `update_loan`.
+- L'aide des emprunts promettait de corriger soi-même les échéances depuis la page de détail,
+  qui ne le permet pas. Elle indique désormais ce qui est possible.
+
+Merci à [@cocool97](https://github.com/cocool97) pour le signalement de l'issue #31.
+
 ## [2.5.0] - 2026-12-12
 
 ### Ajouté

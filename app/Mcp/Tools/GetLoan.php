@@ -49,6 +49,7 @@ class GetLoan extends Tool
             'duration_months'           => $loan->duration_months,
             'duration_years'            => $loan->duration_years,
             'start_date'                => $loan->start_date?->toDateString(),
+            'first_payment_date'        => $loan->first_payment_date?->toDateString(),
             'end_date'                  => $loan->end_date?->toDateString(),
             'monthly_payment_eur'       => $loan->monthly_payment_euros,
             'insurance_monthly_eur'     => $loan->insurance_monthly_euros,

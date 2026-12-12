@@ -4,7 +4,7 @@
 
     <h3>Lecture du tableau</h3>
     <ul>
-        <li data-icon="&#x1F4B5;"><strong>Mensualité</strong> &mdash; Le montant fixe payé chaque mois (capital + intérêts)</li>
+        <li data-icon="&#x1F4B5;"><strong>Mensualité</strong> &mdash; Le montant fixe payé chaque mois (capital + intérêts). Si la date de la 1re échéance est saisie sur l'emprunt et ne tombe pas un mois après le déblocage, la 1re échéance diffère des suivantes : ses intérêts courent sur les jours réels de la période</li>
         <li data-icon="&#x1F4C9;"><strong>Part intérêts</strong> &mdash; Diminue progressivement au fil du prêt. C'est la part déductible fiscalement.</li>
         <li data-icon="&#x1F4C8;"><strong>Part capital</strong> &mdash; Augmente progressivement. Non déductible.</li>
         <li data-icon="&#x1F4CA;"><strong>Capital restant dû</strong> &mdash; Ce qu'il reste à rembourser</li>

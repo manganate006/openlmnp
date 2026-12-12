@@ -72,8 +72,11 @@ class DossierArchive
      * 7 - 2026-12-01 : bien occupé à titre privé avant la location
      *     (`private_use_before_rental`, issue #27). Une version qui ne lit que le format 6
      *     l'ignorerait, et les intérêts de la période privée redeviendraient déductibles.
+     * 8 - 2026-12-12 : date de la 1re échéance d'un emprunt (`first_payment_date`, issue
+     *     #31). Une version qui ne lit que le format 7 l'ignorerait, et le tableau recalculé
+     *     perdrait les intérêts de la 1re période brisée.
      */
-    public const SCHEMA_VERSION = 7;
+    public const SCHEMA_VERSION = 8;
 
     /** Colonnes d'une échéance, pour un tableau importé (un tableau calculé se régénère). */
     private const PAYMENT_COLUMNS = [
@@ -127,7 +130,7 @@ class DossierArchive
         ],
         'loans' => [
             'bank_name', 'amount', 'annual_rate', 'duration_months', 'start_date',
-            'monthly_payment', 'insurance_monthly', 'insurance_type', 'insurance_rate',
+            'first_payment_date', 'monthly_payment', 'insurance_monthly', 'insurance_type', 'insurance_rate',
             'is_dedicated', 'schedule_source', 'fees_amount', 'fees_paid_on',
             'fees_spread_method', 'early_repayment_date', 'early_repayment_amount',
         ],

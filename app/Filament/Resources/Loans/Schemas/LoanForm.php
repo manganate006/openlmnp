@@ -67,8 +67,22 @@ class LoanForm
                                     ->label('Date de début')
                                     ->required()
                                     ->displayFormat('d/m/Y')
-                                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Date d\'effet du prêt (déblocage des fonds). La 1re échéance tombe un mois plus tard.'),
+                                    ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Date d\'effet du prêt, c\'est-à-dire du déblocage des fonds. Sans date de 1re échéance, celle-ci tombe un mois plus tard.'),
                             ]),
+                            DatePicker::make('first_payment_date')
+                                ->label('Date de la 1re échéance')
+                                ->displayFormat('d/m/Y')
+                                ->helperText('Facultatif. À renseigner si votre 1re échéance ne tombe pas un mois après le déblocage, par exemple fonds débloqués le 10 et échéances le 20.')
+                                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'La banque facture les intérêts de la 1re période sur les jours réels : la 1re échéance est plus élevée quand elle tombe plus d\'un mois après le déblocage. Les échéances suivantes tombent le même jour de chaque mois.')
+                                ->rules([
+                                    fn (callable $get) => function (string $attribute, mixed $value, \Closure $fail) use ($get) {
+                                        $error = Loan::firstPaymentDateError($get('start_date'), $value);
+
+                                        if ($error !== null) {
+                                            $fail($error);
+                                        }
+                                    },
+                                ]),
                             TextInput::make('monthly_payment')
                                 ->label('Mensualité (hors assurance)')
                                 ->suffix('€')
@@ -198,6 +212,11 @@ class LoanForm
                                         ? \Carbon\Carbon::parse($get('start_date'))->format('d/m/Y')
                                         : '—'),
                             ]),
+                            Placeholder::make('summary_first_payment_date')
+                                ->label('1re échéance')
+                                ->content(fn (callable $get) => $get('first_payment_date')
+                                    ? \Carbon\Carbon::parse($get('first_payment_date'))->format('d/m/Y')
+                                    : 'Un mois après le déblocage'),
                             Placeholder::make('summary_monthly_payment')
                                 ->label('Mensualité (hors assurance)')
                                 ->content(fn (callable $get) => ($get('monthly_payment') && (float) $get('monthly_payment') > 0)

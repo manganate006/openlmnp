@@ -27,30 +27,73 @@ class LoanService
 
         $loan->payments()->delete();
 
-        $capitalCents = $loan->amount;
-        $annualRate = (float) $loan->annual_rate / 100;
-        $monthlyRate = $annualRate / 12;
-        $months = $loan->duration_months;
-        $remaining = $capitalCents;
-
         // Respecter la mensualité si l'utilisateur en a saisi une > 0
-        if ($loan->monthly_payment > 0) {
-            $monthlyPaymentCents = $loan->monthly_payment;
-        } else {
-            if ($monthlyRate == 0) {
-                $monthlyPaymentCents = (int) round($capitalCents / $months);
-            } else {
-                $monthlyPaymentFloat = ($capitalCents * $monthlyRate) / (1 - pow(1 + $monthlyRate, -$months));
-                $monthlyPaymentCents = (int) round($monthlyPaymentFloat);
-            }
-            $loan->update(['monthly_payment' => $monthlyPaymentCents]);
+        if (! ($loan->monthly_payment > 0)) {
+            $loan->update(['monthly_payment' => $this->theoreticalMonthlyPayment($loan)]);
         }
 
-        $startDate = $loan->start_date->copy();
+        foreach ($this->computeScheduleRows($loan) as $row) {
+            LoanPayment::create(['loan_id' => $loan->id] + $row);
+        }
+
+        // Un recalcul forcé remet l'emprunt sur le tableau théorique : sans
+        // cela, la garde ci-dessus continuerait de protéger des lignes qui ne
+        // viennent plus de la banque.
+        if ($loan->hasImportedSchedule()) {
+            $loan->forceFill(['schedule_source' => Loan::SCHEDULE_COMPUTED])->save();
+        }
+
+        return true;
+    }
+
+    /**
+     * Mensualité hors assurance d'un prêt amortissable à échéances constantes.
+     */
+    public function theoreticalMonthlyPayment(Loan $loan): int
+    {
+        $capitalCents = (int) $loan->amount;
+        $monthlyRate = ((float) $loan->annual_rate / 100) / 12;
+        $months = max(1, (int) $loan->duration_months);
+
+        if ($monthlyRate == 0) {
+            return (int) round($capitalCents / $months);
+        }
+
+        return (int) round(($capitalCents * $monthlyRate) / (1 - pow(1 + $monthlyRate, -$months)));
+    }
+
+    /**
+     * Lignes du tableau d'amortissement théorique, calculées sans rien écrire en base :
+     * `generateSchedule()` les enregistre, la fiche emprunt s'en sert pour comparer un
+     * tableau importé au théorique. Un seul calcul pour les deux.
+     *
+     * 1re période brisée (issue #31) : quand la 1re échéance ne tombe pas un mois après
+     * le déblocage, ses intérêts courent sur les jours réels de la période, au taux
+     * annuel sur 365 jours, comme sur un tableau bancaire. La part de capital reste celle
+     * d'une échéance normale : la 1re échéance est plus (ou moins) élevée, et le capital
+     * restant suit le même chemin jusqu'à zéro.
+     *
+     * @return list<array{payment_date: string, month_number: int, capital_amount: int, interest_amount: int, insurance_amount: int, remaining_capital: int}> centimes
+     */
+    public function computeScheduleRows(Loan $loan): array
+    {
+        $annualRate = (float) $loan->annual_rate / 100;
+        $monthlyRate = $annualRate / 12;
+        $months = (int) $loan->duration_months;
+        $remaining = (int) $loan->amount;
+        $monthlyPaymentCents = $loan->monthly_payment > 0
+            ? (int) $loan->monthly_payment
+            : $this->theoreticalMonthlyPayment($loan);
+
+        $firstPeriodDays = $loan->hasBrokenFirstPeriod()
+            ? (int) $loan->start_date->copy()->startOfDay()->diffInDays($loan->first_payment_date->copy()->startOfDay())
+            : null;
+
         $timeline = $this->insuranceTimeline($loan);
+        $rows = [];
 
         for ($i = 1; $i <= $months; $i++) {
-            $paymentDate = $startDate->copy()->addMonths($i);
+            $paymentDate = $loan->paymentDate($i);
             $applicable = $this->insuranceAt($timeline, $paymentDate);
 
             // Pourcentage annuel, comme annual_rate ci-dessus : la division par 100
@@ -64,35 +107,30 @@ class LoanService
                 $monthlyInsurance = $applicable['insurance_monthly'];
             }
 
+            $monthInterest = (int) round($remaining * $monthlyRate);
+            $interest = $i === 1 && $firstPeriodDays !== null
+                ? (int) round($remaining * $annualRate * $firstPeriodDays / 365)
+                : $monthInterest;
+
             if ($i === $months) {
-                $interest = (int) round($remaining * $monthlyRate);
                 $capitalPaid = $remaining;
                 $remaining = 0;
             } else {
-                $interest = (int) round($remaining * $monthlyRate);
-                $capitalPaid = $monthlyPaymentCents - $interest;
+                $capitalPaid = $monthlyPaymentCents - $monthInterest;
                 $remaining -= $capitalPaid;
             }
 
-            LoanPayment::create([
-                'loan_id'          => $loan->id,
+            $rows[] = [
                 'payment_date'     => $paymentDate->format('Y-m-d'),
                 'month_number'     => $i,
                 'capital_amount'   => $capitalPaid,
                 'interest_amount'  => $interest,
                 'insurance_amount' => $monthlyInsurance,
                 'remaining_capital' => max(0, $remaining),
-            ]);
+            ];
         }
 
-        // Un recalcul forcé remet l'emprunt sur le tableau théorique : sans
-        // cela, la garde ci-dessus continuerait de protéger des lignes qui ne
-        // viennent plus de la banque.
-        if ($loan->hasImportedSchedule()) {
-            $loan->forceFill(['schedule_source' => Loan::SCHEDULE_COMPUTED])->save();
-        }
-
-        return true;
+        return $rows;
     }
 
     /**
@@ -220,7 +258,8 @@ class LoanService
      * - l'année de la mise en location, une échéance payée le jour de la borne ou avant
      *   est exclue, une échéance dont toute la période suit la borne compte en entier, et
      *   l'échéance à cheval est proratisée en jours sur la période qu'elle rémunère (de
-     *   l'échéance précédente à la sienne ; un mois avant pour la toute première) ;
+     *   l'échéance précédente à la sienne ; pour la toute première, du déblocage des
+     *   fonds si la date de la 1re échéance est saisie, sinon un mois avant) ;
      * - les années suivantes ne changent pas.
      *
      * @return list<array{payment: LoanPayment, interest: string, insurance: string}> centimes (bcmath, non proratés)
@@ -253,7 +292,9 @@ class LoanService
 
         foreach ($payments as $payment) {
             $paidOn = $payment->payment_date->copy()->startOfDay();
-            $periodStart = $previous ?? $paidOn->copy()->subMonthNoOverflow();
+            $periodStart = $previous ?? ($loan->first_payment_date !== null
+                ? $loan->start_date->copy()->startOfDay()
+                : $paidOn->copy()->subMonthNoOverflow());
             $previous = $paidOn;
 
             if ((int) $paidOn->year !== $year || $paidOn->lessThanOrEqualTo($start)) {

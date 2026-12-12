@@ -36,6 +36,7 @@ class CreateLoan extends Tool
             'annual_rate'             => 'required|numeric|min:0',
             'duration_months'         => 'required|integer|min:1',
             'start_date'              => 'required|date_format:Y-m-d',
+            'first_payment_date'      => 'nullable|date_format:Y-m-d',
             'monthly_payment'         => 'nullable|numeric|min:0',
             'insurance_type'          => "nullable|in:{$insuranceTypeList}",
             'insurance_monthly'       => 'nullable|numeric|min:0',
@@ -47,6 +48,12 @@ class CreateLoan extends Tool
             'early_repayment_date'    => 'nullable|date_format:Y-m-d',
             'early_repayment_amount'  => 'nullable|numeric|min:0',
         ]);
+
+        $firstPaymentError = Loan::firstPaymentDateError($validated['start_date'], $validated['first_payment_date'] ?? null);
+
+        if ($firstPaymentError !== null) {
+            return Response::error($firstPaymentError);
+        }
 
         // Vérification de propriété : findOrFail échoue (BelongsToUserScope) si le bien
         // n'appartient pas à l'utilisateur authentifié.
@@ -61,6 +68,7 @@ class CreateLoan extends Tool
             'annual_rate'             => $validated['annual_rate'],
             'duration_months'         => $validated['duration_months'],
             'start_date'              => $validated['start_date'],
+            'first_payment_date'      => $validated['first_payment_date'] ?? null,
             'monthly_payment'         => $toCents((float) ($validated['monthly_payment'] ?? 0)),
             'insurance_type'          => $validated['insurance_type'] ?? Loan::INSURANCE_FIXED,
             'insurance_monthly'       => $toCents((float) ($validated['insurance_monthly'] ?? 0)),
@@ -87,6 +95,7 @@ class CreateLoan extends Tool
             'annual_rate'              => $loan->annual_rate,
             'duration_months'          => $loan->duration_months,
             'start_date'               => $loan->start_date->toDateString(),
+            'first_payment_date'       => $loan->first_payment_date?->toDateString(),
             'end_date'                 => $loan->end_date->toDateString(),
             'monthly_payment_eur'      => $loan->monthly_payment_euros,
             'insurance_type'           => $loan->insurance_type,
@@ -111,7 +120,8 @@ class CreateLoan extends Tool
             'amount'                 => $schema->number()->description('Capital emprunté en euros')->required(),
             'annual_rate'            => $schema->number()->description('Taux nominal annuel en % (ex : 1.5 pour 1,5 %)')->required(),
             'duration_months'        => $schema->integer()->description('Durée totale en mois (ex : 240 pour 20 ans)')->required(),
-            'start_date'             => $schema->string()->description('Date d\'effet du prêt, c\'est-à-dire du déblocage des fonds (Y-m-d). La 1re échéance tombe un mois plus tard.')->required(),
+            'start_date'             => $schema->string()->description('Date d\'effet du prêt, c\'est-à-dire du déblocage des fonds (Y-m-d). La 1re échéance tombe un mois plus tard, sauf si first_payment_date est renseignée.')->required(),
+            'first_payment_date'     => $schema->string()->description('Date de la 1re échéance (Y-m-d), si elle ne tombe pas un mois après le déblocage (cas courant : déblocage le 10, échéances le 20). Les intérêts de cette 1re période sont alors comptés sur les jours réels (taux annuel sur 365 jours), et les échéances suivantes tombent le même jour de chaque mois. Absent = un mois après start_date')->nullable(),
             'monthly_payment'        => $schema->number()->description('Mensualité hors assurance en euros. Absent ou 0 = calcul automatique')->nullable(),
             'insurance_type'         => $schema->string()->description('fixed (montant fixe mensuel, défaut) ou variable (taux sur capital restant dû)')->nullable(),
             'insurance_monthly'      => $schema->number()->description('Montant mensuel de l\'assurance en euros, si insurance_type=fixed')->nullable(),

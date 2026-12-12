@@ -64,6 +64,7 @@ class ComputeLoanSchedule extends Tool
                 'annual_rate_pct'       => (float) $loan->annual_rate,
                 'duration_months'       => $loan->duration_months,
                 'start_date'            => $loan->start_date->toDateString(),
+                'first_payment_date'    => $loan->first_payment_date?->toDateString(),
                 'end_date'              => $loan->end_date->toDateString(),
                 'monthly_payment_eur'   => bcdiv((string) $loan->monthly_payment, '100', 2),
                 'insurance_monthly_eur' => bcdiv((string) $loan->insurance_monthly, '100', 2),

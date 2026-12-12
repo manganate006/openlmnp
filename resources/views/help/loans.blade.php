@@ -7,7 +7,8 @@
         <li data-icon="&#x1F4B5;"><strong>Capital emprunté</strong> &mdash; Montant total du prêt</li>
         <li data-icon="&#x1F4C8;"><strong>Taux d'intérêt</strong> &mdash; Taux nominal annuel</li>
         <li data-icon="&#x1F4C5;"><strong>Durée</strong> &mdash; Nombre de mois du prêt</li>
-        <li data-icon="&#x1F5D3;"><strong>Date de début</strong> &mdash; Date d'effet du prêt (déblocage des fonds) : la 1re échéance tombe un mois plus tard. Sur le tableau de votre banque, reculez d'un mois la date de la 1re échéance</li>
+        <li data-icon="&#x1F5D3;"><strong>Date de début</strong> &mdash; Date d'effet du prêt, c'est-à-dire du déblocage des fonds. Sans autre précision, la 1re échéance tombe un mois plus tard</li>
+        <li data-icon="&#x1F4C6;"><strong>Date de la 1re échéance</strong> &mdash; Facultative. Renseignez-la si votre 1re échéance ne tombe pas un mois après le déblocage, par exemple fonds débloqués le 10 mars et échéances le 20 de chaque mois à partir du 20 avril. Votre banque facture alors les intérêts de cette 1re période sur les jours réels (taux annuel sur 365 jours), et OpenLMNP fait de même : la 1re échéance est plus élevée que les suivantes, et ce supplément d'intérêts est déductible comme les autres</li>
         <li data-icon="&#x1F6E1;"><strong>Assurance</strong> &mdash; Montant mensuel de l'assurance emprunteur</li>
     </ul>
 
@@ -25,7 +26,7 @@
 
     <h3>Remboursement anticipé</h3>
     <p>Si vous avez remboursé un emprunt par anticipation, saisissez-le (date et capital remboursé) sur la fiche de l'emprunt. Cette saisie ne joue que sur les <strong>frais d'emprunt étalés</strong> : le solde qui restait à déduire devient déductible au prorata du capital remboursé par rapport au capital restant dû avant le remboursement (un remboursement intégral rend donc tout le solde déductible l'année même du remboursement). Le reste, s'il y en a, continue d'être étalé sur la durée restante.</p>
-    <p>Un remboursement anticipé ne régénère pas le tableau d'amortissement théorique : les intérêts et l'assurance des échéances déjà calculées restent ceux du plan initial, à corriger vous-même si besoin (page de détail de l'emprunt).</p>
+    <p>Un remboursement anticipé ne régénère pas le tableau d'amortissement théorique : les échéances restent celles du plan initial, et l'application ne permet pas de les modifier une à une. Pour déduire les intérêts et l'assurance réellement payés, importez le tableau d'amortissement que la banque vous remet après le remboursement (« Importer un justificatif ») : il crée un emprunt qui porte les échéances réelles, à garder à la place de celui-ci.</p>
 
     <h3>Bien habité avant d'être loué</h3>
     <p>Si vous avez occupé le logement avant de le louer, cochez <strong>« Occupé à titre privé avant la location »</strong> sur la fiche du bien. Les intérêts, l'assurance et les frais d'emprunt de la période privée ne sont alors plus déduits, et l'échéance qui chevauche la mise en location l'est au prorata des jours loués. Sans cette case, toutes les échéances de l'année comptent, ce qui convient à un bien acheté pour être loué.</p>
@@ -39,7 +40,8 @@
     <p>La colonne <strong>« Assurance »</strong> de la liste des emprunts affiche toujours celle qui s'applique aujourd'hui : l'assurance initiale, ou le dernier changement entré en vigueur.</p>
 
     <h3>Tableau d'amortissement</h3>
-    <p>Le tableau d'amortissement est calculé automatiquement. Vous pouvez le consulter en détail par l'action <strong>« Détail »</strong> du menu <strong>⋮</strong>, en bout de ligne de l'emprunt.</p>
+    <p>Le tableau d'amortissement est calculé automatiquement, et recalculé quand vous modifiez le capital, le taux, la durée, les dates, la mensualité ou l'assurance d'un emprunt. Vous pouvez le consulter en détail par l'action <strong>« Détail »</strong> du menu <strong>⋮</strong>, en bout de ligne de l'emprunt.</p>
+    <p>Un tableau importé de votre banque n'est jamais recalculé : il porte les échéances réelles, différé ou période brisée compris.</p>
 
     <div class="ctx-tip">
         <strong>Astuce :</strong> Les intérêts sont plus élevés en début de prêt, ce qui maximise la déduction fiscale les premières années.
