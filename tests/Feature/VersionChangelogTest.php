@@ -443,9 +443,11 @@ it('shows five versions, then all of them on demand', function () {
     expect($page->instance()->releaseNotesToShow())->toHaveCount(5);
     $page->assertSee('Afficher toutes les versions');
 
+    // On vise le bouton, pas son libellé : les notes affichées peuvent le citer (celles de
+    // la 2.6.0 le font), et un assertDontSee sur le texte échouerait alors à tort.
     $page->call('showAllVersionNotes')
         ->assertSet('showAllVersions', true)
-        ->assertDontSee('Afficher toutes les versions');
+        ->assertDontSeeHtml('wire:click="showAllVersionNotes"');
 
     expect($page->instance()->releaseNotesToShow())->toHaveCount($all);
 });
@@ -455,7 +457,7 @@ it('offers every version on the update page too', function () {
     $this->actingAs(administrator());
 
     Livewire::test(AdminUpdate::class)
-        ->assertSee('Afficher toutes les versions')
+        ->assertSeeHtml('wire:click="showAllVersionNotes"')
         ->call('showAllVersionNotes')
-        ->assertDontSee('Afficher toutes les versions');
+        ->assertDontSeeHtml('wire:click="showAllVersionNotes"');
 });
