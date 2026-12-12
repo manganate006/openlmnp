@@ -39,6 +39,9 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   `update_loan`.
 - L'aide des emprunts promettait de corriger soi-même les échéances depuis la page de détail,
   qui ne le permet pas. Elle indique désormais ce qui est possible.
+- La carte « Indivision » de l'écran Nouveautés se présentait comme une nouveauté de chaque
+  version installée et revenait après chaque mise à jour. Elle porte désormais la version qui
+  l'a apportée (2.0) et ne revient plus une fois fermée.
 
 Merci à [@cocool97](https://github.com/cocool97) pour les issues
 [#30](https://github.com/manganate006/openlmnp/issues/30) et

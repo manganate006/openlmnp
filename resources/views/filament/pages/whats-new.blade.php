@@ -34,7 +34,7 @@
             <div class="wn-novelty-head">
                 <x-heroicon-o-sparkles class="wn-novelty-icon" style="width:22px;height:22px" />
                 <div>
-                    <span class="wn-novelty-badge">Nouveau en {{ $this->currentVersion() }}</span>
+                    <span class="wn-novelty-badge">Nouveau en {{ $this->noveltyVersionLabel() }}</span>
                     <h3>Indivision : une liasse, une quote-part par indivisaire</h3>
                     <p>Pour un bien détenu à plusieurs sans société.</p>
                 </div>

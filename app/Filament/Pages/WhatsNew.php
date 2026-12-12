@@ -40,6 +40,9 @@ class WhatsNew extends Page
         return AdminUpdate::canAccess();
     }
 
+    /** Version qui a apporté la nouveauté annoncée par la carte (indivision, dossiers liés). */
+    public const NOVELTY_VERSION = '2.0.0';
+
     /**
      * Carte « Nouveauté » (maquette écran 8, variante B) : mémorisée PAR VERSION, pas par un
      * simple booléen — sinon, une fois fermée, elle resterait masquée pour toujours, y compris
@@ -48,7 +51,22 @@ class WhatsNew extends Page
      */
     public function showsNoveltyCard(): bool
     {
-        return auth()->user()->whats_new_dismissed_version !== $this->currentVersion();
+        $dismissed = auth()->user()->whats_new_dismissed_version;
+
+        // Fermée à partir de la version qui a apporté la nouveauté : elle ne revient plus.
+        // Avant, elle revenait à chaque release avec le même contenu, étiquetée « Nouveau en »
+        // la version installée (l'indivision passait pour une nouveauté de la 2.6.0).
+        if (is_string($dismissed) && preg_match('/^\d+\.\d+\.\d+/', $dismissed) === 1) {
+            return version_compare($dismissed, self::NOVELTY_VERSION, '<');
+        }
+
+        return true;
+    }
+
+    /** Libellé de la version qui a apporté la nouveauté de la carte, ex. « 2.0 ». */
+    public function noveltyVersionLabel(): string
+    {
+        return preg_replace('/\.0$/', '', self::NOVELTY_VERSION);
     }
 
     public function dismissNoveltyCard(): void
