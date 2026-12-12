@@ -774,13 +774,19 @@ antérieures sont exposées à CVE-2026-109618 et CVE-2026-109619) (extensions `
 ## Mise à jour
 
 La page **Nouveautés**, accessible à **tous les utilisateurs**, affiche la version
-installée, la dernière version publiée et les notes des cinq dernières versions. Le relevé
-est automatique et conservé une heure ; il n'a lieu qu'après le premier affichage de la
-page, jamais pendant son chargement.
+installée, la dernière version publiée et les notes des cinq dernières versions (un bouton
+déroule l'historique complet). Les notes de la version installée et des précédentes sont lues
+dans le fichier `CHANGELOG.md` livré avec l'application ; seules les versions plus récentes
+viennent de GitHub. Ce relevé est automatique et conservé une heure ; il n'a lieu qu'après le
+premier affichage de la page, jamais pendant son chargement.
+
+À la première connexion qui suit une mise à jour, chaque utilisateur voit une fenêtre avec
+les notes des versions sorties depuis sa dernière visite, lues dans le même fichier local.
 
 > **Instance sans accès sortant** : `UPDATE_CHECK_ENABLED=false` (variable `-e` du
-> `docker run`) coupe entièrement l'interrogation de GitHub. La version installée, lue
-> localement, reste affichée ; seules les notes de version deviennent indisponibles.
+> `docker run`) coupe entièrement l'interrogation de GitHub. La version installée et les
+> notes de version livrées avec elle restent affichées ; seules les versions publiées depuis
+> n'apparaissent pas.
 
 Pour mettre à jour une installation Docker :
 

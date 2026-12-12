@@ -676,14 +676,21 @@ l'administrateur de l'instance. Elle affiche :
   image Docker officielle, offre en ligne), où l'annonce n'est faite qu'à l'administrateur,
   seul à pouvoir agir ;
 - les **notes des cinq dernières versions**, mises en forme, chacune marquée « votre
-  version » ou « plus récente » — ce qui montre d'un coup d'œil ce qui vous manque.
+  version » ou « plus récente » - ce qui montre d'un coup d'œil ce qui vous manque. Le bouton
+  « Afficher toutes les versions » déroule l'historique complet.
 
-La version installée est lue localement. Les notes de version viennent des *releases*
-publiées sur le dépôt GitHub du projet : c'est le seul échange sortant de cette page, il ne
-transmet aucune donnée de votre comptabilité, il se déclenche après l'affichage de la page
-(jamais pendant son chargement) et son résultat est conservé une heure. Une instance sans
-accès sortant peut le couper entièrement — voir `UPDATE_CHECK_ENABLED` dans
+La version installée et ses notes sont lues localement : le fichier `CHANGELOG.md` est livré
+avec chaque version, et ses notes s'affichent donc aussi sur une instance sans accès à
+Internet. Seules les versions plus récentes que la vôtre viennent des *releases* publiées sur
+le dépôt GitHub du projet : c'est le seul échange sortant de cette page, il ne transmet
+aucune donnée de votre comptabilité, il se déclenche après l'affichage de la page (jamais
+pendant son chargement) et son résultat est conservé une heure. Une instance sans accès
+sortant peut le couper entièrement - voir `UPDATE_CHECK_ENABLED` dans
 [INSTALLATION.md](INSTALLATION.md).
+
+Après une mise à jour, chaque utilisateur voit à sa connexion suivante une fenêtre
+« Quoi de neuf » avec les notes des versions sorties depuis sa dernière visite. Elle ne
+s'affiche ni pour un compte tout juste créé, ni dans la démonstration.
 
 Installer une mise à jour reste une action d'administration, sur la page *Mises à jour*.
 

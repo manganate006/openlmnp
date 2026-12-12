@@ -4,6 +4,24 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Notes de version disponibles hors ligne** : les écrans Nouveautés et Mises à jour lisent
+  les notes de la version installée et des précédentes dans le fichier `CHANGELOG.md` livré
+  avec l'application, sans aucun appel réseau. Elles s'affichent donc aussi sur une instance
+  sans accès à Internet ou avec `UPDATE_CHECK_ENABLED=false`. GitHub ne sert plus qu'à
+  ajouter en tête les versions publiées depuis. Cinq versions sont affichées par défaut, le
+  bouton « Afficher toutes les versions » donne l'historique complet. Le fichier fait
+  désormais partie de l'archive de release et de la mise à jour en place.
+- **Fenêtre « Quoi de neuf » après une mise à jour** : à la première connexion qui suit une
+  mise à jour, chaque utilisateur voit les notes des versions sorties depuis sa dernière
+  visite, lues dans le même fichier local. « Fermer » ne la fait plus revenir avant la
+  version suivante. Rien ne s'affiche pour un nouveau compte ni pour un compte de
+  démonstration.
+
+Merci à [@cocool97](https://github.com/cocool97) pour l'issue
+[#30](https://github.com/manganate006/openlmnp/issues/30).
+
 ## [2.5.0] - 2026-12-12
 
 ### Ajouté

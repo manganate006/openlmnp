@@ -1,6 +1,10 @@
 {{--
     Version installée, dernière version publiée et notes des dernières releases.
 
+    Les notes de la version installée et des précédentes viennent du `CHANGELOG.md` livré
+    avec l'application (issue #30) : elles s'affichent hors ligne. GitHub n'ajoute que les
+    versions publiées depuis.
+
     Partagé par `filament/pages/whats-new` (tout utilisateur) et `filament/pages/admin-update`
     (administrateurs) — le patron est celui de `depreciation-editor-core` : un seul markup,
     la logique serveur dans le trait `App\Filament\Pages\Concerns\ShowsVersionInfo`.
@@ -23,6 +27,10 @@
         .vc-badge-muted { background: var(--olmnp-surface-muted); color: var(--olmnp-fg-muted); }
         .vc-badge-error { background: var(--olmnp-danger-bg); color: var(--olmnp-danger-fg); }
         .vc-note { font-size: 13px; color: var(--olmnp-fg-muted); margin-top: 12px; }
+        .vc-note-top { margin: 0 0 16px; }
+        .vc-more { margin-top: 12px; text-align: center; }
+        .vc-more-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; background: var(--olmnp-surface); color: var(--olmnp-fg-strong); border: 1px solid var(--olmnp-border-strong); }
+        .vc-more-btn:hover { background: var(--olmnp-surface-muted); }
         .vc-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--olmnp-fg-strong); }
         .vc-release { padding: 16px; background: var(--olmnp-surface-muted); border-radius: 8px; margin-bottom: 12px; }
         .vc-release:last-child { margin-bottom: 0; }
@@ -103,7 +111,19 @@
     <div class="vc-card">
         <h3 class="vc-title">Nouveautés des dernières versions</h3>
 
-        @if(! $this->versionCheckEnabled())
+        @php($releaseNotes = $this->releaseNotesToShow())
+
+        @if(count($releaseNotes) > 0)
+            {{-- Notes locales (`CHANGELOG.md` livré avec l'application) : présentes même hors
+                 ligne. Seules les versions plus récentes que l'installée viennent de GitHub. --}}
+            @if(! $this->versionCheckEnabled())
+                <p class="vc-note vc-note-top">
+                    Le relevé des versions publiées est désactivé sur cette instance
+                    (<code>UPDATE_CHECK_ENABLED=false</code>) : voici les notes livrées avec votre
+                    version. Les versions sorties depuis n'apparaissent pas ici.
+                </p>
+            @endif
+        @elseif(! $this->versionCheckEnabled())
             <p class="vc-note">
                 Le relevé des versions publiées est désactivé sur cette instance
                 (<code>UPDATE_CHECK_ENABLED=false</code>) : les notes de version ne peuvent pas
@@ -112,10 +132,12 @@
             </p>
         @elseif($changelog === null)
             <p class="vc-note">Récupération des notes de version&hellip;</p>
-        @elseif(count($changelog) === 0)
-            <p class="vc-note">Aucune note de version n'a pu être récupérée pour le moment.</p>
         @else
-            @foreach($changelog as $release)
+            <p class="vc-note">Aucune note de version n'a pu être récupérée pour le moment.</p>
+        @endif
+
+        @if(count($releaseNotes) > 0)
+            @foreach($releaseNotes as $release)
                 <div class="vc-release">
                     <div class="vc-release-head">
                         <span class="vc-release-version">v{{ $release['version'] }}</span>
@@ -127,7 +149,7 @@
                         @if(($release['name'] ?? '') !== '' && ! str_contains($release['name'], $release['version']))
                             <span class="vc-release-date">{{ $release['name'] }}</span>
                         @endif
-                        @if($release['published_at'])
+                        @if($release['published_at'] ?? null)
                             <span class="vc-release-date">{{ \Carbon\Carbon::parse($release['published_at'])->format('d/m/Y') }}</span>
                         @endif
                         @if($release['version'] === $this->currentVersion())
@@ -137,11 +159,19 @@
                         @endif
                     </div>
 
-                    @if($release['changelog'])
+                    @if($release['changelog'] ?? '')
                         <div class="vc-notes">{!! $this->renderReleaseNotes($release['changelog']) !!}</div>
                     @endif
                 </div>
             @endforeach
+
+            @if($this->hiddenReleaseNotesCount() > 0)
+                <div class="vc-more">
+                    <button type="button" class="vc-more-btn" wire:click="showAllVersionNotes" wire:loading.attr="disabled" wire:target="showAllVersionNotes">
+                        Afficher toutes les versions ({{ $this->hiddenReleaseNotesCount() }} de plus)
+                    </button>
+                </div>
+            @endif
         @endif
     </div>
 </div>

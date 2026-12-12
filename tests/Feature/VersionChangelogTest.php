@@ -354,3 +354,108 @@ it('leaves no hardcoded version anywhere in the views', function () {
 
     expect($offenders)->toBe([]);
 });
+
+// =========================================================================================
+// 5. Notes locales : la version installée se lit sans réseau (issue #30)
+//
+// Avant, les notes ne venaient que de GitHub : une instance hors ligne, ou dont le relevé
+// est coupé, affichait « Aucune note de version n'a pu être récupérée », y compris pour la
+// version qu'elle fait tourner. Le CHANGELOG.md livré avec l'application fait désormais foi
+// pour l'installée et les précédentes ; GitHub n'ajoute que les versions plus récentes.
+// =========================================================================================
+
+it('shows the local notes of the installed version when the check is disabled', function () {
+    config(['updater.check_enabled' => false]);
+    Http::fake();
+    $this->actingAs(ordinaryUser());
+
+    Livewire::test(WhatsNew::class)
+        ->call('refreshVersionInfo')
+        ->assertOk()
+        ->assertSee('votre version')
+        ->assertSee('voici les notes livrées avec votre')
+        ->assertDontSee('ne peuvent pas être récupérées');
+
+    Http::assertNothingSent();
+});
+
+it('shows the local notes when github is unreachable', function () {
+    Http::fake(['api.github.com/*' => Http::response([], 500)]);
+    $this->actingAs(ordinaryUser());
+
+    Livewire::test(WhatsNew::class)
+        ->call('refreshVersionInfo')
+        ->assertOk()
+        ->assertSee('votre version')
+        ->assertDontSee("Aucune note de version n'a pu être récupérée");
+});
+
+it('shows the local notes at mount, before any network call', function () {
+    fakeGithubReleases();
+    $this->actingAs(administrator());
+
+    Livewire::test(WhatsNew::class)->assertSee('votre version');
+    Livewire::test(AdminUpdate::class)->assertSee('votre version');
+
+    Http::assertNothingSent();
+});
+
+it('puts newer github releases on top of the local notes', function () {
+    fakeGithubReleases();
+    $this->actingAs(ordinaryUser());
+
+    $page = Livewire::test(WhatsNew::class)->call('refreshVersionInfo');
+    $versions = array_column($page->instance()->releaseNotesToShow(), 'version');
+
+    expect($versions[0])->toBe('99.0.0')
+        ->and($versions[1])->toBe((new UpdateService())->getCurrentVersion());
+});
+
+it('ignores the github notes of an already installed version', function () {
+    $current = (new UpdateService())->getCurrentVersion();
+    Http::fake([
+        'api.github.com/repos/*/releases/latest' => Http::response(['tag_name' => 'v'.$current, 'body' => ''], 200),
+        'api.github.com/repos/*/releases*' => Http::response([[
+            'tag_name' => 'v'.$current,
+            'name' => '',
+            'published_at' => '2026-09-04T10:00:00Z',
+            'body' => 'Texte venu de GitHub',
+        ]], 200),
+        'api.github.com/*' => Http::response(['ahead_by' => 0, 'commits' => []], 200),
+    ]);
+    $this->actingAs(ordinaryUser());
+
+    // Le fichier local, livré avec la version, fait foi pour elle : pas de doublon, et pas
+    // de dépendance au réseau pour un texte qu'on a déjà.
+    Livewire::test(WhatsNew::class)
+        ->call('refreshVersionInfo')
+        ->assertSee('votre version')
+        ->assertDontSee('Texte venu de GitHub');
+});
+
+it('shows five versions, then all of them on demand', function () {
+    config(['updater.check_enabled' => false]);
+    $this->actingAs(ordinaryUser());
+
+    $all = count((new \App\Services\LocalChangelog())->releases());
+    $page = Livewire::test(WhatsNew::class);
+
+    expect($page->instance()->releaseNotesToShow())->toHaveCount(5);
+    $page->assertSee('Afficher toutes les versions');
+
+    $page->call('showAllVersionNotes')
+        ->assertSet('showAllVersions', true)
+        ->assertDontSee('Afficher toutes les versions');
+
+    expect($page->instance()->releaseNotesToShow())->toHaveCount($all);
+});
+
+it('offers every version on the update page too', function () {
+    config(['updater.check_enabled' => false]);
+    $this->actingAs(administrator());
+
+    Livewire::test(AdminUpdate::class)
+        ->assertSee('Afficher toutes les versions')
+        ->call('showAllVersionNotes')
+        ->assertDontSee('Afficher toutes les versions');
+});

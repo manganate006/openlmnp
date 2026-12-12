@@ -230,6 +230,11 @@ class AdminPanelProvider extends PanelProvider
             // `FEEDBACK_ENABLED=false`, le composant n'est même pas monté — une instance
             // auto-hébergée qui l'éteint ne paie pas un aller-retour Livewire par page.
             ->renderHook('panels::body.end', fn () => config('feedback.enabled') ? view('livewire.feedback-prompt-hook') : '')
+            // Fenêtre « Quoi de neuf » à la première connexion après une mise à jour (issue #30).
+            // Non conditionnée : les notes viennent du CHANGELOG.md livré avec l'application,
+            // sans réseau. Le composant ne rend rien tant que l'utilisateur n'a rien manqué,
+            // et jamais pour un compte de démonstration.
+            ->renderHook('panels::body.end', fn () => view('livewire.whats-new-prompt-hook'))
             // Compte à rebours du bac à sable. Conditionné ici, comme ci-dessus : hors mode
             // démonstration le composant n'est pas monté du tout, et une instance normale ne
             // paie pas un aller-retour Livewire par page pour un compteur qui n'existe pas.
