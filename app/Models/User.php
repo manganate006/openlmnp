@@ -40,7 +40,7 @@ use SensitiveParameter;
 // posés UNIQUEMENT par les méthodes du contrat `HasAppAuthentication`/
 // `HasAppAuthenticationRecovery` ci-dessous (appelées par les actions Filament
 // elles-mêmes, jamais par un `update()` de formulaire).
-#[Fillable(['name', 'email', 'password', 'siren', 'is_indivision', 'co_owners', 'loan_fees_spread_from', 'is_admin', 'linked_dossier_quota', 'nav_mode', 'timezone', 'onboarding_dismissed_at', 'whats_new_dismissed_version', 'mcp_enabled', 'is_demo', 'demo_expires_at', 'feedback_prompted_at', 'feedback_answered_at', 'demo_reminders_seen', 'demo_seed', 'demo_email', 'demo_email_consent_at', 'demo_newsletter_at', 'demo_extended_at', 'demo_claim_token', 'demo_promoted_at', 'demo_seed_choice', 'demo_upsell_prompted_at', 'ai_api_key', 'ai_consented_at', 'ai_data_access', 'ai_model_documents', 'ai_model_chat'])]
+#[Fillable(['name', 'email', 'password', 'siren', 'is_indivision', 'co_owners', 'loan_fees_spread_from', 'is_admin', 'linked_dossier_quota', 'nav_mode', 'timezone', 'onboarding_dismissed_at', 'whats_new_dismissed_version', 'last_seen_version', 'mcp_enabled', 'is_demo', 'demo_expires_at', 'feedback_prompted_at', 'feedback_answered_at', 'demo_reminders_seen', 'demo_seed', 'demo_email', 'demo_email_consent_at', 'demo_newsletter_at', 'demo_extended_at', 'demo_claim_token', 'demo_promoted_at', 'demo_seed_choice', 'demo_upsell_prompted_at', 'ai_api_key', 'ai_consented_at', 'ai_data_access', 'ai_model_documents', 'ai_model_chat'])]
 #[Hidden(['password', 'remember_token', 'ai_api_key', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {

@@ -15,9 +15,24 @@
 
     <div class="ctx-tip">
         Les notes des dernières versions sont affichées en haut de cette page, et aussi sur
-        l'écran <strong>Nouveautés</strong> &mdash; celui-là est accessible à tous vos
-        utilisateurs, pas seulement aux administrateurs.
+        l'écran <strong>Nouveautés</strong>, accessible à tous vos utilisateurs, pas seulement
+        aux administrateurs.
     </div>
+
+    <h3>Notes de version, même hors ligne</h3>
+    <p>
+        Les notes de la version installée et des précédentes sont lues dans le fichier
+        <strong>CHANGELOG.md</strong> livré avec l'application : elles s'affichent sans accès à
+        Internet, et aussi avec <strong>UPDATE_CHECK_ENABLED=false</strong>. GitHub ne sert qu'à
+        ajouter en tête les versions publiées depuis la vôtre. Cinq versions sont affichées,
+        le bouton <strong>Afficher toutes les versions</strong> donne l'historique complet.
+    </p>
+    <p>
+        Après une mise à jour, chaque utilisateur voit à sa connexion suivante une fenêtre
+        avec les nouveautés des versions sorties depuis sa dernière visite. Rien n'est à
+        régler : elle ne s'affiche ni pour un compte tout juste créé, ni dans la
+        démonstration.
+    </p>
 
     <h3>Avis de sécurité</h3>
     <p>Quand le projet publie un avis de sécurité qui concerne votre version, un bandeau rouge ou ambre s'affiche en haut de chaque page, pour les administrateurs seulement. Il indique la version qui corrige le problème et, le cas échéant, un lien « Lire l'avis ».</p>
