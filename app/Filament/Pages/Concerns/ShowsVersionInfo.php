@@ -164,6 +164,21 @@ trait ShowsVersionInfo
     }
 
     /**
+     * Message affiché quand le relevé des versions publiées échoue.
+     *
+     * Les messages de `UpdateService` s'adressent à l'administrateur : ils renvoient au
+     * token GitHub des paramètres de la page Mises à jour, ou à `.env`. Un utilisateur qui
+     * n'est pas administrateur ne voit ni l'un ni l'autre : on lui dit seulement que la
+     * vérification n'a pas pu se faire, ce qui ne l'empêche pas de lire les notes locales.
+     */
+    public function versionCheckErrorMessage(?string $error): string
+    {
+        return auth()->user()?->is_admin
+            ? (string) $error
+            : 'Impossible de vérifier pour l\'instant s\'il existe une version plus récente. Les notes des versions ci-dessous restent à jour.';
+    }
+
+    /**
      * Annonce-t-on qu'une version plus récente existe ?
      *
      * Non sur une instance qui ne peut pas se mettre à jour elle-même (cloud, image Docker

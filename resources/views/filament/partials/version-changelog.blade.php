@@ -101,7 +101,7 @@
         </div>
 
         @if($this->versionCheckEnabled() && $updateInfo && isset($updateInfo['error']))
-            <div class="vc-note">{{ $updateInfo['error'] }}</div>
+            <div class="vc-note">{{ $this->versionCheckErrorMessage($updateInfo['error']) }}</div>
         @endif
     </div>
 

@@ -461,3 +461,24 @@ it('offers every version on the update page too', function () {
         ->call('showAllVersionNotes')
         ->assertDontSeeHtml('wire:click="showAllVersionNotes"');
 });
+
+it('never sends a non-administrator to GitHub token settings they cannot see (OP 3140)', function () {
+    Http::fake(['api.github.com/*' => Http::response([], 403)]);
+    $this->actingAs(ordinaryUser());
+
+    Livewire::test(WhatsNew::class)
+        ->call('refreshVersionInfo')
+        ->assertSee('Vérification impossible')
+        ->assertSee('Impossible de vérifier pour l')
+        ->assertDontSee('token GitHub')
+        ->assertDontSee('GITHUB_');
+});
+
+it('keeps the actionable GitHub message for the administrator', function () {
+    Http::fake(['api.github.com/*' => Http::response([], 403)]);
+    $this->actingAs(administrator());
+
+    Livewire::test(AdminUpdate::class)
+        ->call('refreshVersionInfo')
+        ->assertSee('Configurez le token GitHub');
+});
