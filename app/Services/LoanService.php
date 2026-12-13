@@ -67,11 +67,14 @@ class LoanService
      * `generateSchedule()` les enregistre, la fiche emprunt s'en sert pour comparer un
      * tableau importé au théorique. Un seul calcul pour les deux.
      *
-     * 1re période brisée (issue #31) : quand la 1re échéance ne tombe pas un mois après
-     * le déblocage, ses intérêts courent sur les jours réels de la période, au taux
-     * annuel sur 365 jours, comme sur un tableau bancaire. La part de capital reste celle
-     * d'une échéance normale : la 1re échéance est plus (ou moins) élevée, et le capital
-     * restant suit le même chemin jusqu'à zéro.
+     * 1re période brisée (issues #31 et #32) : quand la 1re échéance ne tombe pas un mois
+     * après le déblocage, ses intérêts sont ceux d'un mois (taux annuel / 12) au prorata
+     * des jours réels de la période, rapportés aux jours de la période mensuelle qui se
+     * termine à la 1re échéance (du 20/03 au 20/04 : 31 jours). C'est le calcul des banques,
+     * vérifié au centime sur un tableau réel (#32) : 250 € + 250 € × 10 / 31 = 330,65 €
+     * pour 41 jours, là où le taux annuel sur 365 jours (v2.6.0) donnait 336,99 €.
+     * La part de capital reste celle d'une échéance normale : la 1re échéance est plus (ou
+     * moins) élevée, et le capital restant suit le même chemin jusqu'à zéro.
      *
      * @return list<array{payment_date: string, month_number: int, capital_amount: int, interest_amount: int, insurance_amount: int, remaining_capital: int}> centimes
      */
@@ -85,9 +88,13 @@ class LoanService
             ? (int) $loan->monthly_payment
             : $this->theoreticalMonthlyPayment($loan);
 
-        $firstPeriodDays = $loan->hasBrokenFirstPeriod()
-            ? (int) $loan->start_date->copy()->startOfDay()->diffInDays($loan->first_payment_date->copy()->startOfDay())
-            : null;
+        $firstPeriodDays = null;
+        $referenceDays = null;
+        if ($loan->hasBrokenFirstPeriod()) {
+            $firstPayment = $loan->first_payment_date->copy()->startOfDay();
+            $firstPeriodDays = (int) $loan->start_date->copy()->startOfDay()->diffInDays($firstPayment);
+            $referenceDays = (int) $firstPayment->copy()->subMonthNoOverflow()->diffInDays($firstPayment);
+        }
 
         $timeline = $this->insuranceTimeline($loan);
         $rows = [];
@@ -109,7 +116,7 @@ class LoanService
 
             $monthInterest = (int) round($remaining * $monthlyRate);
             $interest = $i === 1 && $firstPeriodDays !== null
-                ? (int) round($remaining * $annualRate * $firstPeriodDays / 365)
+                ? (int) round($remaining * $monthlyRate * $firstPeriodDays / $referenceDays)
                 : $monthInterest;
 
             if ($i === $months) {

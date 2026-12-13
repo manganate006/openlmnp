@@ -8,7 +8,7 @@
         <li data-icon="&#x1F4C8;"><strong>Taux d'intérêt</strong> &mdash; Taux nominal annuel</li>
         <li data-icon="&#x1F4C5;"><strong>Durée</strong> &mdash; Nombre de mois du prêt</li>
         <li data-icon="&#x1F5D3;"><strong>Date de début</strong> &mdash; Date d'effet du prêt, c'est-à-dire du déblocage des fonds. Sans autre précision, la 1re échéance tombe un mois plus tard</li>
-        <li data-icon="&#x1F4C6;"><strong>Date de la 1re échéance</strong> &mdash; Facultative. Renseignez-la si votre 1re échéance ne tombe pas un mois après le déblocage, par exemple fonds débloqués le 10 mars et échéances le 20 de chaque mois à partir du 20 avril. Votre banque facture alors les intérêts de cette 1re période sur les jours réels (taux annuel sur 365 jours), et OpenLMNP fait de même : la 1re échéance est plus élevée que les suivantes, et ce supplément d'intérêts est déductible comme les autres</li>
+        <li data-icon="&#x1F4C6;"><strong>Date de la 1re échéance</strong> &mdash; Facultative. Renseignez-la si votre 1re échéance ne tombe pas un mois après le déblocage, par exemple fonds débloqués le 10 mars et échéances le 20 de chaque mois à partir du 20 avril. Votre banque facture alors un mois d'intérêts au prorata des jours réels de cette 1re période (41 jours du 10 mars au 20 avril, rapportés aux 31 jours du 20 mars au 20 avril), et OpenLMNP fait de même : la 1re échéance est plus élevée que les suivantes, et ce supplément d'intérêts est déductible comme les autres</li>
         <li data-icon="&#x1F6E1;"><strong>Assurance</strong> &mdash; Montant mensuel de l'assurance emprunteur</li>
     </ul>
 

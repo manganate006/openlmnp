@@ -52,7 +52,7 @@ it('régénère le tableau quand on saisit la date de 1re échéance dans le for
         ->assertHasNoFormErrors();
 
     expect($this->loan->refresh()->first_payment_date->toDateString())->toBe('2026-04-20')
-        ->and(firstPaymentRow($this->loan))->toBe(['2026-04-20', 33699]);
+        ->and(firstPaymentRow($this->loan))->toBe(['2026-04-20', 33065]);
 });
 
 it('régénère le tableau quand on modifie le taux dans le formulaire', function () {
@@ -76,7 +76,7 @@ it('recalcule les exercices en brouillon après la modification', function () {
         ->assertHasNoFormErrors();
 
     // Quote-part 1 : les charges de l'exercice grossissent du seul supplément d'intérêts.
-    expect((int) $year->refresh()->total_expenses - $before)->toBe(8699);
+    expect((int) $year->refresh()->total_expenses - $before)->toBe(8065);
 });
 
 it('ne recalcule jamais un tableau importé de la banque', function () {
@@ -143,7 +143,7 @@ it('crée par MCP un emprunt à 1re période brisée', function () {
 
     expect($call['result']['first_payment_date'])->toBe('2026-04-20')
         ->and($call['result']['end_date'])->toBe('2046-03-20')
-        ->and(firstPaymentRow($loan))->toBe(['2026-04-20', 33699]);
+        ->and(firstPaymentRow($loan))->toBe(['2026-04-20', 33065]);
 });
 
 it('met à jour par MCP la date de 1re échéance et régénère le tableau', function () {
@@ -152,7 +152,7 @@ it('met à jour par MCP la date de 1re échéance et régénère le tableau', fu
     ]);
 
     expect($call['result']['schedule_regenerated'])->toBeTrue()
-        ->and(firstPaymentRow($this->loan))->toBe(['2026-04-20', 33699]);
+        ->and(firstPaymentRow($this->loan))->toBe(['2026-04-20', 33065]);
 
     $get = callBrokenPeriodTool($this, 'get_loan', ['loan_id' => $this->loan->id]);
     expect($get['result']['first_payment_date'])->toBe('2026-04-20');

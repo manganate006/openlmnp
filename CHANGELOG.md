@@ -4,6 +4,19 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Intérêts de la 1re échéance d'un emprunt à période brisée** : la 2.6.0 les comptait au
+  taux annuel sur 365 jours, alors que les banques facturent un mois d'intérêts au prorata
+  des jours réels de la 1re période, rapportés aux jours du mois qui précède la 1re échéance.
+  Sur 100 000 € à 3 %, fonds débloqués le 10 mars et 1re échéance le 20 avril : 330,65 €
+  (250 € + 250 € × 10 / 31) au lieu de 336,99 €. Le reste du tableau ne change pas. Les
+  emprunts saisis avec une date de 1re échéance sont recalculés à la mise à jour, sauf un
+  tableau importé de la banque (#32).
+
+Merci à [@cocool97](https://github.com/cocool97) pour le signalement de l'issue
+[#32](https://github.com/manganate006/openlmnp/issues/32).
+
 ## [2.6.0] - 2026-12-12
 
 ### Ajouté

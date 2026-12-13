@@ -9,7 +9,7 @@ use Carbon\Carbon;
 /**
  * Issue #31 : 1re échéance à période brisée. Exemple de l'issue : 100 000 € à 3 %,
  * fonds débloqués le 10/03, 1re échéance le 20/04, soit 41 jours. La banque facture
- * 100 000 × 3 % × 41 / 365 = 336,99 € d'intérêts sur cette 1re échéance, quand le tableau
+ * 250 € (un mois) × 41 / 31 = 330,65 € d'intérêts sur cette 1re échéance (calcul de la banque, #32), quand le tableau
  * théorique en comptait 250 € (taux / 12).
  */
 function brokenPeriodProperty(User $user, array $extra = []): Property
@@ -63,8 +63,9 @@ it('compte les intérêts de la 1re période sur les jours réels (exemple de l\
 
     expect($loan->hasBrokenFirstPeriod())->toBeTrue()
         ->and($first->payment_date->toDateString())->toBe('2026-04-20')
-        // 10 000 000 × 0,03 × 41 / 365 = 33 698,6 centimes
-        ->and((int) $first->interest_amount)->toBe(33699)
+        // Un mois d'intérêts (25 000) au prorata de 41 jours sur les 31 du 20/03 au 20/04 :
+        // 25 000 + 25 000 × 10 / 31 = 33 064,5 centimes, le chiffre de la banque (#32).
+        ->and((int) $first->interest_amount)->toBe(33065)
         // La part de capital reste celle d'une échéance normale.
         ->and((int) $first->capital_amount)->toBe((int) $loan->monthly_payment - 25000)
         ->and($second->payment_date->toDateString())->toBe('2026-05-20')
@@ -107,11 +108,31 @@ it('rend le même tableau quand la 1re échéance tombe exactement un mois aprè
 });
 
 it('compte moins d\'intérêts quand la 1re période est plus courte qu\'un mois', function () {
-    // Déblocage le 10/03, 1re échéance le 01/04 : 22 jours.
+    // Déblocage le 10/03, 1re échéance le 01/04 : 22 jours sur les 31 du 01/03 au 01/04.
     $loan = brokenPeriodLoan($this->property, ['first_payment_date' => '2026-04-01']);
 
     expect((int) $loan->payments()->where('month_number', 1)->value('interest_amount'))
-        ->toBe((int) round(10000000 * 0.03 * 22 / 365));
+        ->toBe((int) round(25000 * 22 / 31));
+});
+
+it('rapporte les jours de la 1re période à ceux du mois qui précède la 1re échéance', function () {
+    // 1re échéance le 20/03 : la période mensuelle de référence va du 20/02 au 20/03,
+    // soit 28 jours en 2026. Déblocage le 10/02 : 38 jours, 25 000 × 38 / 28.
+    $loan = brokenPeriodLoan($this->property, [
+        'start_date' => '2026-02-10',
+        'first_payment_date' => '2026-03-20',
+    ]);
+
+    expect((int) $loan->payments()->where('month_number', 1)->value('interest_amount'))
+        ->toBe((int) round(25000 * 38 / 28));
+});
+
+it('retombe sur la formule de la banque : un mois d\'intérêts plus le prorata des jours en plus (#32)', function () {
+    $loan = brokenPeriodLoan($this->property, ['first_payment_date' => '2026-04-20']);
+    $bank = 25000 + 25000 * 10 / 31;
+
+    expect((int) $loan->payments()->where('month_number', 1)->value('interest_amount'))
+        ->toBe((int) round($bank));
 });
 
 it('augmente les intérêts déductibles de la 1re année du supplément de la période brisée', function () {
@@ -121,8 +142,8 @@ it('augmente les intérêts déductibles de la 1re année du supplément de la p
     $sans = $this->service->financialChargesForYear($without, 2026)['interest'];
     $avec = $this->service->financialChargesForYear($with, 2026)['interest'];
 
-    // 336,99 € au lieu de 250 € sur la 1re échéance, le reste du tableau étant identique.
-    expect(bcsub($avec, $sans, 0))->toBe('8699')
+    // 330,65 € au lieu de 250 € sur la 1re échéance, le reste du tableau étant identique.
+    expect(bcsub($avec, $sans, 0))->toBe('8065')
         ->and($this->service->financialChargesForYear($with, 2027))
         ->toEqual($this->service->financialChargesForYear($without, 2027));
 });
@@ -138,8 +159,8 @@ it('fait partir la 1re période du déblocage pour le prorata d\'un bien habité
     $rows = $this->service->deductiblePaymentsForYear($loan, 2026);
 
     expect($rows[0]['payment']->month_number)->toBe(1)
-        // 33 699 × 20 / 41, tronqué comme les autres prorata.
-        ->and($rows[0]['interest'])->toBe('16438');
+        // 33 065 × 20 / 41, tronqué comme les autres prorata.
+        ->and($rows[0]['interest'])->toBe('16129');
 });
 
 it('garde actif jusqu\'à sa dernière échéance un emprunt dont la 1re échéance est décalée', function () {
@@ -181,4 +202,22 @@ it('calcule le tableau sans rien écrire en base', function () {
 
     expect($loan->payments()->count())->toBe(0)
         ->and(array_map(fn ($r) => [$r['payment_date'], $r['interest_amount']], $rows))->toBe($stored);
+});
+
+it('régénère à la mise à jour les tableaux calculés par la 2.6.0, jamais un tableau importé (#32)', function () {
+    $computed = brokenPeriodLoan($this->property, ['first_payment_date' => '2026-04-20']);
+    $imported = brokenPeriodLoan($this->property, ['first_payment_date' => '2026-04-20']);
+    $imported->forceFill(['schedule_source' => Loan::SCHEDULE_IMPORTED])->save();
+
+    // Les deux portent le chiffre de la 2.6.0 (taux annuel sur 365 jours).
+    foreach ([$computed, $imported] as $loan) {
+        $loan->payments()->where('month_number', 1)->update(['interest_amount' => 33699]);
+    }
+
+    (require database_path('migrations/2026_12_12_200000_regenerate_broken_period_loan_schedules.php'))->up();
+
+    $first = fn (Loan $loan) => (int) $loan->payments()->where('month_number', 1)->value('interest_amount');
+
+    expect($first($computed))->toBe(33065)
+        ->and($first($imported))->toBe(33699);
 });
