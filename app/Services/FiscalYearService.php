@@ -250,8 +250,12 @@ class FiscalYearService
      * Non dans un seul cas, mais celui qui coûte cher : il existe, il est VIDE, et l'exercice
      * courant porte des soldes d'ouverture. Ce sont alors les soldes d'ouverture qui font foi
      * (voir `carriedForwardDeferred()`), pour les amortissements différés comme pour les déficits.
+     *
+     * Publique : `App\Services\DeductedDepreciationService` (issue #33) rejoue la même chaîne
+     * d'exercices pour reconstituer la composition des reports, et doit trancher exactement
+     * cette même question — une copie aurait pu diverger du présent service au premier correctif.
      */
-    private function previousYearIsUsable(FiscalYear $fiscalYear, ?FiscalYear $previousYear): bool
+    public function previousYearIsUsable(FiscalYear $fiscalYear, ?FiscalYear $previousYear): bool
     {
         if ($previousYear === null) {
             return false;

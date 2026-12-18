@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Properties\Schemas;
 use App\Filament\Schemas\DpeLookup;
 use App\Filament\Schemas\MarketValueEstimate;
 use App\Models\Property;
+use App\Services\DeductedDepreciationService;
 use App\Support\DocumentStorage;
 use App\Support\Dpe\DpeRules;
 use App\Support\Dpe\PropertyDpeVerdict;
@@ -19,10 +20,12 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
@@ -106,6 +109,22 @@ class PropertyForm
                         Tab::make('Location')
                             ->icon('heroicon-o-calendar')
                             ->schema(static::rentalFields()),
+
+                        // Lecture seule (issue #33) : rien ici n'est soumis avec le
+                        // formulaire, uniquement affiché.
+                        Tab::make('Revente')
+                            ->icon('heroicon-o-banknotes')
+                            ->schema([
+                                Section::make('Amortissements à réintégrer à la revente')
+                                    ->description('Cumul, depuis l\'acquisition de ce bien, de ce qui sera réintégré dans la plus-value à la revente — jamais le mobilier (issue #33).')
+                                    ->icon('heroicon-o-banknotes')
+                                    ->schema([
+                                        View::make('filament.partials.reintegrable-depreciation-property')
+                                            ->viewData(fn (Property $record) => [
+                                                'breakdown' => app(DeductedDepreciationService::class)->forProperty($record),
+                                            ]),
+                                    ]),
+                            ]),
                     ])
                     ->columnSpanFull(),
             ]);

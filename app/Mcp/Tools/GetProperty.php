@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Models\Property;
+use App\Services\DeductedDepreciationService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -10,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Retourne le détail complet d\'un bien immobilier : caractéristiques, montants financiers, base amortissable, et comptage des composants, travaux, mobilier et emprunts associés.')]
+#[Description('Retourne le détail complet d\'un bien immobilier : caractéristiques, montants financiers, base amortissable, comptage des composants, travaux, mobilier et emprunts associés, et le cumul des amortissements réintégrables admis en déduction depuis l\'acquisition (estimation pour la revente, issue #33), détaillé par année.')]
 #[IsReadOnly]
 class GetProperty extends Tool
 {
@@ -68,6 +69,11 @@ class GetProperty extends Tool
                 'incomes'    => $property->incomes_count,
                 'expenses'   => $property->expenses_count,
             ],
+            // Issue #33 : cumul des amortissements RÉINTÉGRABLES (immeuble, travaux, frais
+            // d'acquisition amortis) admis en déduction depuis l'acquisition de CE bien —
+            // jamais le mobilier. Estimation pour la revente, détaillée par année ; aucune
+            // instruction BOFiP ne commente encore le III de l'art. 150 VB du CGI.
+            'reintegrable_depreciation' => $this->reintegrableDepreciation($property),
             'created_at' => $property->created_at?->toDateTimeString(),
             'updated_at' => $property->updated_at?->toDateTimeString(),
         ]);
@@ -77,6 +83,20 @@ class GetProperty extends Tool
     {
         return [
             'property_id' => $schema->integer()->description('Identifiant du bien immobilier')->required(),
+        ];
+    }
+
+    /** @return array{cumulative_reintegrable_eur: string, by_year_eur: array<int, string>} */
+    private function reintegrableDepreciation(Property $property): array
+    {
+        $breakdown = app(DeductedDepreciationService::class)->forProperty($property);
+
+        return [
+            'cumulative_reintegrable_eur' => bcdiv((string) $breakdown['cumulative_reintegrable'], '100', 2),
+            'by_year_eur' => array_map(
+                fn (int $cents) => bcdiv((string) $cents, '100', 2),
+                $breakdown['by_year'],
+            ),
         ];
     }
 }

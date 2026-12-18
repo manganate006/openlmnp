@@ -4,6 +4,18 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Amortissements à réintégrer à la revente (estimation)** : depuis la loi de finances
+  pour 2025 (CGI art. 150 VB, III), la plus-value de cession réintègre les amortissements
+  déduits de l'immeuble, des travaux et des frais d'acquisition, mais pas ceux des meubles
+  ni les amortissements différés jamais utilisés. Un nouvel onglet « Revente » de la fiche
+  du bien affiche le cumul déduit depuis l'acquisition, avec le détail par année. La page de
+  l'exercice répartit ce qui est déduit entre immeuble, meubles et « non ventilé » (le report
+  saisi à la reprise d'un dossier, dont la composition est inconnue). Aucune instruction du
+  BOFiP ne commente encore ce texte : la répartition suit le prorata de chaque année, décrit
+  dans l'aide. Disponible aussi dans les outils MCP `get_property` et `get_fiscal_year` (#33).
+
 ### Corrigé
 
 - **Intérêts de la 1re échéance d'un emprunt à période brisée** : la 2.6.0 les comptait au
@@ -13,9 +25,14 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   (250 € + 250 € × 10 / 31) au lieu de 336,99 €. Le reste du tableau ne change pas. Les
   emprunts saisis avec une date de 1re échéance sont recalculés à la mise à jour, sauf un
   tableau importé de la banque (#32).
+- Quand GitHub refusait la vérification des versions, la page Nouveautés demandait à un
+  utilisateur non administrateur de configurer un token GitHub dans des paramètres qu'il ne
+  voit pas. Il lit désormais que la vérification n'a pas pu se faire, et les notes des
+  versions restent affichées. L'administrateur garde le message qui lui indique quoi faire.
 
-Merci à [@cocool97](https://github.com/cocool97) pour le signalement de l'issue
-[#32](https://github.com/manganate006/openlmnp/issues/32).
+Merci à [@cocool97](https://github.com/cocool97) pour le signalement des issues
+[#32](https://github.com/manganate006/openlmnp/issues/32) et
+[#33](https://github.com/manganate006/openlmnp/issues/33).
 
 ## [2.6.0] - 2026-12-12
 

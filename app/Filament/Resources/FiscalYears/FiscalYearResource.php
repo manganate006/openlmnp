@@ -8,10 +8,12 @@ use App\Filament\Resources\FiscalYears\Tables\FiscalYearsTable;
 use App\Filament\Pages\Concerns\NavigationAware;
 use App\Filament\Resources\Concerns\BlocksMemberPrincipal;
 use App\Models\FiscalYear;
+use App\Services\DeductedDepreciationService;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -59,6 +61,20 @@ class FiscalYearResource extends Resource
                             ->required()
                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'L\'exercice va du 1er janvier au 31 décembre de cette année'),
                     ]),
+                // Lecture seule : rien ici n'est soumis avec le formulaire. Uniquement sur
+                // un exercice déjà enregistré — cette Resource n'a pas de page de création,
+                // `FiscalYearWizard` s'en charge (voir ListFiscalYears::getHeaderActions()).
+                Section::make('Amortissements déduits')
+                    ->description('Répartition de ce qui est admis en déduction cette année entre ce qui sera réintégré à la revente et ce qui ne le sera jamais (issue #33).')
+                    ->icon('heroicon-o-calculator')
+                    ->visible(fn (?FiscalYear $record) => $record?->exists === true)
+                    ->schema([
+                        View::make('filament.partials.deducted-depreciation-fiscal-year')
+                            ->viewData(fn (FiscalYear $record) => [
+                                'breakdown' => app(DeductedDepreciationService::class)->forFiscalYear($record),
+                            ]),
+                    ])
+                    ->collapsible(),
             ]);
     }
 

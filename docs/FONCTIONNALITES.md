@@ -69,6 +69,16 @@ intérieurs, plomberie/sanitaire…), chacun avec sa propre durée d'amortisseme
   votre liasse — valeurs saisies, base amortissable, composants, travaux, mobilier, passage
   au résultat (totaux par bien, plafonnement, déficits), lignes obtenues, écarts. À joindre à une demande d'aide. Aucune donnée nominative, aucun envoi
   automatique
+- **Amortissements réintégrables à la revente (estimation)** : depuis la loi de finances
+  pour 2025 (art. 84, CGI art. 150 VB III), la plus-value de cession réintègre les
+  amortissements admis en déduction de l'immeuble, des travaux et des frais d'acquisition
+  amortis — jamais ceux du mobilier, ni un amortissement resté différé et jamais utilisé.
+  L'onglet **« Revente »** de la fiche du bien affiche le cumul réintégrable déduit depuis
+  l'acquisition, détaillé par année ; l'exercice fiscal affiche la répartition de l'année en
+  cours (réintégrable / mobilier / non ventilé pour un report d'ouverture de reprise dont la
+  composition est inconnue). C'est une estimation, pas un calcul de plus-value complet : elle
+  ne tient compte ni du prix de vente, ni des frais, ni d'un abattement pour durée de
+  détention, et aucune instruction BOFiP ne commente encore ce texte
 
 ## Reprendre une comptabilité existante
 

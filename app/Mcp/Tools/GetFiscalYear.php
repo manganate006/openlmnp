@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Models\FiscalYear;
+use App\Services\DeductedDepreciationService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -10,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Retourne le détail complet d\'un exercice fiscal par son année : résultat fiscal, recettes, charges, amortissements (total, plafonné, reporté), soldes d\'ouverture d\'une reprise de dossier (amortissements différés, déficits par millésime, cumul d\'amortissements de contrôle, provenance), TVA, form_data du formulaire 2031/2033, et informations de télétransmission.')]
+#[Description('Retourne le détail complet d\'un exercice fiscal par son année : résultat fiscal, recettes, charges, amortissements (total, plafonné, reporté), soldes d\'ouverture d\'une reprise de dossier (amortissements différés, déficits par millésime, cumul d\'amortissements de contrôle, provenance), répartition de ce qui est admis en déduction entre réintégrable à la revente / mobilier / non ventilé (issue #33, estimation), TVA, form_data du formulaire 2031/2033, et informations de télétransmission.')]
 #[IsReadOnly]
 class GetFiscalYear extends Tool
 {
@@ -78,6 +79,12 @@ class GetFiscalYear extends Tool
                 'total_deductible_eur'  => bcdiv((string) $fy->total_tva_deductible, '100', 2),
                 'balance_eur'           => bcdiv((string) $fy->tva_balance, '100', 2),
             ],
+            // Issue #33 : ce qui est admis en déduction CETTE ANNÉE, réparti entre ce qui
+            // sera réintégré dans la plus-value à la revente (immeuble, travaux, frais
+            // d'acquisition amortis), ce qui ne le sera jamais (mobilier) et ce dont la
+            // composition est inconnue (report d'ouverture d'une reprise). Estimation :
+            // aucune instruction BOFiP ne commente encore le III de l'art. 150 VB du CGI.
+            'deducted_depreciation'     => $this->deductedDepreciation($fy),
             'form_data'           => $fy->form_data,
             // Dossier d'indivision : répartition du résultat (2031 bis-SD, cadre E), une ligne
             // par indivisaire ; `null` pour un dossier individuel.
@@ -99,6 +106,25 @@ class GetFiscalYear extends Tool
     {
         return [
             'year' => $schema->integer()->description('Année fiscale à récupérer, ex: 2024')->required(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function deductedDepreciation(FiscalYear $fy): array
+    {
+        $breakdown = app(DeductedDepreciationService::class)->forFiscalYear($fy);
+        $toEur = fn (int $cents) => bcdiv((string) $cents, '100', 2);
+        $categoryToEur = fn (array $categories) => [
+            'reintegrable_eur' => $toEur($categories['reintegrable']),
+            'furniture_eur'    => $toEur($categories['furniture']),
+            'unallocated_eur'  => $toEur($categories['unallocated']),
+        ];
+
+        return [
+            ...$categoryToEur($breakdown['deducted']),
+            'from_year'         => $categoryToEur($breakdown['deducted']['from_year']),
+            'from_carryforward' => $categoryToEur($breakdown['deducted']['from_carryforward']),
+            'carryforward_stock_end' => $categoryToEur($breakdown['stock_end']),
         ];
     }
 

@@ -215,6 +215,20 @@
         </ul>
     </div>
 
+    {{-- Onglet Revente --}}
+    <div x-show="ctxTab === 'Revente'" x-cloak>
+        <h3>Amortissements à réintégrer à la revente</h3>
+        <p>Depuis la loi de finances pour 2025 (CGI art. 150 VB III), la plus-value de cession d'un LMNP réintègre les amortissements admis en déduction &mdash; mais pas tous :</p>
+        <ul>
+            <li data-icon="&#x1F3D7;"><strong>Réintégrable</strong> &mdash; immeuble (composants), travaux et frais d'acquisition amortis de <strong>ce bien</strong>.</li>
+            <li data-icon="&#x1F6CB;"><strong>Jamais réintégré</strong> &mdash; les amortissements du mobilier, ni un amortissement resté différé (jamais utilisé).</li>
+        </ul>
+        <p>Cet onglet affiche le <strong>cumul réintégrable déduit depuis l'acquisition</strong>, avec le détail année par année &mdash; de quoi le reprendre au moment de calculer la plus-value, sans avoir à ressortir chaque exercice.</p>
+        <div class="ctx-warning">
+            <strong>Ce n'est pas un calcul de plus-value complet.</strong> Il ne tient compte ni du prix de vente, ni des frais, ni d'un éventuel abattement pour durée de détention. La répartition entre réintégrable et mobilier suit une convention propre à l'application : aucune instruction BOFiP ne commente encore ce texte.
+        </div>
+    </div>
+
     {{-- Onglet Composants --}}
     <div x-show="ctxTab === 'Composants'" x-cloak>
         <h3>Composants d'amortissement</h3>

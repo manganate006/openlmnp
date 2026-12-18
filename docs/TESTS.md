@@ -1,6 +1,6 @@
 # Couverture de tests
 
-OpenLMNP est couvert par **2 718 tests automatisés (11 826 assertions)** écrits avec
+OpenLMNP est couvert par **2 734 tests automatisés (11 903 assertions)** écrits avec
 [Pest PHP](https://pestphp.com). La suite s'exécute à chaque push via
 [GitHub Actions](https://github.com/manganate006/openlmnp/actions/workflows/tests.yml).
 
@@ -96,8 +96,8 @@ vendor/bin/pest --filter="Vault"
 | `is_dedicated` dans l'analyse IA | 8 | La règle `! is_primary_residence` (elle n'en avait AUCUN) et sa confiance à 0,6 ; les deux branches de `createFurniture()` qui divergeaient sur le repli ; les corrections manuelles qui survivent à un changement de type, **et** un champ intact qui suit bien la nouvelle proposition |
 | Relevé annuel de plateforme | 29 | Une recette par mois loué, au **brut**, commission à part ; sommes qui retombent au centime sur le récapitulatif ; dernier jour du mois, **février bissextile** compris ; commission jamais négative ; mois remboursé signalé au lieu d'être escamoté ; taxe de séjour signalée mais non répartie ; **garde contre le double comptage d'une année** ; l'année corrigée à l'écran fait foi ; invariant `required` ↔ `properties` du schéma ; **et la confirmation d'un relevé bancaire**, chemin que rien ne couvrait |
 | Version & changelog | 45 | Page « Nouveautés » ouverte à tous, relevé mis en cache et sans appel réseau au montage, notes de version rendues et assainies, plus aucune version en dur ; notes lues dans le `CHANGELOG.md` livré (hors ligne, sous-sections internes retirées, fichier présent dans l'archive de release), GitHub limité aux versions plus récentes, fenêtre après mise à jour (jamais en démonstration) |
-| Suites ajoutées depuis (détail non ventilé) | 1 485 | Coffre-fort à paire de clés, **module IA** (socle, huit fournisseurs, analyse de justificatifs, assistant, lecture de liasse), orphelins d'exercices, avis in-app, import annuel, estimation DVF de la valeur vénale, justificatifs restés à la racine d'avant Laravel 11, frais d'acquisition, valeur brute des actifs, rapport de diagnostic, formulaires annoncés, recouvrement du cumul repris, quote-part appliquée une seule fois, consentement aux traceurs, dossiers liés et indivision, rétention des données, baux et loyers, Sirene, DPE, carte des loyers, affichage mobile, changements d'assurance, régularisations négatives, cotisations sociales du loueur de courte durée, double authentification, import des baux et quittances, rappel IRL, compteurs de télémétrie, proposition d'abonnement de la démo, 1re échéance d'emprunt à période brisée… |
-| **Total** | **2 718** | **11 826 assertions** |
+| Suites ajoutées depuis (détail non ventilé) | 1 501 | Coffre-fort à paire de clés, **module IA** (socle, huit fournisseurs, analyse de justificatifs, assistant, lecture de liasse), orphelins d'exercices, avis in-app, import annuel, estimation DVF de la valeur vénale, justificatifs restés à la racine d'avant Laravel 11, frais d'acquisition, valeur brute des actifs, rapport de diagnostic, formulaires annoncés, recouvrement du cumul repris, quote-part appliquée une seule fois, consentement aux traceurs, dossiers liés et indivision, rétention des données, baux et loyers, Sirene, DPE, carte des loyers, affichage mobile, changements d'assurance, régularisations négatives, cotisations sociales du loueur de courte durée, double authentification, import des baux et quittances, rappel IRL, compteurs de télémétrie, proposition d'abonnement de la démo, 1re échéance d'emprunt à période brisée, amortissements réintégrables à la revente (#33)… |
+| **Total** | **2 734** | **11 903 assertions** |
 
 | **Total mesuré par la suite** (12 décembre 2026, version 2.6.0) | **2 718** | **11 826 assertions** |
 

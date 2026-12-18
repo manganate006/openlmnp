@@ -11,6 +11,17 @@
     <p>Le calcul : <strong>Recettes - Charges - Amortissements = Résultat</strong></p>
     <p>L'amortissement est plafonné pour ne pas créer de déficit. L'excédent non utilisé est reporté indéfiniment sur les années suivantes.</p>
 
+    <h3>Amortissements déduits</h3>
+    <p>Un bloc, en bas de la fiche de l'exercice, répartit ce qui est <strong>admis en déduction</strong> cette année-là entre deux catégories qui ne se traitent pas pareil à la revente (voir l'onglet <strong>« Revente »</strong> de chaque bien) :</p>
+    <ul>
+        <li data-icon="&#x1F3D7;"><strong>Réintégrable</strong> &mdash; immeuble (composants), travaux et frais d'acquisition amortis. Depuis la loi de finances pour 2025 (CGI art. 150 VB III), ces amortissements sont réintégrés dans la plus-value au moment de la vente.</li>
+        <li data-icon="&#x1F6CB;"><strong>Mobilier</strong> &mdash; jamais réintégré, quelle que soit la durée de détention.</li>
+    </ul>
+    <p>Chaque catégorie distingue ce qui vient de <strong>l'amortissement de l'année</strong> de ce qui est <strong>repris sur le stock de reports</strong> (différés des années précédentes) : un report garde la composition de l'année où il est né, pas celle de l'année qui le consomme. Un report d'ouverture d'une reprise, lui, n'a aucune composition connue : il apparaît en <strong>« non ventilé »</strong>, jamais deviné.</p>
+    <div class="ctx-warning">
+        <strong>C'est une estimation.</strong> Aucune instruction BOFiP ne commente encore ce III de l'article 150 VB : la convention retenue pour répartir un amortissement entre les deux catégories est propre à l'application.
+    </div>
+
     <h3>Documents générés</h3>
     <ul>
         <li data-icon="&#x1F4C4;"><strong>Liasse fiscale PDF</strong> &mdash; Formulaires 2031, 2033-A, 2033-B, 2033-C et 2033-D pré-remplis, avec en annexe le détail des immobilisations et le détail du résultat (chaque charge, la quote-part, le plafonnement des amortissements, les déficits)</li>
