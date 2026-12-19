@@ -95,7 +95,9 @@ class IncomeForm
                                 ->live(onBlur: true)
                                 ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
                                 ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
-                                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Montant brut perçu du locataire, avant déduction de la commission')
+                                ->hintIcon('heroicon-o-question-mark-circle', tooltip: fn (callable $get) => static::isPrivateUse($get)
+                                    ? 'Aucun encaissement : ce montant est un produit, porté au compte de l\'exploitant'
+                                    : 'Montant brut perçu du locataire, avant déduction de la commission')
                                 ->helperText(fn (callable $get) => static::isPrivateUse($get)
                                     ? 'Valeur locative réelle des périodes d\'occupation personnelle, à documenter (par exemple vos propres tarifs de saison pour une durée équivalente) : voir l\'aide.'
                                     : null),

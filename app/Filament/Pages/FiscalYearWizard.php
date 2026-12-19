@@ -461,9 +461,36 @@ class FiscalYearWizard extends Page
         return $this->getYearDepreciationCents() + $this->getPreviousDeferred();
     }
 
+    /**
+     * Avantage en nature de l'année (occupation personnelle, OP 3221) : un produit du réel,
+     * mais pas un loyer acquis. Il sort du plafond de l'art. 39 C et du micro-BIC, comme dans
+     * FiscalYearService — sans quoi l'assistant annoncerait un plafond et un comparatif
+     * différents de ceux de l'exercice créé.
+     */
+    private function getYearPrivateUseCents(): int
+    {
+        $year  = $this->selectedYear();
+        $total = 0;
+
+        foreach (Property::all() as $property) {
+            $total += (int) $property->incomes()
+                ->whereYear('income_date', $year)
+                ->where('nature', Income::NATURE_PRIVATE_USE)
+                ->sum('amount');
+        }
+
+        return $total;
+    }
+
+    /** Résultat avant amortissement servant au plafond de l'art. 39 C : hors avantage en nature. */
+    private function getResultBeforeDepreciationForCeiling(): int
+    {
+        return $this->getResultBeforeDepreciation() - $this->getYearPrivateUseCents();
+    }
+
     private function getCappedDepreciation(): int
     {
-        $resultBefore = $this->getResultBeforeDepreciation();
+        $resultBefore = $this->getResultBeforeDepreciationForCeiling();
         $available    = $this->getTotalAvailableDepreciation();
 
         if ($resultBefore <= 0) {
@@ -475,7 +502,7 @@ class FiscalYearWizard extends Page
 
     private function getDeferredDepreciation(): int
     {
-        $resultBefore = $this->getResultBeforeDepreciation();
+        $resultBefore = $this->getResultBeforeDepreciationForCeiling();
         $available    = $this->getTotalAvailableDepreciation();
 
         if ($resultBefore <= 0) {
@@ -725,6 +752,7 @@ class FiscalYearWizard extends Page
         foreach ($properties as $property) {
             $grossIncome += (int) $property->incomes()
                 ->whereYear('income_date', $year)
+                ->where('nature', '!=', Income::NATURE_PRIVATE_USE)
                 ->sum('amount');
         }
 

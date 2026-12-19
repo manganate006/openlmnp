@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Expense;
+use App\Models\Income;
 use App\Filament\Pages\Concerns\NavigationAware;
 use App\Models\Property;
 use App\Services\BadgeService;
@@ -84,18 +85,26 @@ class Projection extends Page
 
             // Estimation recettes et charges (basées sur l'année courante si pas de données)
             $totalIncome = 0;
+            // Part de l'avantage en nature (occupation personnelle, OP 3221) dans ces recettes :
+            // produit du réel, mais hors plafond de l'art. 39 C et hors micro-BIC.
+            $totalPrivateUse = 0;
             $totalExpenses = 0;
             foreach ($properties as $property) {
                 $income = $property->incomes()->whereYear('income_date', $year)->sum('amount');
+                $privateUse = $property->incomes()->whereYear('income_date', $year)
+                    ->where('nature', Income::NATURE_PRIVATE_USE)->sum('amount');
                 if ($income == 0 && $i > 0) {
                     // Reprendre les données de la dernière année connue
                     $income = $property->incomes()->sum('amount');
+                    $privateUse = $property->incomes()->where('nature', Income::NATURE_PRIVATE_USE)->sum('amount');
                     if ($property->incomes()->count() > 0) {
                         $years = $property->incomes()->selectRaw('COUNT(DISTINCT strftime("%Y", income_date)) as y')->value('y') ?: 1;
                         $income = (int) ($income / $years);
+                        $privateUse = (int) ($privateUse / $years);
                     }
                 }
                 $totalIncome += $income;
+                $totalPrivateUse += (int) $privateUse;
 
                 $dedicated = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', true)->sum(Expense::usageAdjustedSql('amount'));
                 $shared = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', false)->sum(Expense::usageAdjustedSql('amount'));
@@ -117,6 +126,7 @@ class Projection extends Page
             // Croissance composée
             if ($i > 0 && $incomeGrowth != 0) {
                 $totalIncome = (int) ($totalIncome * pow(1 + $incomeGrowth / 100, $i));
+                $totalPrivateUse = (int) ($totalPrivateUse * pow(1 + $incomeGrowth / 100, $i));
             }
             if ($i > 0 && $expenseGrowth != 0) {
                 $totalExpenses = (int) ($totalExpenses * pow(1 + $expenseGrowth / 100, $i));
@@ -124,16 +134,17 @@ class Projection extends Page
 
             // Plafonnement
             $resultBefore = $totalIncome - $totalExpenses;
+            $ceiling = $resultBefore - $totalPrivateUse;
             $available = $totalDepreciation + $cumulativeDeferred;
 
-            if ($resultBefore <= 0) {
+            if ($ceiling <= 0) {
                 $capped = 0;
                 $cumulativeDeferred = $available;
-            } elseif ($available <= $resultBefore) {
+            } elseif ($available <= $ceiling) {
                 $capped = $available;
                 $cumulativeDeferred = 0;
             } else {
-                $capped = $resultBefore;
+                $capped = $ceiling;
                 $cumulativeDeferred = $available - $capped;
             }
 
@@ -143,13 +154,14 @@ class Projection extends Page
             // de 50/30 en dur — ils varient selon l'année (barème triennal).
             $classifiedRate = (float) MicroBicRules::rate(Property::CLASSIFICATION_CLASSIFIED, $year);
             $unclassifiedRate = (float) MicroBicRules::rate(Property::CLASSIFICATION_UNCLASSIFIED, $year);
-            $microBic50 = (int) ($totalIncome * $classifiedRate / 100);
-            $microBic30 = (int) ($totalIncome * (100 - $unclassifiedRate) / 100); // abattement non classé = 100 % - taux imposable
+            $rentIncome = $totalIncome - $totalPrivateUse;
+            $microBic50 = (int) ($rentIncome * $classifiedRate / 100);
+            $microBic30 = (int) ($rentIncome * (100 - $unclassifiedRate) / 100); // abattement non classé = 100 % - taux imposable
 
             // Micro-BIC : mêmes règles qu'un dossier individuel pour une indivision (piège P13,
             // simplification du 2026-10-15 — voir App\Support\Indivision).
-            $microBic50Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_CLASSIFIED, $year, $totalIncome);
-            $microBic30Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_UNCLASSIFIED, $year, $totalIncome);
+            $microBic50Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_CLASSIFIED, $year, $rentIncome);
+            $microBic30Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_UNCLASSIFIED, $year, $rentIncome);
 
             $rows[] = [
                 'year' => $year,
