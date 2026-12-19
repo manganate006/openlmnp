@@ -21,6 +21,18 @@ class Income extends Model
     public const SOURCE_LEASE_RENT = 'lease_rent';
     public const SOURCE_OTHER      = 'other';
 
+    /** Loyer ou assimilé (défaut) : un produit de la location, perçu d'un tiers. */
+    public const NATURE_RENT = 'rent';
+
+    /**
+     * Avantage en nature (occupation personnelle, art. 38 CGI) : valeur locative réelle
+     * retenue pour les périodes où le loueur a occupé lui-même le bien inscrit au bilan
+     * (BOI-BIC-CHAMP-40-20 § 59 ; CE 16/04/1980 n° 10828). Ni commission de plateforme, ni
+     * TVA, ni encaissement bancaire — `booted()` le garantit quelle que soit la voie de
+     * saisie (formulaire, MCP, import).
+     */
+    public const NATURE_PRIVATE_USE = 'private_use';
+
     protected $fillable = [
         'property_id',
         'lease_id',
@@ -28,6 +40,7 @@ class Income extends Model
         'paid_date',
         'amount',
         'charges_amount',
+        'nature',
         'tva_rate',
         'amount_ht',
         'tva_collected',
@@ -44,6 +57,15 @@ class Income extends Model
     protected static function booted(): void
     {
         static::saving(function (Income $income) {
+            if ($income->nature === self::NATURE_PRIVATE_USE) {
+                // Avantage en nature : pas de commission (aucune plateforme n'intervient) et
+                // pas de TVA (exonérée) — forcés ici, seule source de vérité, pour que la
+                // règle tienne quelle que soit la voie d'écriture.
+                $income->platform_fee = 0;
+                $income->tva_rate = 0;
+                $income->source = self::SOURCE_OTHER;
+            }
+
             $result = TvaHelper::fromTtc((int) $income->amount, (int) $income->tva_rate);
             $income->amount_ht = $result['ht'];
             $income->tva_collected = $result['tva'];
@@ -69,6 +91,14 @@ class Income extends Model
             self::SOURCE_DIRECT     => 'Direct',
             self::SOURCE_LEASE_RENT => 'Loyer (location longue durée)',
             self::SOURCE_OTHER      => 'Autre',
+        ];
+    }
+
+    public static function natureLabels(): array
+    {
+        return [
+            self::NATURE_RENT        => 'Loyer',
+            self::NATURE_PRIVATE_USE => 'Occupation personnelle (avantage en nature)',
         ];
     }
 

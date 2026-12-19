@@ -15,6 +15,16 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   saisi à la reprise d'un dossier, dont la composition est inconnue). Aucune instruction du
   BOFiP ne commente encore ce texte : la répartition suit le prorata de chaque année, décrit
   dans l'aide. Disponible aussi dans les outils MCP `get_property` et `get_fiscal_year` (#33).
+- **Occupation personnelle d'un bien loué (avantage en nature)** : une résidence secondaire
+  inscrite au bilan, louée une partie de l'année et occupée personnellement le reste du
+  temps, peut désormais enregistrer cette occupation comme une recette de nature
+  « Occupation personnelle (avantage en nature) » plutôt que « Loyer ». Charges et
+  amortissements restent déduits à 100 %, et la valeur locative réelle des périodes
+  occupées entre en produit (BOI-BIC-CHAMP-40-20 § 59 ; CE 16/04/1980, n° 10828) : écritures
+  108 (compte de l'exploitant) / 706, sans commission ni TVA. Cette recette est exclue du
+  seuil de 23 000 € qui affilie un loueur de courte durée à la sécurité sociale des
+  indépendants et du comparatif micro-BIC, et le plafond de l'amortissement de l'art. 39 C
+  s'apprécie sans elle (lecture prudente : l'excédent reste reportable).
 
 ### Corrigé
 

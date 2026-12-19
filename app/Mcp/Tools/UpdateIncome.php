@@ -11,7 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
-#[Description('Met à jour un revenu locatif existant. Seuls les champs fournis sont modifiés (mise à jour partielle). Le montant est en euros.')]
+#[Description('Met à jour un revenu locatif existant. Seuls les champs fournis sont modifiés (mise à jour partielle). Le montant est en euros. Poser nature=private_use pour une occupation personnelle (avantage en nature) : commission, TVA et source repassent alors à neutre quelle que soit la valeur fournie.')]
 #[IsDestructive]
 class UpdateIncome extends Tool
 {
@@ -24,6 +24,7 @@ class UpdateIncome extends Tool
             'income_date'     => 'nullable|date_format:Y-m-d',
             'paid_date'       => 'nullable|date_format:Y-m-d',
             'amount'          => 'nullable|numeric|min:0',
+            'nature'          => 'nullable|in:rent,private_use',
             'source'          => 'nullable|in:airbnb,booking,abritel,direct,lease_rent,other',
             'guest_name'      => 'nullable|string|max:255',
             'reservation_ref' => 'nullable|string|max:255',
@@ -54,6 +55,10 @@ class UpdateIncome extends Tool
 
         if (array_key_exists('amount', $validated) && $validated['amount'] !== null) {
             $updates['amount'] = (int) bcmul((string) $validated['amount'], '100', 0);
+        }
+
+        if (array_key_exists('nature', $validated) && $validated['nature'] !== null) {
+            $updates['nature'] = $validated['nature'];
         }
 
         if (array_key_exists('source', $validated) && $validated['source'] !== null) {
@@ -103,6 +108,7 @@ class UpdateIncome extends Tool
             'income_date'       => $income->income_date->toDateString(),
             'paid_date'         => $income->paid_date?->toDateString(),
             'amount_eur'        => $income->amount_euros,
+            'nature'            => $income->nature,
             'amount_ht_eur'     => $income->amount_ht_euros,
             'tva_collected_eur' => $income->tva_collected_euros,
             'platform_fee_eur'  => bcdiv((string) $income->platform_fee, '100', 2),
@@ -123,7 +129,8 @@ class UpdateIncome extends Tool
             'income_date'     => $schema->string()->description('Date du revenu au format Y-m-d')->nullable(),
             'paid_date'       => $schema->string()->description('Date d\'encaissement au format Y-m-d, pour mémoire : la recette compte à sa date (income_date). null l\'efface')->nullable(),
             'amount'          => $schema->number()->description('Montant TTC en euros')->nullable(),
-            'source'          => $schema->string()->description('Plateforme ou source : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other')->nullable(),
+            'nature'          => $schema->string()->description('Nature de la recette : rent (loyer) ou private_use (avantage en nature — occupation personnelle, LMNP au réel, art. 38 du CGI)')->nullable(),
+            'source'          => $schema->string()->description('Plateforme ou source : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other. Sans objet si nature=private_use')->nullable(),
             'guest_name'      => $schema->string()->description('Nom du voyageur')->nullable(),
             'reservation_ref' => $schema->string()->description('Référence de réservation')->nullable(),
             'checkin_date'    => $schema->string()->description('Date d\'arrivée au format Y-m-d')->nullable(),

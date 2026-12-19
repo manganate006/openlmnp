@@ -194,6 +194,13 @@ seul logement loué.
   - gestion du **format de nombres européen** (virgule décimale)
   - **détection des doublons** pour éviter les réimports
   - prise en compte des montants négatifs (remboursements, ajustements)
+- **Occupation personnelle (avantage en nature)** : nature de recette distincte pour une
+  résidence secondaire inscrite au bilan, louée une partie de l'année et occupée
+  personnellement le reste du temps (BOI-BIC-CHAMP-40-20 § 59). Charges et amortissements
+  restent déduits à 100 %, la valeur locative réelle de l'occupation personnelle entre en
+  produit (écritures 108/706, sans commission ni TVA) ; exclue du seuil de 23 000 € des
+  cotisations sociales et du comparatif micro-BIC, et le plafond de l'art. 39 C s'apprécie
+  sans elle
 
 ## Baux de location à l'année
 

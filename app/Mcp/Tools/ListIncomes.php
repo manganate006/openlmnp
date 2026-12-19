@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Liste les recettes locatives de l\'utilisateur avec filtres optionnels par bien, bail, année et plateforme ou source (airbnb, booking, abritel, direct, lease_rent, other). Retourne les montants en euros avec TVA, frais de plateforme et taxe de séjour ; pour un loyer généré depuis un bail, l\'identifiant du bail, la part de charges comprise dans le montant et la date d\'encaissement.')]
+#[Description('Liste les recettes locatives de l\'utilisateur avec filtres optionnels par bien, bail, année, nature (rent/private_use) et plateforme ou source (airbnb, booking, abritel, direct, lease_rent, other). Retourne les montants en euros avec TVA, frais de plateforme et taxe de séjour ; pour un loyer généré depuis un bail, l\'identifiant du bail, la part de charges comprise dans le montant et la date d\'encaissement.')]
 #[IsReadOnly]
 class ListIncomes extends Tool
 {
@@ -23,6 +23,7 @@ class ListIncomes extends Tool
         $propertyId = $request->get('property_id');
         $year       = $request->get('year');
         $source     = $request->get('source');
+        $nature     = $request->get('nature');
         $leaseId    = $request->get('lease_id');
 
         // Restreindre aux biens de l'utilisateur (BelongsToUserScope actif)
@@ -45,6 +46,10 @@ class ListIncomes extends Tool
             $query->where('source', $source);
         }
 
+        if ($nature !== null) {
+            $query->where('nature', $nature);
+        }
+
         if ($leaseId !== null) {
             // Le scope du bail passe par son bien : celui d'un autre utilisateur rend 404.
             $query->where('lease_id', Lease::findOrFail($leaseId)->id);
@@ -65,6 +70,8 @@ class ListIncomes extends Tool
                 'lease_id'        => $income->lease_id,
                 'income_date'     => $income->income_date?->toDateString(),
                 'paid_date'       => $income->paid_date?->toDateString(),
+                'nature'          => $income->nature,
+                'nature_label'    => (Income::natureLabels()[$income->nature] ?? $income->nature),
                 'source'          => $income->source,
                 'source_label'    => (Income::sourceLabels()[$income->source] ?? $income->source),
                 'amount_eur'      => $income->amount_euros,
@@ -99,6 +106,7 @@ class ListIncomes extends Tool
             'property_id' => $schema->integer()->description('Filtrer par identifiant de bien (optionnel)'),
             'year'        => $schema->integer()->description('Filtrer par année fiscale, ex: 2024 (optionnel)'),
             'source'      => $schema->string()->description('Filtrer par plateforme ou source : airbnb, booking, abritel, direct, lease_rent (loyer de bail), other (optionnel)'),
+            'nature'      => $schema->string()->description('Filtrer par nature de recette : rent (loyer) ou private_use (avantage en nature — occupation personnelle, optionnel)'),
             'lease_id'    => $schema->integer()->description('Filtrer sur les loyers générés depuis un bail, par son identifiant (voir list_leases, optionnel)'),
         ];
     }

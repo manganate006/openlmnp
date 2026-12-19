@@ -27,6 +27,11 @@ class IncomeForm
         return Property::find($propertyId)?->isTvaLiable() ?? false;
     }
 
+    private static function isPrivateUse(callable $get): bool
+    {
+        return $get('nature') === Income::NATURE_PRIVATE_USE;
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -41,6 +46,13 @@ class IncomeForm
                             ->preload()
                             ->live()
                             ->default(fn () => ($ids = Property::where('user_id', auth()->id())->pluck('id'))->count() === 1 ? $ids->first() : null),
+                        Select::make('nature')
+                            ->label('Nature de la recette')
+                            ->options(Income::natureLabels())
+                            ->required()
+                            ->default(Income::NATURE_RENT)
+                            ->live()
+                            ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Un loyer est versé par un voyageur ou un locataire. L\'occupation personnelle est l\'avantage en nature retenu quand vous occupez vous-même, à titre privé, un bien inscrit au bilan.'),
                         Grid::make(2)->schema([
                             DatePicker::make('income_date')
                                 ->label('Date')
@@ -50,9 +62,10 @@ class IncomeForm
                             Select::make('source')
                                 ->label('Source')
                                 ->options(Income::sourceLabels())
-                                ->required()
+                                ->required(fn (callable $get) => ! static::isPrivateUse($get))
                                 ->default('airbnb')
                                 ->live()
+                                ->visible(fn (callable $get) => ! static::isPrivateUse($get))
                                 ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Plateforme ou mode de location utilisé'),
                         ]),
                         // Un loyer généré par un bail (issue #24) le dit, avec sa part de
@@ -65,14 +78,16 @@ class IncomeForm
                             ->label('Encaissé le')
                             ->displayFormat('d/m/Y')
                             ->helperText('Pour mémoire. Aucun calcul ne la lit : la recette compte à sa date, celle de l\'échéance pour un loyer.')
-                            ->visible(fn (callable $get): bool => in_array(
+                            ->visible(fn (callable $get): bool => ! static::isPrivateUse($get) && in_array(
                                 $get('source'),
                                 [Income::SOURCE_DIRECT, Income::SOURCE_LEASE_RENT],
                                 true,
                             )),
                         Grid::make(3)->schema([
                             TextInput::make('amount')
-                                ->label(fn (callable $get) => static::isPropertyTvaLiable($get('property_id')) ? 'Montant loyer TTC' : 'Montant loyer')
+                                ->label(fn (callable $get) => static::isPrivateUse($get)
+                                    ? 'Valeur locative'
+                                    : (static::isPropertyTvaLiable($get('property_id')) ? 'Montant loyer TTC' : 'Montant loyer'))
                                 ->suffix('€')
                                 ->required()
                                 ->numeric()
@@ -80,13 +95,17 @@ class IncomeForm
                                 ->live(onBlur: true)
                                 ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
                                 ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
-                                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Montant brut perçu du locataire, avant déduction de la commission'),
+                                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Montant brut perçu du locataire, avant déduction de la commission')
+                                ->helperText(fn (callable $get) => static::isPrivateUse($get)
+                                    ? 'Valeur locative réelle des périodes d\'occupation personnelle, à documenter (par exemple vos propres tarifs de saison pour une durée équivalente) : voir l\'aide.'
+                                    : null),
                             TextInput::make('platform_fee')
                                 ->label('Commission plateforme')
                                 ->suffix('€')
                                 ->numeric()
                                 ->step(0.01)
                                 ->default(0)
+                                ->visible(fn (callable $get) => ! static::isPrivateUse($get))
                                 ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : '0')
                                 ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
                                 ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Commission prélevée par la plateforme, telle qu\'elle figure sur votre relevé (son taux varie d\'une plateforme à l\'autre). Déduite automatiquement du calcul fiscal.'),
@@ -96,6 +115,7 @@ class IncomeForm
                                 ->numeric()
                                 ->step(0.01)
                                 ->default(0)
+                                ->visible(fn (callable $get) => ! static::isPrivateUse($get))
                                 ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : '0')
                                 ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100))
                                 ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Non imposable. Collectée pour la commune, pas incluse dans vos recettes.'),
@@ -122,7 +142,10 @@ class IncomeForm
                                         return 'HT : ' . number_format($result['ht'] / 100, 2, ',', ' ') . ' € · TVA collectée : ' . number_format($result['tva'] / 100, 2, ',', ' ') . ' €';
                                     }),
                             ])
-                            ->visible(fn (callable $get) => static::isPropertyTvaLiable($get('property_id'))),
+                            // L'occupation personnelle n'est jamais soumise à la TVA
+                            // (exonérée) : Income::booted() le force de toute façon, mais le
+                            // champ n'a pas lieu d'être proposé.
+                            ->visible(fn (callable $get) => ! static::isPrivateUse($get) && static::isPropertyTvaLiable($get('property_id'))),
                     ]),
 
                 Section::make('Réservation')
@@ -130,9 +153,11 @@ class IncomeForm
                     ->collapsed()
                     ->schema([
                         TextInput::make('guest_name')
-                            ->label('Nom du client'),
+                            ->label('Nom du client')
+                            ->visible(fn (callable $get) => ! static::isPrivateUse($get)),
                         TextInput::make('reservation_ref')
                             ->label('Référence réservation')
+                            ->visible(fn (callable $get) => ! static::isPrivateUse($get))
                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Code de confirmation Airbnb. Sert à éviter les doublons lors de l\'import CSV.'),
                         Grid::make(2)->schema([
                             DatePicker::make('checkin_date')
@@ -141,7 +166,8 @@ class IncomeForm
                             DatePicker::make('checkout_date')
                                 ->label('Départ')
                                 ->displayFormat('d/m/Y'),
-                        ]),
+                        ])
+                            ->visible(fn (callable $get) => ! static::isPrivateUse($get)),
                         Textarea::make('notes')
                             ->label('Notes')
                             ->rows(2)

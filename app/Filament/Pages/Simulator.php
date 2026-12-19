@@ -7,6 +7,7 @@ use App\Services\BadgeService;
 use App\Services\DepreciationService;
 use App\Services\FiscalYearService;
 use App\Models\Expense;
+use App\Models\Income;
 use App\Models\Property;
 use App\Models\RentMapIndicator;
 use App\Services\LoanService;
@@ -106,10 +107,17 @@ class Simulator extends Page implements HasForms
         // Recettes détaillées
         $grossIncome = 0;
         $platformFees = 0;
+        // Avantage en nature (occupation personnelle, art. 38 CGI, OP 3221) : compté dans les
+        // recettes comme un loyer, mais isolé pour le plafonnement de l'amortissement
+        // ci-dessous (art. 39 C, plafond apprécié HORS avantage).
+        $privateUseIncome = 0;
         foreach ($properties as $property) {
             $amountField = $property->isTvaLiable() ? 'amount_ht' : 'amount';
             $grossIncome += $property->incomes()->whereYear('income_date', $this->year)->sum($amountField);
             $platformFees += $property->incomes()->whereYear('income_date', $this->year)->sum('platform_fee');
+            $privateUseIncome += $property->incomes()->whereYear('income_date', $this->year)
+                ->where('nature', Income::NATURE_PRIVATE_USE)
+                ->sum($amountField);
         }
         $netIncome = $grossIncome - $platformFees;
 
@@ -156,6 +164,10 @@ class Simulator extends Page implements HasForms
 
         $totalExpenses = $totalExpensesDedicated + $totalExpensesShared + $loanInterest + $loanInsurance;
         $resultBeforeDepreciation = $netIncome - $totalExpenses;
+        // Plafond art. 39 C : apprécié sans l'avantage en nature (lecture prudente retenue,
+        // l'excédent de dotation reste reportable) — jamais utilisé pour le résultat fiscal
+        // final ci-dessous, qui retient bien l'avantage en totalité.
+        $resultBeforeDepreciationForCeiling = ($netIncome - $privateUseIncome) - $totalExpenses;
 
         // Amortissements détaillés
         $depBuilding = 0;
@@ -171,13 +183,13 @@ class Simulator extends Page implements HasForms
         }
         $totalDepreciation = $depBuilding + $depFurniture + $depNotary;
 
-        // Plafonnement
+        // Plafonnement (hors avantage en nature, voir $resultBeforeDepreciationForCeiling)
         $cappedDepreciation = $totalDepreciation;
         $deferredDepreciation = 0;
-        if ($totalDepreciation > $resultBeforeDepreciation && $resultBeforeDepreciation > 0) {
-            $cappedDepreciation = $resultBeforeDepreciation;
-            $deferredDepreciation = $totalDepreciation - $resultBeforeDepreciation;
-        } elseif ($resultBeforeDepreciation <= 0) {
+        if ($totalDepreciation > $resultBeforeDepreciationForCeiling && $resultBeforeDepreciationForCeiling > 0) {
+            $cappedDepreciation = $resultBeforeDepreciationForCeiling;
+            $deferredDepreciation = $totalDepreciation - $resultBeforeDepreciationForCeiling;
+        } elseif ($resultBeforeDepreciationForCeiling <= 0) {
             $cappedDepreciation = 0;
             $deferredDepreciation = $totalDepreciation;
         }

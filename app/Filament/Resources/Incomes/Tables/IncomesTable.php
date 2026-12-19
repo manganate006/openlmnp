@@ -35,6 +35,12 @@ class IncomesTable
                     ->label('Commission')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 2, ',', ' ') . ' €')
                     ->sortable(),
+                TextColumn::make('nature')
+                    ->visibleFrom('sm')
+                    ->label('Nature')
+                    ->formatStateUsing(fn ($state) => Income::natureLabels()[$state] ?? $state)
+                    ->badge()
+                    ->color(fn ($state) => $state === Income::NATURE_PRIVATE_USE ? 'warning' : 'gray'),
                 TextColumn::make('source')
                     ->visibleFrom('md')
                     ->label('Source')

@@ -57,6 +57,11 @@ final class SocialContributions
         return (int) Income::withoutGlobalScopes()
             ->whereIn('property_id', $propertyIds)
             ->whereNull('lease_id')
+            // L'avantage en nature (occupation personnelle, art. 38 CGI) n'est pas un loyer
+            // ACQUIS d'un client (BOI-BIC-CHAMP-40-10 § 110) : il ne compte pas dans les
+            // recettes qui déclenchent l'affiliation à la sécurité sociale des indépendants
+            // (OP 3221).
+            ->where('nature', '!=', Income::NATURE_PRIVATE_USE)
             ->whereYear('income_date', $year)
             ->sum('amount');
     }

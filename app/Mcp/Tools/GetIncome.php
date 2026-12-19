@@ -31,6 +31,8 @@ class GetIncome extends Tool
             'lease_id'          => $income->lease_id,
             'income_date'       => $income->income_date?->toDateString(),
             'paid_date'         => $income->paid_date?->toDateString(),
+            'nature'            => $income->nature,
+            'nature_label'      => (Income::natureLabels()[$income->nature] ?? $income->nature),
             'source'            => $income->source,
             'source_label'      => (Income::sourceLabels()[$income->source] ?? $income->source),
             'amount_eur'        => $income->amount_euros,

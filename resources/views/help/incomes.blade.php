@@ -29,4 +29,16 @@
     <div class="ctx-warning">
         <strong>Attention :</strong> Ne pas inclure la taxe de séjour dans les recettes &mdash; elle est collectée pour le compte de la commune et n'est pas un revenu.
     </div>
+
+    <h3>Occupation personnelle (avantage en nature)</h3>
+    <p>Si vous occupez vous-même, à titre privé, une partie de l'année un bien inscrit au bilan (par exemple une résidence secondaire louée l'été, occupée l'hiver), la méthode admise pour un LMNP au réel consiste à déduire la totalité des charges et des amortissements, et à compter en recette la <strong>valeur locative réelle</strong> des périodes d'occupation personnelle (BOI-BIC-CHAMP-40-20 § 59 ; Conseil d'État, 16/04/1980, n° 10828).</p>
+    <ul>
+        <li data-icon="&#x2696;"><strong>Nature</strong> &mdash; choisissez « Occupation personnelle (avantage en nature) » : la source, la commission et les informations de réservation disparaissent du formulaire, elles ne concernent que les plateformes</li>
+        <li data-icon="&#x1F4B0;"><strong>Montant</strong> &mdash; la valeur locative réelle de la période occupée, à documenter (vos propres tarifs de saison pour une durée équivalente, ou ceux d'un bien comparable du même secteur)</li>
+        <li data-icon="&#x1F6AB;"><strong>Pas de TVA, pas de commission</strong> &mdash; l'avantage en nature n'a ni plateforme ni assujettissement à la TVA : ces champs sont masqués et forcés à zéro, quoi qu'on y saisisse</li>
+    </ul>
+    <p>Cette recette reste un <strong>produit</strong> comme un loyer : elle entre dans le résultat fiscal et dans les recettes de la 2033-B comme de la 2031. Elle est en revanche <strong>exclue du seuil de 23 000 €</strong> qui affilie un loueur de courte durée à la sécurité sociale des indépendants, n'étant pas un loyer acquis d'un client (BOI-BIC-CHAMP-40-10 § 110), et exclue du comparatif micro-BIC, qui ne déduit aucune charge et n'a donc pas à en tenir compte.</p>
+    <div class="ctx-warning">
+        <strong>Une seule méthode à la fois.</strong> L'administration admet aussi, à titre alternatif, un prorata temporis limitant la déduction des charges et amortissements à la seule période de location. Ne cumulez jamais les deux méthodes sur le même bien et le même exercice : l'une vous demande de saisir cette recette, l'autre non &mdash; les mélanger double la déduction d'un côté ou prive l'autre d'une partie de la sienne.
+    </div>
 </div>

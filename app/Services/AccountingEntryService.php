@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AccountingEntry;
 use App\Models\FiscalYear;
+use App\Models\Income;
 use App\Models\Property;
 
 /**
@@ -140,6 +141,44 @@ class AccountingEntryService
 
         foreach ($incomes as $income) {
             $ref = "REC-{$pieceNum}";
+
+            // Avantage en nature (occupation personnelle, art. 38 CGI, OP 3221) : la valeur
+            // locative retenue n'est ni un encaissement (pas de 512, aucune plateforme) ni
+            // soumise à la TVA (`Income::booted()` l'impose) — un produit (706) par la seule
+            // contrepartie du compte de l'exploitant (108), qui ne bouge aucune trésorerie.
+            if ($income->nature === Income::NATURE_PRIVATE_USE) {
+                $amount = (int) $income->amount;
+                $label = 'Occupation personnelle - valeur locative';
+
+                $this->push([
+                    'fiscal_year_id' => $fiscalYear->id,
+                    'property_id'    => $property->id,
+                    'entry_date'     => $income->income_date,
+                    'account_code'   => '108',
+                    'label'          => $label,
+                    'debit'          => $amount,
+                    'credit'         => 0,
+                    'piece_ref'      => $ref,
+                    'journal'        => 'OD',
+                ]);
+
+                $this->push([
+                    'fiscal_year_id' => $fiscalYear->id,
+                    'property_id'    => $property->id,
+                    'entry_date'     => $income->income_date,
+                    'account_code'   => '706',
+                    'label'          => $label,
+                    'debit'          => 0,
+                    'credit'         => $amount,
+                    'piece_ref'      => $ref,
+                    'journal'        => 'OD',
+                ]);
+
+                $pieceNum++;
+
+                continue;
+            }
+
             $label = 'Loyer ' . ($income->guest_name ?? 'Airbnb') . ' - ' . $income->income_date->format('d/m/Y');
             $fee = (int) $income->platform_fee;
             $withTva = $isTvaLiable && $income->tva_collected > 0;

@@ -72,7 +72,15 @@ class FiscalYearService
 
         // 1. Total des recettes (loyers nets = montant - commission plateforme)
         // Pour les biens TVA-liable, on utilise amount_ht (la TVA collectée est un pass-through)
+        //
+        // L'avantage en nature (occupation personnelle, art. 38 CGI, OP 3221) est un PRODUIT
+        // comme un autre : il entre dans $totalIncome au même titre qu'un loyer (la méthode
+        // admise — BOI-BIC-CHAMP-40-20 § 59 — maintient charges et amortissements déduits à
+        // 100 % et retient en produit la valeur locative des périodes d'usage privé). Il est
+        // seulement isolé dans $totalPrivateUseIncome pour le plafonnement de l'art. 39 C
+        // ci-dessous (point 5).
         $totalIncome = '0';
+        $totalPrivateUseIncome = '0';
         $totalTvaCollected = '0';
         foreach ($properties as $property) {
             $amountField = $property->isTvaLiable() ? 'amount_ht' : 'amount';
@@ -81,6 +89,12 @@ class FiscalYearService
                 ->selectRaw("SUM({$amountField}) - SUM(platform_fee) as net_income")
                 ->value('net_income');
             $totalIncome = bcadd($totalIncome, (string) ($propertyIncome ?? 0), 0);
+
+            $propertyPrivateUseIncome = $property->incomes()
+                ->whereYear('income_date', $year)
+                ->where('nature', Income::NATURE_PRIVATE_USE)
+                ->sum($amountField);
+            $totalPrivateUseIncome = bcadd($totalPrivateUseIncome, (string) $propertyPrivateUseIncome, 0);
 
             // TVA collectée
             if ($property->isTvaLiable()) {
@@ -176,27 +190,40 @@ class FiscalYearService
             ->first();
         $carriedForward = $this->carriedForwardDeferred($fiscalYear, $previousYear);
 
-        // 5. Plafonnement de l'amortissement
-        // L'amortissement ne peut pas créer de déficit
-        // Limite = recettes - charges (hors amortissements)
+        // 5. Plafonnement de l'amortissement (art. 39 C, II du CGI : « dans la limite du
+        // loyer acquis diminué des autres charges »). L'amortissement ne peut pas créer de
+        // déficit. Limite = recettes - charges (hors amortissements)
+        //
+        // ⚠️ L'avantage en nature n'est pas un LOYER ACQUIS d'un locataire (OP 3221, lecture
+        // prudente retenue par Jérémie) : le plafond s'apprécie donc SANS lui, sur
+        // $resultBeforeDepreciationForCeiling plutôt que sur le résultat complet. L'éventuel
+        // excédent de dotation reste reportable (39 C, II-3) — rien n'est perdu, seulement
+        // différé un peu plus largement qu'un calcul qui aurait inclus l'avantage. Le résultat
+        // fiscal final (étape 6), lui, retient bien l'avantage en totalité.
         $resultBeforeDepreciation = bcsub($totalIncome, $totalExpenses, 0);
+        $resultBeforeDepreciationForCeiling = bcsub(
+            bcsub($totalIncome, $totalPrivateUseIncome, 0),
+            $totalExpenses,
+            0
+        );
         $totalAvailableDepreciation = bcadd($totalDepreciation, $carriedForward, 0);
 
-        if (bccomp($resultBeforeDepreciation, '0', 0) <= 0) {
-            // Résultat déjà négatif → aucun amortissement déduit, tout est différé
+        if (bccomp($resultBeforeDepreciationForCeiling, '0', 0) <= 0) {
+            // Résultat (hors avantage) déjà négatif → aucun amortissement déduit, tout est différé
             $cappedDepreciation = '0';
             $deferredDepreciation = $totalAvailableDepreciation;
-        } elseif (bccomp($totalAvailableDepreciation, $resultBeforeDepreciation, 0) <= 0) {
-            // Amortissements < résultat → tout est déduit
+        } elseif (bccomp($totalAvailableDepreciation, $resultBeforeDepreciationForCeiling, 0) <= 0) {
+            // Amortissements < plafond → tout est déduit
             $cappedDepreciation = $totalAvailableDepreciation;
             $deferredDepreciation = '0';
         } else {
-            // Plafonnement : on déduit seulement jusqu'à ramener le résultat à 0
-            $cappedDepreciation = $resultBeforeDepreciation;
+            // Plafonnement : on déduit seulement jusqu'à ramener le résultat (hors avantage) à 0
+            $cappedDepreciation = $resultBeforeDepreciationForCeiling;
             $deferredDepreciation = bcsub($totalAvailableDepreciation, $cappedDepreciation, 0);
         }
 
-        // 6. Résultat fiscal
+        // 6. Résultat fiscal — reprend le résultat COMPLET (avantage en nature compris, comme
+        // un loyer) duquel se déduit l'amortissement retenu à l'étape précédente.
         $fiscalResult = bcsub($resultBeforeDepreciation, $cappedDepreciation, 0);
 
         // 7. Déficits reportables — APRÈS l'amortissement, jamais avant (cf. computeDeficits)
@@ -769,11 +796,15 @@ class FiscalYearService
     {
         $properties = Property::withoutGlobalScopes()->where('user_id', $user->id)->get();
 
-        // CA brut (montants loyers sans déduire les commissions)
+        // CA brut (montants loyers sans déduire les commissions). L'avantage en nature
+        // (occupation personnelle) n'est pas un loyer acquis d'un client — le micro-BIC n'a
+        // pas de charges à en déduire, cette recette n'a donc pas lieu d'y figurer (OP 3221,
+        // BOI-BIC-CHAMP-40-10 § 110).
         $grossIncome = '0';
         foreach ($properties as $property) {
             $income = $property->incomes()
                 ->whereYear('income_date', $year)
+                ->where('nature', '!=', Income::NATURE_PRIVATE_USE)
                 ->sum('amount');
             $grossIncome = bcadd($grossIncome, (string) $income, 0);
         }
