@@ -470,7 +470,10 @@ it('never sends a non-administrator to GitHub token settings they cannot see (OP
         ->call('refreshVersionInfo')
         ->assertSee('Vérification impossible')
         ->assertSee('Impossible de vérifier pour l')
-        ->assertDontSee('token GitHub')
+        // Viser le MESSAGE de l'administrateur, pas les mots « token GitHub » : une fois la
+        // version publiée, la page affiche ses propres notes, et celle de l'OP 3140 cite ces
+        // mots en décrivant le défaut corrigé (même piège que les notes de la 2.6.0).
+        ->assertDontSee('Configurez le token GitHub')
         ->assertDontSee('GITHUB_');
 });
 
