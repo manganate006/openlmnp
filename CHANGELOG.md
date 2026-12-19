@@ -4,6 +4,8 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-19
+
 ### Ajouté
 
 - **Amortissements à réintégrer à la revente (estimation)** : depuis la loi de finances
