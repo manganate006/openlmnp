@@ -75,6 +75,7 @@ class FiscalOverview extends StatsOverviewWidget
     private function calculateYear($properties, int $year): array
     {
         $totalIncome = 0;
+        $privateUseIncome = 0;
         $totalExpenses = 0;
         $totalDepreciation = 0;
         $incomeCount = 0;
@@ -82,6 +83,11 @@ class FiscalOverview extends StatsOverviewWidget
 
         foreach ($properties as $property) {
             $totalIncome += $property->incomes()->whereYear('income_date', $year)->sum('amount');
+            // L'avantage en nature (occupation personnelle, OP 3221) est un produit du réel, pas un
+            // loyer acquis : il sort du plafond d'amortissement et du repère micro-BIC, comme dans
+            // FiscalYearService.
+            $privateUseIncome += $property->incomes()->whereYear('income_date', $year)
+                ->where('nature', Income::NATURE_PRIVATE_USE)->sum('amount');
             $incomeCount += $property->incomes()->whereYear('income_date', $year)->count();
 
             $dedicated = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', true)->sum(Expense::usageAdjustedSql('amount'));
@@ -94,18 +100,19 @@ class FiscalOverview extends StatsOverviewWidget
         }
 
         $resultBefore = $totalIncome - $totalExpenses;
-        $cappedDepreciation = min($totalDepreciation, max(0, $resultBefore));
+        $rentIncome = $totalIncome - $privateUseIncome;
+        $cappedDepreciation = min($totalDepreciation, max(0, $rentIncome - $totalExpenses));
         $fiscalResult = max(0, $resultBefore - $cappedDepreciation);
 
         // Classement le plus restrictif du portefeuille (celui qui plafonne le plus
         // tôt) : un dashboard qui agrège plusieurs biens ne peut pas choisir le
         // régime le plus flatteur sans risquer d'annoncer un micro-BIC qui ne serait
         // en réalité pas disponible pour l'activité la moins bien lotie.
-        $classification = self::mostRestrictiveClassification($properties, $year, $totalIncome);
-        $microBicResult = (int) bcmul((string) $totalIncome, bcdiv(MicroBicRules::rate($classification, $year), '100', 10), 0);
+        $classification = self::mostRestrictiveClassification($properties, $year, $rentIncome);
+        $microBicResult = (int) bcmul((string) $rentIncome, bcdiv(MicroBicRules::rate($classification, $year), '100', 10), 0);
         // Micro-BIC : mêmes règles qu'un dossier individuel pour une indivision (piège P13,
         // simplification du 2026-10-15 — voir App\Support\Indivision).
-        $microBicAvailable = MicroBicRules::isAvailable($classification, $year, $totalIncome);
+        $microBicAvailable = MicroBicRules::isAvailable($classification, $year, $rentIncome);
 
         return compact(
             'totalIncome', 'totalExpenses', 'totalDepreciation',

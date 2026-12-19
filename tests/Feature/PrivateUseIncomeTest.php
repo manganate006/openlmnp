@@ -197,6 +197,24 @@ it('excludes the private-use advantage from the micro-BIC comparison base', func
     expect((int) $comparison['gross_income'])->toBe(100_000);
 });
 
+it('keeps the private-use advantage out of the dashboard micro-BIC estimate', function () {
+    $this->actingAs($this->user);
+    $property = puiProperty();
+    puiIncome($property, 100_000, Income::NATURE_RENT, ['platform_fee' => 0]);
+
+    $method = new ReflectionMethod(\App\Filament\Widgets\FiscalOverview::class, 'calculateYear');
+    $widget = new \App\Filament\Widgets\FiscalOverview();
+    $before = $method->invoke($widget, collect([$property]), 2026);
+
+    puiIncome($property, 50_000, Income::NATURE_PRIVATE_USE);
+    $after = $method->invoke($widget, collect([$property->fresh()]), 2026);
+
+    // Les recettes affichées comptent l'avantage (produit du réel), le repère micro-BIC non.
+    expect($after['totalIncome'])->toBe($before['totalIncome'] + 50_000)
+        ->and($after['microBicResult'])->toBe($before['microBicResult'])
+        ->and($after['microBicAvailable'])->toBe($before['microBicAvailable']);
+});
+
 // ---------------------------------------------------------------------------------------------
 // Plafond art. 39 C : apprécié HORS avantage (lecture prudente, l'excédent reste reportable).
 // ---------------------------------------------------------------------------------------------
