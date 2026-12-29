@@ -4,6 +4,31 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-29
+
+### Corrigé
+
+- **Import Airbnb : recettes enregistrées sans leur commission.** Dans l'export Airbnb
+  « Historique des transactions », la colonne « Montant » est ce qu'Airbnb vous verse,
+  commission déjà retirée (par exemple 289,20 € versés pour un séjour de 300,00 €, dont
+  10,80 € de frais de service). Jusqu'à la 2.7.0, l'import prenait ce montant pour la recette
+  et enregistrait aussi la commission à part : la commission était déduite deux fois, et le
+  résultat de l'exercice était trop bas d'autant. La recette importée est désormais le
+  montant brut, lu dans la colonne « Revenus bruts » (à défaut « Montant » plus « Frais de
+  service »), et la commission reste déduite une seule fois. Réimporter un fichier déjà
+  importé ne crée pas de doublon.
+- **Qui est concerné** : les recettes importées depuis l'historique des transactions Airbnb
+  avant cette version. L'export « Réservations », le relevé annuel en PDF et la saisie
+  manuelle ne sont pas touchés.
+- **Comment corriger** : un encart, sur le tableau de bord et sur l'écran des recettes,
+  liste les recettes concernées exercice par exercice. Le bouton « Corriger » ajoute la
+  commission à chacune, après votre confirmation, puis recalcule les exercices en
+  brouillon. Un exercice clôturé n'est jamais modifié : l'encart explique qu'il faut le
+  rouvrir pour le corriger, et qu'une déclaration déjà déposée peut appeler une
+  déclaration rectificative. Les administrateurs d'une instance peuvent aussi passer par la
+  commande `php artisan openlmnp:repair-airbnb-net-imports` (rapport par défaut, `--fix`
+  pour corriger, voir `docs/INSTALLATION.md`).
+
 ## [2.7.0] - 2026-12-19
 
 ### Ajouté
