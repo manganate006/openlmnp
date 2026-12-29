@@ -200,7 +200,7 @@ it('imports a resolution payout sharing its confirmation code with an earlier re
 
 it('skips a negative Régularisation row and names its type in the reason, rather than a generic message', function () {
     $csv = transactionsCsv([
-        ['Date' => '2026-08-01', 'Type' => 'Régularisation', 'Code de confirmation' => 'REG001', 'Devise' => 'EUR', 'Montant' => '-69.50', 'Frais de service' => '2.59', 'Année des revenus' => '2026'],
+        ['Date' => '2026-08-01', 'Type' => 'Régularisation', 'Code de confirmation' => 'REG001', 'Devise' => 'EUR', 'Montant' => '-48.20', 'Frais de service' => '1.80', 'Année des revenus' => '2026'],
     ]);
 
     $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
@@ -213,6 +213,78 @@ it('skips a negative Régularisation row and names its type in the reason, rathe
     $result = $this->service->import($file, $this->property);
     expect($result['imported'])->toBe(0)
         ->and(Income::where('reservation_ref', 'REG001')->exists())->toBeFalse();
+});
+
+// === Régularisation d'une réservation (2.7.1) ===
+//
+// Forme d'une ligne réelle, montants et code INVENTÉS : une `Régularisation` porte le code
+// et les dates de séjour de sa `Réservation`, un « Montant » négatif, la commission rendue en
+// « Frais de service » POSITIF, « Revenus bruts » vide et la taxe de séjour reprise en
+// négatif. La recette brute diminue de « Montant » − « Frais de service ».
+
+/** @return list<array<string, string>> */
+function reservationEtRegularisation(): array
+{
+    $stay = ['Code de confirmation' => 'HMTEST0001', 'Date de réservation' => '03/02/2026', 'Date de début' => '03/05/2026', 'Date de fin' => '03/09/2026', 'Nuits' => '4', 'Voyageur' => 'Voyageur Test', 'Logement' => 'Studio test', 'Devise' => 'EUR', 'Année des revenus' => '2026'];
+
+    return [
+        ['Date' => '03/06/2026', 'Type' => 'Réservation', 'Montant' => '289.20', 'Frais de service' => '10.80', 'Frais de ménage' => '40.00', 'Revenus bruts' => '300.00', 'Taxes reversées par Airbnb' => '12.00'] + $stay,
+        ['Date' => '03/20/2026', 'Type' => 'Régularisation', 'Montant' => '-48.20', 'Frais de service' => '1.80', 'Frais de ménage' => '0.00', 'Taxes reversées par Airbnb' => '-2.00'] + $stay,
+        ['Date' => '03/20/2026', 'Type' => 'Payout', 'Devise' => 'EUR', 'Versé' => '241.00', 'Détails' => 'Transfert vers Titulaire Test, IBAN 0000 (EUR)'],
+    ];
+}
+
+it('montre la régularisation dans l\'aperçu avec le brut et la commission à retirer de la réservation', function () {
+    $preview = $this->service->preview(
+        UploadedFile::fake()->createWithContent('transactions.csv', transactionsCsv(reservationEtRegularisation())),
+        $this->property,
+    );
+
+    $adjustment = collect($preview['rows'])->firstWhere('adjustment', true);
+
+    expect($preview['rows'])->toHaveCount(3)
+        ->and($adjustment)->not->toBeNull()
+        ->and($adjustment['skipped'])->toBeTrue()
+        ->and($adjustment['date'])->toBe('2026-03-20')
+        // −48,20 € versés en moins, dont 1,80 € de commission rendue : 50,00 € de recette brute.
+        ->and($adjustment['amount'])->toBe(-5000)
+        ->and($adjustment['host_fee'])->toBe(-180)
+        ->and($adjustment['skip_reason'])->toContain('HMTEST0001')
+        ->and($adjustment['skip_reason'])->toContain("50,00\u{00A0}€")
+        ->and($adjustment['skip_reason'])->toContain("1,80\u{00A0}€")
+        ->and($adjustment['skip_reason'])->toContain('pas une charge')
+        ->and(collect($preview['warnings'])->filter(fn ($w) => str_contains($w, 'Régularisation')))->toHaveCount(1);
+});
+
+it('n\'importe la régularisation ni comme charge ni comme recette négative', function () {
+    $result = $this->service->import(
+        UploadedFile::fake()->createWithContent('transactions.csv', transactionsCsv(reservationEtRegularisation())),
+        $this->property,
+    );
+
+    $incomes = Income::where('reservation_ref', 'HMTEST0001')->get();
+
+    expect($result['imported'])->toBe(1)
+        ->and($incomes)->toHaveCount(1)
+        ->and((int) $incomes->first()->amount)->toBe(30000)
+        ->and((int) $incomes->first()->platform_fee)->toBe(1080)
+        ->and(Income::where('amount', '<', 0)->exists())->toBeFalse()
+        ->and(\App\Models\Expense::count())->toBe(0);
+});
+
+it('liste aussi, avec sa raison, une ligne sans montant au lieu de la compter en creux', function () {
+    $preview = $this->service->preview(
+        UploadedFile::fake()->createWithContent('transactions.csv', transactionsCsv([
+            ['Date' => '2026-03-06', 'Type' => 'Réservation', 'Code de confirmation' => 'HMTEST0002', 'Devise' => 'EUR', 'Année des revenus' => '2026'],
+        ])),
+        $this->property,
+    );
+
+    expect($preview['skipped'])->toBe(0)
+        ->and($preview['rows'])->toHaveCount(1)
+        ->and($preview['rows'][0]['skipped'])->toBeTrue()
+        ->and($preview['rows'][0]['confirmation'])->toBe('HMTEST0002')
+        ->and($preview['rows'][0]['skip_reason'])->toContain('aucun montant');
 });
 
 // === Montant net, recette brute (recette de la bêta v3, 29/12/2026) ===

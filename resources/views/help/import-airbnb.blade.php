@@ -18,6 +18,10 @@
     <h3>Montant brut et commission</h3>
     <p>Dans l'historique des transactions, la colonne « Montant » est ce qu'Airbnb vous verse, <strong>commission déjà retirée</strong>. L'outil enregistre la recette brute (la colonne <strong>Revenus bruts</strong>, à défaut « Montant » plus « Frais de service ») et la commission à part, déduite une seule fois. Vous retrouvez le net versé en retirant la commission de la recette.</p>
 
+    <h3>Lignes ignorées</h3>
+    <p>L'aperçu liste chaque ligne du fichier qui n'est pas importée, avec sa raison : les virements (« Payout »), qui règlent des réservations déjà comptées, les annulations, les montants nuls et les lignes sans montant.</p>
+    <p>Une ligne <strong>Régularisation</strong> est un remboursement partiel au voyageur, rattaché à une réservation par son code de confirmation. Ce n'est pas une charge : elle diminue la recette de cette réservation, et Airbnb vous rend au passage une part de sa commission. L'outil ne l'importe pas, mais l'aperçu indique le <strong>montant brut</strong> et la <strong>commission</strong> à retirer. Ouvrez ensuite la recette de la réservation dans <strong>Recettes</strong> et diminuez son montant et sa commission de ces deux valeurs.</p>
+
     <h3>Gestion des doublons</h3>
     <p>Les réservations déjà importées sont détectées automatiquement et ne seront pas dupliquées, y compris celles importées avant la version 2.7.1 au montant net.</p>
 

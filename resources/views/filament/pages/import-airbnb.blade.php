@@ -10,6 +10,9 @@
         .import-table tr.dup { opacity: 0.55; }
         .import-table tr.skipped { opacity: 0.45; }
         .import-table tr.skipped td { color: var(--olmnp-fg-muted); }
+        .import-table tr.skipped.adjust { opacity: 1; }
+        .import-table tr.skipped.adjust td { color: var(--olmnp-fg); }
+        .import-reason { display: block; max-width: 360px; font-size: 12px; line-height: 1.4; text-align: left; color: var(--olmnp-warning-fg); }
         .import-badge-skip { background: var(--olmnp-surface-alt); color: var(--olmnp-fg-muted); }
         .import-sep td { padding: 6px 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--olmnp-fg-muted); background: var(--olmnp-surface-muted); }
         .import-table tbody tr:hover { background: var(--olmnp-surface-muted); }
@@ -60,7 +63,8 @@
                 <li>Export Airbnb « Réservations » (CSV) — Code de confirmation, Nom du voyageur, Revenus...</li>
                 <li>Export Airbnb « Historique des transactions » (CSV) — Date, Amount, Host fee...</li>
                 <li>Les doublons (même code de confirmation) sont détectés automatiquement</li>
-                <li>Les annulations et montants à 0 € sont ignorés</li>
+                <li>Les annulations et montants à 0 € sont ignorés ; chaque ligne ignorée est listée avec sa raison</li>
+                <li>Une « Régularisation » (remboursement partiel au voyageur) n'est pas importée : l'aperçu indique le montant brut et la commission à retirer de la réservation d'origine</li>
             </ul>
         </div>
     @else
@@ -161,20 +165,31 @@
                                     <td colspan="{{ $colCount }}">Ignorées ({{ $skippedRows->count() }})</td>
                                 </tr>
                                 @foreach($skippedRows as $row)
-                                    <tr class="skipped">
-                                        <td>{{ $row['date'] }}</td>
+                                    @php $isAdjustment = $row['adjustment'] ?? false; @endphp
+                                    <tr class="skipped {{ $isAdjustment ? 'adjust' : '' }}">
+                                        <td>{{ $row['date'] ?? '—' }}</td>
                                         <td>{{ $row['guest'] ?? '—' }}</td>
                                         <td><span class="import-mono">{{ $row['confirmation'] ?? '—' }}</span></td>
                                         <td>{{ $row['checkin'] ?? '—' }}</td>
                                         <td class="num">{{ number_format($row['amount'] / 100, 2, ',', "\u{202F}") }}&nbsp;€</td>
-                                        <td class="num">—</td>
+                                        <td class="num">
+                                            @if(($row['host_fee'] ?? 0) !== 0)
+                                                {{ number_format($row['host_fee'] / 100, 2, ',', "\u{202F}") }}&nbsp;€
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
                                         <td class="num">—</td>
                                         @if($isTvaLiable)
                                             <td class="num">—</td>
                                             <td class="num">—</td>
                                         @endif
                                         <td class="center">
-                                            <span class="import-badge import-badge-skip">{{ $row['skip_reason'] }}</span>
+                                            @if($isAdjustment)
+                                                <span class="import-reason">{{ $row['skip_reason'] }}</span>
+                                            @else
+                                                <span class="import-badge import-badge-skip">{{ $row['skip_reason'] }}</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

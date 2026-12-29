@@ -83,6 +83,23 @@ class AirbnbImportService
     private const TYPE_PAYOUT = 'Payout';
 
     /**
+     * Ligne `Régularisation` de l'historique des transactions : un remboursement partiel au
+     * voyageur, rattaché par son code de confirmation et ses dates de séjour à une
+     * `Réservation` déjà présente dans l'export. « Montant » y est négatif (ce qu'Airbnb
+     * reprend sur le versement) et « Frais de service » porte, en valeur positive, la part de
+     * commission qu'Airbnb rend avec. La recette brute diminue donc de « Montant » moins
+     * « Frais de service » : vérifié sur un export réel (`_admin/data/airbnb-csv/`, données
+     * gitignorées), où la taxe de séjour reprise sur la même ligne est dans le même rapport à
+     * celle de la réservation que ce brut-là, et non que « Montant » + « Frais de service ».
+     *
+     * Ce n'est pas une charge (le fait générateur est une réduction du prix de la réservation,
+     * pas une dépense) et l'application n'enregistre pas de recette négative : la ligne n'est
+     * pas importée, elle est AFFICHÉE dans l'aperçu avec ce qu'il faut retirer à la main de la
+     * recette d'origine.
+     */
+    private const TYPE_ADJUSTMENT = 'Régularisation';
+
+    /**
      * Parse le CSV et retourne un aperçu des lignes sans les importer.
      *
      * @return array{rows: array, skipped: int, errors: array}
@@ -145,6 +162,17 @@ class AirbnbImportService
                 $errors[] = "Ligne " . ($lineNum + 2) . " : " . $e->getMessage();
                 $skipped++;
             }
+        }
+
+        $adjustments = count(array_filter($rows, fn (array $r) => $r['adjustment'] ?? false));
+        if ($adjustments > 0) {
+            $warnings[] = $adjustments === 1
+                ? '1 ligne « Régularisation » diminue la recette d\'une réservation (remboursement partiel au voyageur). '
+                    .'Elle n\'est pas importée : retirez le montant brut et la commission indiqués dans les lignes ignorées '
+                    .'de la recette de cette réservation, sur l\'écran Recettes.'
+                : "{$adjustments} lignes « Régularisation » diminuent la recette de réservations (remboursements partiels au voyageur). "
+                    .'Elles ne sont pas importées : retirez le montant brut et la commission indiqués dans les lignes ignorées '
+                    .'de la recette de chaque réservation concernée, sur l\'écran Recettes.';
         }
 
         return ['rows' => $rows, 'skipped' => $skipped, 'errors' => $errors, 'warnings' => $warnings];
@@ -311,8 +339,12 @@ class AirbnbImportService
         $amountRaw = $this->getField($row, $indexes, 'amount')
             ?? $this->getField($row, $indexes, 'paid_out');
 
+        // Une ligne ignorée est montrée avec sa raison, jamais seulement comptée : sinon
+        // l'écart entre les lignes du fichier et celles de l'aperçu reste inexplicable.
         if (! $amountRaw) {
-            return null;
+            return $this->ignoredRow($row, $indexes, $preferMonthFirst, $type
+                ? "{$type} : aucun montant, rien à importer"
+                : 'Aucun montant, rien à importer');
         }
 
         $amount = $this->parseMoney($amountRaw);
@@ -321,7 +353,7 @@ class AirbnbImportService
         $dateRaw = $this->getField($row, $indexes, 'date')
             ?? $this->getField($row, $indexes, 'start_date');
         if (! $dateRaw) {
-            return null;
+            return $this->ignoredRow($row, $indexes, $preferMonthFirst, 'Aucune date, la recette ne peut pas être datée', $amount);
         }
         $date = $this->parseDate($dateRaw, $preferMonthFirst);
 
@@ -334,6 +366,33 @@ class AirbnbImportService
         $checkout = $endDate ? $this->parseDate($endDate, $preferMonthFirst) : null;
 
         $this->assertStayOrder($checkin, $checkout);
+
+        // Régularisation négative : réduction de la recette d'une réservation, voir
+        // TYPE_ADJUSTMENT. Affichée avec le brut et la commission à retirer.
+        if ($amount < 0 && $this->isTransactionAdjustment($indexes, $type)) {
+            $refundedFee = abs($this->parseMoney($this->getField($row, $indexes, 'host_fee') ?? '0'));
+            $grossReduction = $amount - $refundedFee;
+
+            return [
+                'date' => $date,
+                'guest' => $guest,
+                'confirmation' => $confirmation,
+                'amount' => $grossReduction,
+                'host_fee' => -$refundedFee,
+                'tourist_tax' => 0,
+                'checkin' => $checkin,
+                'duplicate' => false,
+                'skipped' => true,
+                'adjustment' => true,
+                'skip_reason' => sprintf(
+                    'Régularisation : réduit de %s la recette brute de la réservation %s '
+                    .'et de %s sa commission. Ce n\'est pas une charge : corrigez cette recette à la main.',
+                    $this->euros(-$grossReduction),
+                    $confirmation ?? 'd\'origine',
+                    $this->euros($refundedFee),
+                ),
+            ];
+        }
 
         // Lignes ignorées (annulations, montant 0) : on les retourne quand même pour l'aperçu
         if ($amount <= 0) {
@@ -385,6 +444,51 @@ class AirbnbImportService
             'skipped' => false,
             'skip_reason' => null,
         ];
+    }
+
+    /**
+     * Ligne négative de l'historique des transactions qui ajuste une réservation : le type
+     * `Régularisation` (seul vérifié sur un export réel), à condition que l'export porte la
+     * commission, sans quoi le brut retiré ne peut pas être reconstitué.
+     */
+    private function isTransactionAdjustment(array $indexes, ?string $type): bool
+    {
+        return isset($indexes['type'], $indexes['host_fee']) && $type === self::TYPE_ADJUSTMENT;
+    }
+
+    /**
+     * Ligne ignorée faute de montant ou de date, rendue à l'aperçu avec sa raison. La date,
+     * quand elle se lit, est reprise pour situer la ligne ; illisible, elle reste vide.
+     */
+    private function ignoredRow(array $row, array $indexes, bool $preferMonthFirst, string $reason, int $amount = 0): array
+    {
+        $date = null;
+        if ($dateRaw = $this->getField($row, $indexes, 'date') ?? $this->getField($row, $indexes, 'start_date')) {
+            try {
+                $date = $this->parseDate($dateRaw, $preferMonthFirst);
+            } catch (\Exception) {
+                $date = null;
+            }
+        }
+
+        return [
+            'date' => $date,
+            'guest' => $this->getField($row, $indexes, 'guest'),
+            'confirmation' => $this->getField($row, $indexes, 'confirmation'),
+            'amount' => $amount,
+            'host_fee' => 0,
+            'tourist_tax' => 0,
+            'checkin' => null,
+            'duplicate' => false,
+            'skipped' => true,
+            'skip_reason' => $reason,
+        ];
+    }
+
+    /** Montant en centimes affiché à la française : 1 234,56 €. */
+    private function euros(int $cents): string
+    {
+        return number_format($cents / 100, 2, ',', "\u{202F}") . "\u{00A0}€";
     }
 
     /**
