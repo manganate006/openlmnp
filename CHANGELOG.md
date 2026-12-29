@@ -28,6 +28,20 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   déclaration rectificative. Les administrateurs d'une instance peuvent aussi passer par la
   commande `php artisan openlmnp:repair-airbnb-net-imports` (rapport par défaut, `--fix`
   pour corriger, voir `docs/INSTALLATION.md`).
+- **Import Airbnb : lignes « Régularisation » ignorées sans explication.** Une
+  régularisation (remboursement partiel au voyageur) diminue la recette de la réservation
+  à laquelle elle se rattache, et Airbnb rend une part de sa commission. Elle n'était pas
+  importée, ce qui reste le cas (ce n'est pas une charge), mais l'aperçu ne disait ni
+  pourquoi ni quoi faire. Il indique désormais le montant brut et la commission à retirer
+  de la réservation concernée, et une alerte le rappelle au-dessus de la liste. Les lignes
+  sans montant sont elles aussi listées avec leur raison, au lieu d'être seulement comptées.
+- **Traductions de Filament** : plus de 120 libellés que Filament 5.7 ne traduit pas en
+  français s'affichaient en clé brute avec le français en langue de secours
+  (`APP_FALLBACK_LOCALE=fr`, réglage de l'image Docker), par exemple « filament-tables::table.result_count » sous les listes (nombre de
+  résultats, chargement, notifications, sélecteurs de date, double authentification). Le
+  lien d'évitement « Aller au contenu » et les libellés masqués de plusieurs formulaires
+  (assistant de configuration, fiche du bien, profil, assistant de clôture) étaient lus en
+  anglais par les lecteurs d'écran.
 
 ## [2.7.0] - 2026-12-19
 
