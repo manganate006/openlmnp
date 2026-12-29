@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Incomes\Pages;
 
 use App\Filament\Resources\Incomes\IncomeResource;
+use App\Filament\Widgets\AirbnbNetImportNotice;
 use App\Models\Income;
 use App\Services\CsvExportService;
 use Filament\Actions\Action;
@@ -12,6 +13,20 @@ use Filament\Resources\Pages\ListRecords;
 class ListIncomes extends ListRecords
 {
     protected static string $resource = IncomeResource::class;
+
+    /**
+     * Recettes Airbnb importées au montant net de la commission (avant 2.7.1) : l'encart
+     * du tableau de bord est repris ici, là où le loueur regarde ses recettes.
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [AirbnbNetImportNotice::class];
+    }
+
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return 1;
+    }
 
     protected function getHeaderActions(): array
     {

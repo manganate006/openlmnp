@@ -194,6 +194,11 @@ seul logement loué.
   - gestion du **format de nombres européen** (virgule décimale)
   - **détection des doublons** pour éviter les réimports
   - prise en compte des montants négatifs (remboursements, ajustements)
+  - historique des transactions Airbnb : la recette est le **montant brut** (« Revenus
+    bruts », à défaut « Montant » plus « Frais de service »), la colonne « Montant » étant
+    nette de la commission. Les recettes importées au montant net avant la 2.7.1 sont
+    signalées par un encart, corrigeables d'un bouton par exercice non clôturé
+    (`openlmnp:repair-airbnb-net-imports` côté serveur, voir [INSTALLATION.md](INSTALLATION.md))
 - **Occupation personnelle (avantage en nature)** : nature de recette distincte pour une
   résidence secondaire inscrite au bilan, louée une partie de l'année et occupée
   personnellement le reste du temps (BOI-BIC-CHAMP-40-20 § 59). Charges et amortissements

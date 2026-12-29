@@ -14,7 +14,8 @@
     <p>Une location meublée à l'année se gère de préférence depuis <strong>Baux</strong>, qui génère ces recettes tout seul (source « Loyer (location longue durée) ») : voir son aide dédiée pour le détail fiscal (charges, dépôt de garantie).</p>
 
     <h3>Import CSV</h3>
-    <p>Plutôt que de saisir manuellement, vous pouvez importer un fichier CSV depuis Airbnb via le menu <strong>Import Airbnb</strong>. Les doublons sont détectés automatiquement.</p>
+    <p>Plutôt que de saisir manuellement, vous pouvez importer un fichier CSV depuis Airbnb via le menu <strong>Import Airbnb</strong>. Les doublons sont détectés automatiquement. Chaque recette importée porte le montant brut du séjour, et la commission Airbnb à part.</p>
+    <p>Un encart <strong>« Des recettes Airbnb ont été importées sans leur commission »</strong> en haut de cet écran signale des recettes importées avant la version 2.7.1 au montant versé, commission déjà retirée : la commission y était déduite deux fois. Le bouton <strong>Corriger</strong> de l'exercice ajoute la commission à chaque recette concernée et recalcule les exercices en brouillon. Un exercice clôturé n'est jamais modifié : il faut d'abord le rouvrir, et une déclaration déjà déposée peut appeler une déclaration rectificative.</p>
     <p>Vous pouvez aussi déposer le <strong>rapport annuel de revenus</strong> de la plateforme dans <strong>Importer un justificatif</strong> : il crée une recette par mois loué, au montant brut, commission enregistrée à part.</p>
     <div class="ctx-warning">
         <strong>Un seul des deux chemins.</strong> Le CSV et le relevé annuel portent les mêmes euros, l'un par réservation, l'autre par mois. Les importer tous les deux compte votre année en double &mdash; et comme les montants ne coïncident jamais, la détection de doublons ne peut rien y voir.

@@ -869,6 +869,37 @@ si vous avez modifié des recettes ou des charges de cette année depuis la clô
 rapport le montre (le résultat comptable « après » ne retombe pas sur la ligne 310 de
 la liasse déposée). `--user=vous@exemple.fr` limite le traitement à un compte.
 
+### Import Airbnb : recettes enregistrées au montant net avant la version 2.7.1
+
+Dans l'export Airbnb « Historique des transactions », la colonne « Montant » est ce
+qu'Airbnb verse, commission déjà retirée. Jusqu'à la version 2.7.0, l'import
+l'enregistrait comme recette brute, et enregistrait aussi la commission à part : elle
+était déduite deux fois et le résultat de l'exercice était trop bas d'autant.
+
+Chaque utilisateur concerné voit un encart sur son tableau de bord et sur l'écran des
+recettes, avec un bouton « Corriger » par exercice. L'administrateur peut aussi tout
+traiter depuis le serveur :
+
+```bash
+# 1. Rapport : comptes et exercices concernés, total des recettes avant/après
+docker exec openlmnp php artisan openlmnp:repair-airbnb-net-imports
+
+# 2. Corrige les recettes des exercices non clôturés, puis recalcule les brouillons
+docker exec openlmnp php artisan openlmnp:repair-airbnb-net-imports --fix
+```
+
+`--user=vous@exemple.fr` (ou l'identifiant du compte) limite le traitement à un compte.
+La correction ajoute la commission à chaque recette concernée. Un exercice **clôturé**
+n'est jamais modifié, même avec `--fix` : il porte une déclaration déposée, c'est à son
+titulaire de le rouvrir s'il le juge utile, puis de corriger depuis l'encart.
+
+La détection repose sur le rapport entre la commission et le montant de chaque
+recette Airbnb importée (avec un code de réservation) : Airbnb prélève 3,6 % ou 18,6 %
+du brut, TVA comprise, donc une recette restée nette porte une commission de 3,73 % ou
+22,85 % de son montant. Une marge de 3 centimes absorbe les arrondis d'Airbnb. Sous
+1,67 € de commission, les deux lectures peuvent se confondre : une recette qui colle aux
+deux n'est pas retenue.
+
 ### Coffre-fort : chiffrer ou déchiffrer un gros volume en ligne de commande
 
 Le coffre-fort **s'active depuis l'interface** (*Paramètres → Coffre-fort*) : c'est

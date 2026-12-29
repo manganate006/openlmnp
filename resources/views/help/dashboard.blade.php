@@ -16,6 +16,9 @@
     <div class="ctx-step"><span class="ctx-step-num">2</span><span class="ctx-step-text">Renseigner vos emprunts</span></div>
     <div class="ctx-step"><span class="ctx-step-num">3</span><span class="ctx-step-text">Saisir vos premières recettes et charges</span></div>
 
+    <h3>Recettes Airbnb importées sans leur commission</h3>
+    <p>Si des recettes ont été importées depuis l'historique des transactions Airbnb avant la version 2.7.1, un encart orange l'indique en haut du tableau de bord, exercice par exercice : leur commission était déduite deux fois. Le bouton <strong>Corriger</strong> ajoute la commission à chaque recette concernée et recalcule les exercices en brouillon. Un exercice clôturé n'est jamais modifié, l'encart explique quoi faire. Le détail est dans l'aide de l'écran <strong>Import Airbnb</strong>.</p>
+
     <div class="ctx-tip">
         <strong>Astuce :</strong> Cliquez sur chaque indicateur pour accéder directement à la page correspondante.
     </div>

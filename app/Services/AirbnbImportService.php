@@ -60,6 +60,12 @@ class AirbnbImportService
         // équivalent anglais n'a été trouvé dans les exports, fixtures ou docs du
         // dépôt : ne pas en inventer un (ex. « Occupancy Taxes ») sans échantillon réel.
         'tourist_tax'      => ['Taxes reversées par Airbnb', 'Taxe de séjour', 'Taxes de séjour'],
+        // Recette brute d'une ligne de l'historique des transactions : « Montant » + « Frais
+        // de service ». Vérifié sur un export réel (recette de la bêta v3, 29/12/2026) : le
+        // virement `Payout` égale exactement le « Montant » des réservations qu'il règle,
+        // et « Revenus bruts » = « Montant » + « Frais de service ». « Montant » est donc
+        // NET de la commission, voir `transactionGross()`.
+        'gross'            => ['Revenus bruts', 'Gross earnings'],
     ];
 
     /**
@@ -353,6 +359,10 @@ class AirbnbImportService
             [$amount, $hostFee] = $this->recalculateGross($amount, (float) $property->airbnb_commission_rate);
         }
 
+        // Historique des transactions : « Montant » est net de la commission.
+        $legacyAmount = $amount;
+        $amount = $this->transactionGross($row, $indexes, $amount, $hostFee);
+
         // Taxe de séjour collectée et reversée par Airbnb pour le compte de la commune :
         // une colonne à part, indépendante du calcul brut/commission ci-dessus — jamais
         // mêlée à `amount` (la recette imposable), voir le commentaire de `tourist_tax`
@@ -360,7 +370,7 @@ class AirbnbImportService
         $touristTax = $this->extractTouristTax($row, $indexes);
 
         $duplicate = $confirmation
-            ? $this->matchingIncomeExists($property, $confirmation, $amount, $date)
+            ? $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount), $date)
             : false;
 
         return [
@@ -441,6 +451,10 @@ class AirbnbImportService
             [$amount, $hostFee] = $this->recalculateGross($amount, (float) $property->airbnb_commission_rate);
         }
 
+        // Historique des transactions : « Montant » est net de la commission.
+        $legacyAmount = $amount;
+        $amount = $this->transactionGross($row, $indexes, $amount, $hostFee);
+
         // Taxe de séjour collectée et reversée par Airbnb : voir le commentaire de
         // `extractRowData()` — n'entre jamais dans le calcul de `$amount` ci-dessus.
         $touristTax = $this->extractTouristTax($row, $indexes);
@@ -450,7 +464,7 @@ class AirbnbImportService
         // porte parfois plusieurs lignes « Réservation » légitimement distinctes,
         // ex. acompte puis solde, ou un versement de résolution AirCover)
         $confirmation = $this->getField($row, $indexes, 'confirmation');
-        if ($confirmation && $this->matchingIncomeExists($property, $confirmation, $amount, $date)) {
+        if ($confirmation && $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount), $date)) {
             return null; // Déjà importé
         }
 
@@ -475,6 +489,57 @@ class AirbnbImportService
             'checkin_date'    => $checkin,
             'checkout_date'   => $checkout,
         ]);
+    }
+
+    /**
+     * Recette brute d'une ligne de l'historique des transactions, en centimes.
+     *
+     * Dans cet export, « Montant » est ce qu'Airbnb VERSE pour la réservation, commission
+     * déjà retirée : le virement `Payout` en est la somme, et « Revenus bruts » vaut
+     * « Montant » + « Frais de service » (vérifié sur un export réel, `_admin/data/airbnb-csv/`,
+     * données gitignorées). Jusqu'à la recette de la bêta v3, « Montant » était pris pour le
+     * brut : la commission, déjà absente du montant, était retirée une seconde fois du
+     * résultat (`SUM(amount) - SUM(platform_fee)`) et la ligne des recettes de la liasse
+     * était minorée d'autant.
+     *
+     * La colonne « Revenus bruts » fait foi quand elle est remplie ; à défaut, le brut est
+     * reconstitué par « Montant » + « Frais de service ». Un fichier sans colonne « Type » ou
+     * sans colonne de commission, ou dont le montant lu EST la colonne brute, n'est pas touché.
+     */
+    private function transactionGross(array $row, array $indexes, int $amount, int $hostFee): int
+    {
+        // Vérifié sur l'historique des transactions seulement (colonne « Type ») : un autre
+        // tableau portant une commission n'est pas touché, faute d'échantillon réel.
+        if (! isset($indexes['host_fee'], $indexes['type'])) {
+            return $amount;
+        }
+
+        if (isset($indexes['gross'])) {
+            if (isset($indexes['amount']) && $indexes['amount'] === $indexes['gross']) {
+                return $amount;
+            }
+
+            $grossRaw = $this->getField($row, $indexes, 'gross');
+            $gross = $grossRaw ? $this->parseMoney($grossRaw) : 0;
+
+            if ($gross > 0) {
+                return $gross;
+            }
+        }
+
+        return $amount + $hostFee;
+    }
+
+    /**
+     * Montants sous lesquels une recette déjà importée est reconnue : le montant lu, et
+     * l'ancien montant net des imports faits avant la correction de `transactionGross()`
+     * (version 2.7.1), sans quoi réimporter le même fichier doublerait chaque recette.
+     *
+     * @return list<int>
+     */
+    private function duplicateCandidates(int $amount, int $legacyAmount): array
+    {
+        return array_values(array_unique([$amount, $legacyAmount]));
     }
 
     /**
@@ -537,8 +602,10 @@ class AirbnbImportService
      * commentaire sur le filtrage par `Type` : deux versements identiques le
      * même jour, pour des biens ou réservations différents, restent distincts
      * dès que leur code de confirmation diffère).
+     *
+     * @param  list<int>  $amounts  montants acceptés, voir `duplicateCandidates()`
      */
-    private function matchingIncomeExists(Property $property, string $confirmation, int $amount, string $date): bool
+    private function matchingIncomeExists(Property $property, string $confirmation, array $amounts, string $date): bool
     {
         // ⚠️ `income_date` porte le cast `date` : Laravel la PERSISTE en
         // `Y-m-d H:i:s` (minuit), jamais en date nue. Un `where('income_date',
@@ -549,7 +616,7 @@ class AirbnbImportService
         // compare la date seule, quel que soit le format de stockage.
         return Income::where('property_id', $property->id)
             ->where('reservation_ref', $confirmation)
-            ->where('amount', $amount)
+            ->whereIn('amount', $amounts)
             ->whereDate('income_date', $date)
             ->exists();
     }

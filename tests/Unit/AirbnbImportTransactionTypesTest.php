@@ -15,6 +15,12 @@ use Illuminate\Http\UploadedFile;
  * (`_admin/data/airbnb-csv/`, données gitignorées) : 60 lignes `Payout`, 59 `Réservation`,
  * les données ci-dessous sont INVENTÉES pour ce test.
  *
+ * ⚠️ « Montant » est NET de la commission (« Revenus bruts » = « Montant » + « Frais de
+ * service », et un `Payout` égale la somme des « Montant » qu'il règle) : les montants
+ * des lignes ci-dessous sont écrits nets, et la recette attendue est le brut. Jusqu'au
+ * 29/12/2026, ces données inventées écrivaient le brut dans « Montant », ce qui masquait
+ * une commission retirée deux fois du résultat (recette de la bêta v3).
+ *
  * Le même export révèle aussi deux pièges adjacents, corrigés dans le même commit :
  *   - le libellé réel de la colonne commission est « Frais de service », SANS « hôte » —
  *     absent, il faisait conclure à tort au format « Réservations » (sans commission) ;
@@ -74,9 +80,9 @@ it('does not count a Payout row on top of the Réservation rows it settles', fun
     $csv = transactionsCsv([
         // Un virement qui règle les deux réservations ci-dessous — informatif
         // seulement, ne doit produire AUCUN revenu.
-        ['Date' => '2026-02-05', 'Type' => 'Payout', 'Devise' => 'EUR', 'Versé' => '288.90', 'Année des revenus' => '2026'],
-        ['Date' => '2026-02-01', 'Type' => 'Réservation', 'Code de confirmation' => 'SYN001', 'Devise' => 'EUR', 'Montant' => '150.00', 'Frais de service' => '5.55', 'Année des revenus' => '2026'],
-        ['Date' => '2026-02-03', 'Type' => 'Réservation', 'Code de confirmation' => 'SYN002', 'Devise' => 'EUR', 'Montant' => '144.45', 'Frais de service' => '5.35', 'Année des revenus' => '2026'],
+        ['Date' => '2026-02-05', 'Type' => 'Payout', 'Devise' => 'EUR', 'Versé' => '283.55', 'Année des revenus' => '2026'],
+        ['Date' => '2026-02-01', 'Type' => 'Réservation', 'Code de confirmation' => 'SYN001', 'Devise' => 'EUR', 'Montant' => '144.45', 'Frais de service' => '5.55', 'Année des revenus' => '2026'],
+        ['Date' => '2026-02-03', 'Type' => 'Réservation', 'Code de confirmation' => 'SYN002', 'Devise' => 'EUR', 'Montant' => '139.10', 'Frais de service' => '5.35', 'Année des revenus' => '2026'],
     ]);
 
     $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
@@ -106,7 +112,7 @@ it('maps the real "Frais de service" commission column, without "hôte", and rep
     $this->property->update(['airbnb_commission_rate' => 3.6]);
 
     $csv = transactionsCsv([
-        ['Date' => '2026-03-01', 'Type' => 'Réservation', 'Code de confirmation' => 'FEE001', 'Devise' => 'EUR', 'Montant' => '200.00', 'Frais de service' => '7.20', 'Année des revenus' => '2026'],
+        ['Date' => '2026-03-01', 'Type' => 'Réservation', 'Code de confirmation' => 'FEE001', 'Devise' => 'EUR', 'Montant' => '192.80', 'Frais de service' => '7.20', 'Année des revenus' => '2026'],
     ]);
 
     $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
@@ -133,7 +139,7 @@ it('maps the real "Frais de service" commission column, without "hôte", and rep
  */
 it('captures the real "Taxes reversées par Airbnb" column on the transactions export, without inflating the rent amount', function () {
     $csv = transactionsCsv([
-        ['Date' => '2026-09-01', 'Type' => 'Réservation', 'Code de confirmation' => 'TAXTX01', 'Devise' => 'EUR', 'Montant' => '200.00', 'Frais de service' => '7.20', 'Taxes reversées par Airbnb' => '3.30', 'Année des revenus' => '2026'],
+        ['Date' => '2026-09-01', 'Type' => 'Réservation', 'Code de confirmation' => 'TAXTX01', 'Devise' => 'EUR', 'Montant' => '192.80', 'Frais de service' => '7.20', 'Taxes reversées par Airbnb' => '3.30', 'Année des revenus' => '2026'],
     ]);
 
     $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
@@ -149,8 +155,8 @@ it('captures the real "Taxes reversées par Airbnb" column on the transactions e
 
 it('keeps two Réservation lines sharing the same confirmation code when their amounts differ (deposit then balance)', function () {
     $csv = transactionsCsv([
-        ['Date' => '2026-04-01', 'Type' => 'Réservation', 'Code de confirmation' => 'SPLIT01', 'Devise' => 'EUR', 'Montant' => '50.00', 'Frais de service' => '1.85', 'Année des revenus' => '2026'],
-        ['Date' => '2026-04-20', 'Type' => 'Réservation', 'Code de confirmation' => 'SPLIT01', 'Devise' => 'EUR', 'Montant' => '450.00', 'Frais de service' => '16.65', 'Année des revenus' => '2026'],
+        ['Date' => '2026-04-01', 'Type' => 'Réservation', 'Code de confirmation' => 'SPLIT01', 'Devise' => 'EUR', 'Montant' => '48.15', 'Frais de service' => '1.85', 'Année des revenus' => '2026'],
+        ['Date' => '2026-04-20', 'Type' => 'Réservation', 'Code de confirmation' => 'SPLIT01', 'Devise' => 'EUR', 'Montant' => '433.35', 'Frais de service' => '16.65', 'Année des revenus' => '2026'],
     ]);
 
     $file = UploadedFile::fake()->createWithContent('transactions.csv', $csv);
@@ -163,7 +169,7 @@ it('keeps two Réservation lines sharing the same confirmation code when their a
 
 it('does not recreate duplicates when the exact same file is imported twice', function () {
     $csv = transactionsCsv([
-        ['Date' => '2026-05-01', 'Type' => 'Réservation', 'Code de confirmation' => 'DUP001', 'Devise' => 'EUR', 'Montant' => '90.00', 'Frais de service' => '3.33', 'Année des revenus' => '2026'],
+        ['Date' => '2026-05-01', 'Type' => 'Réservation', 'Code de confirmation' => 'DUP001', 'Devise' => 'EUR', 'Montant' => '86.67', 'Frais de service' => '3.33', 'Année des revenus' => '2026'],
     ]);
 
     $first = UploadedFile::fake()->createWithContent('transactions1.csv', $csv);
@@ -178,7 +184,7 @@ it('does not recreate duplicates when the exact same file is imported twice', fu
 
 it('imports a resolution payout sharing its confirmation code with an earlier reservation, instead of dropping it as a duplicate', function () {
     $csv = transactionsCsv([
-        ['Date' => '2026-06-01', 'Type' => 'Réservation', 'Code de confirmation' => 'RES001', 'Devise' => 'EUR', 'Montant' => '300.00', 'Frais de service' => '11.10', 'Année des revenus' => '2026'],
+        ['Date' => '2026-06-01', 'Type' => 'Réservation', 'Code de confirmation' => 'RES001', 'Devise' => 'EUR', 'Montant' => '288.90', 'Frais de service' => '11.10', 'Année des revenus' => '2026'],
         // Même code de confirmation, mais un versement DISTINCT (remboursement AirCover),
         // à une autre date et pour un autre montant.
         ['Date' => '2026-07-15', 'Type' => 'Versement de résolution', 'Code de confirmation' => 'RES001', 'Devise' => 'EUR', 'Montant' => '42.00', 'Année des revenus' => '2026'],
@@ -207,4 +213,48 @@ it('skips a negative Régularisation row and names its type in the reason, rathe
     $result = $this->service->import($file, $this->property);
     expect($result['imported'])->toBe(0)
         ->and(Income::where('reservation_ref', 'REG001')->exists())->toBeFalse();
+});
+
+// === Montant net, recette brute (recette de la bêta v3, 29/12/2026) ===
+
+it('prend la colonne « Revenus bruts » pour la recette quand elle est remplie', function () {
+    $csv = transactionsCsv([
+        ['Date' => '2026-04-30', 'Type' => 'Réservation', 'Code de confirmation' => 'GRS001', 'Devise' => 'EUR', 'Montant' => '289.20', 'Frais de service' => '10.80', 'Frais de ménage' => '50.00', 'Revenus bruts' => '300.00', 'Année des revenus' => '2026'],
+        ['Date' => '2026-05-02', 'Type' => 'Payout', 'Devise' => 'EUR', 'Versé' => '289.20', 'Année des revenus' => '2026'],
+    ]);
+
+    $this->service->import(UploadedFile::fake()->createWithContent('transactions.csv', $csv), $this->property);
+
+    $income = Income::where('reservation_ref', 'GRS001')->firstOrFail();
+    // Recette brute 300,00 €, commission 10,80 €, et le net retombe sur le virement.
+    expect((int) $income->amount)->toBe(30000)
+        ->and((int) $income->platform_fee)->toBe(1080)
+        ->and((int) $income->amount - (int) $income->platform_fee)->toBe(28920);
+});
+
+it('reconstitue le brut par Montant + Frais de service sans colonne « Revenus bruts »', function () {
+    $csv = transactionsCsv([
+        ['Date' => '2026-04-30', 'Type' => 'Réservation', 'Code de confirmation' => 'GRS002', 'Devise' => 'EUR', 'Montant' => '289.20', 'Frais de service' => '10.80', 'Année des revenus' => '2026'],
+    ]);
+
+    $preview = $this->service->preview(UploadedFile::fake()->createWithContent('transactions.csv', $csv), $this->property);
+
+    expect($preview['rows'][0]['amount'])->toBe(30000)
+        ->and($preview['rows'][0]['host_fee'])->toBe(1080);
+});
+
+it('reconnaît une recette importée avant la correction, enregistrée au montant net', function () {
+    Income::create([
+        'property_id' => $this->property->id, 'income_date' => '2026-04-30', 'amount' => 28920,
+        'platform_fee' => 1080, 'source' => 'airbnb', 'reservation_ref' => 'LEG001',
+    ]);
+
+    $csv = transactionsCsv([
+        ['Date' => '2026-04-30', 'Type' => 'Réservation', 'Code de confirmation' => 'LEG001', 'Devise' => 'EUR', 'Montant' => '289.20', 'Frais de service' => '10.80', 'Revenus bruts' => '300.00', 'Année des revenus' => '2026'],
+    ]);
+
+    $result = $this->service->import(UploadedFile::fake()->createWithContent('transactions.csv', $csv), $this->property);
+
+    expect($result['imported'])->toBe(0)
+        ->and(Income::where('reservation_ref', 'LEG001')->count())->toBe(1);
 });
