@@ -21,6 +21,8 @@ et produisez votre liasse fiscale au régime réel, sans abonnement et chez vous
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-manganate006-openlmnp-d2421b59/badge.svg)](https://www.tensorblock.co/mcp/servers/github-manganate006-openlmnp-d2421b59)
+
 > **🎯 Essayez sans rien installer** : la [démo en ligne](https://app.openlmnp.fr) crée un bac à sable
 > éphémère et isolé pour chaque visiteur, pré-rempli avec plusieurs exercices de comptabilité fictive (depuis 2022).
 > Connexion : `demo@openlmnp.fr` / `demo2026`.

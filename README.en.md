@@ -21,6 +21,8 @@ and produce your French tax return under the « régime réel », with no subscr
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-manganate006-openlmnp-d2421b59/badge.svg)](https://www.tensorblock.co/mcp/servers/github-manganate006-openlmnp-d2421b59)
+
 > **🎯 Try it without installing anything**: the [online demo](https://app.openlmnp.fr) spawns an
 > ephemeral, isolated sandbox for each visitor, pre-filled with several fiscal years of fictional accounting (since 2022).
 > Login: `demo@openlmnp.fr` / `demo2026`.
