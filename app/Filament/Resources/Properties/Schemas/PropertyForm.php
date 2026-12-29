@@ -199,6 +199,7 @@ class PropertyForm
                     ->extraInputAttributes(['data-address-group' => 'property', 'data-address-role' => 'postal_code']),
             ]),
             Placeholder::make('dpe_expiry_alert')
+                ->label('Validité du DPE')
                 ->hiddenLabel()
                 ->visible(fn (Get $get) => PropertyDpeVerdict::expiryStatus($get('dpe_valid_until')) !== null)
                 ->content(fn (Get $get) => self::dpeExpiryContent($get)),
@@ -222,6 +223,7 @@ class PropertyForm
                     ->live(),
             ]),
             Placeholder::make('dpe_verdict')
+                ->label('Lecture du DPE')
                 ->hiddenLabel()
                 ->visible(fn (Get $get) => filled($get('dpe_class')))
                 ->content(fn (Get $get) => self::dpeVerdictContent($get)),
@@ -471,6 +473,7 @@ class PropertyForm
             // antérieure n'ont pas à s'ajouter. La combinaison n'est pas refusée — refuser
             // casserait les outils MCP et l'import de dossier —, elle est dite.
             Placeholder::make('acquisition_fees_ignored')
+                ->label('Frais non repris')
                 ->hiddenLabel()
                 ->visible(fn (callable $get) => $get('acquisition_fees_treatment') === Property::ACQUISITION_FEES_CAPITALIZED
                     && (int) $get('market_value') > 0)

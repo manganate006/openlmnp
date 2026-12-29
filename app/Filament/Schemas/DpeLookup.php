@@ -70,6 +70,7 @@ class DpeLookup
                     ->descriptions(fn (Get $get) => self::radioDescriptions($get))
                     ->live(),
                 Placeholder::make('result')
+                    ->label('Résultat')
                     ->hiddenLabel()
                     ->content(fn (Get $get) => self::summary($get)),
             ])

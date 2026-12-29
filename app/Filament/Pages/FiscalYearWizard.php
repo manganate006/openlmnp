@@ -154,6 +154,7 @@ class FiscalYearWizard extends Page
                             ->content(fn () => $this->buildYearSummaryHtml()),
 
                         \Filament\Forms\Components\Placeholder::make('year_chain_alert')
+                            ->label('Alerte sur la chaîne des exercices')
                             ->hiddenLabel()
                             ->content(fn () => $this->buildAlertsHtml())
                             ->visible(fn () => $this->hasAlerts()),
@@ -283,6 +284,7 @@ class FiscalYearWizard extends Page
                 Section::make('Récapitulatif')
                     ->schema([
                         \Filament\Forms\Components\Placeholder::make('confirmation_summary')
+                            ->label('Résumé du résultat')
                             ->hiddenLabel()
                             ->content(fn () => $this->buildConfirmationSummaryHtml()),
                     ]),
@@ -300,6 +302,7 @@ class FiscalYearWizard extends Page
                             ),
 
                         \Filament\Forms\Components\Placeholder::make('status_hint')
+                            ->label('État de l\'exercice')
                             ->hiddenLabel()
                             ->content(fn () => $this->buildStatusHintHtml()),
                     ]),

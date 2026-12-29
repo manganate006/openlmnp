@@ -133,6 +133,7 @@ class OnboardingWizard extends Page implements HasForms
             ->description('Présentation de l\'assistant')
             ->schema([
                 Placeholder::make('welcome_text')
+                    ->label('Présentation de l\'assistant')
                     ->hiddenLabel()
                     ->content(new HtmlString(
                         '<div class="rounded-xl border border-primary-200 bg-primary-50 p-6 dark:border-primary-700 dark:bg-primary-900/20">'
@@ -159,6 +160,7 @@ class OnboardingWizard extends Page implements HasForms
                 // `->label('')` n'efface pas le libellé dans Filament 5 : il affiche le nom
                 // du champ (« Start choice »). `hiddenLabel()` est le seul qui le retire.
                 Placeholder::make('start_choice')
+                    ->label('Point de départ')
                     ->hiddenLabel()
                     ->content(new HtmlString(
                         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:16px;">'

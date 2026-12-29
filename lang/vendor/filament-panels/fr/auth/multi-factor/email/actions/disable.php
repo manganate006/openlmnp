@@ -1,6 +1,6 @@
 <?php
 
-return [
+$translations = [
 
     'label' => 'Désactiver',
 
@@ -65,3 +65,27 @@ return [
     ],
 
 ];
+
+// Clés que Filament 5.7 ne traduit pas en français : avec APP_FALLBACK_LOCALE=fr, elles
+// s'affichaient en clé brute (« filament-tables::table.result_count » sous la liste des
+// exercices, recette de la bêta v3, 29/12/2026). Garde-fou : FilamentFrenchTranslationsTest.
+return array_replace_recursive($translations, [
+    'modal' => [
+        'form' => [
+            'code' => [
+                'actions' => [
+                    'resend' => [
+                        'notifications' => [
+                            'throttled' => [
+                                'title' => 'Trop de demandes de renvoi. Patientez avant de demander un autre code.',
+                            ],
+                        ],
+                    ],
+                ],
+                'messages' => [
+                    'rate_limited' => 'Trop de tentatives. Réessayez plus tard.',
+                ],
+            ],
+        ],
+    ],
+]);

@@ -1,6 +1,6 @@
 <?php
 
-return [
+$translations = [
 
     'builder' => [
 
@@ -787,3 +787,64 @@ return [
     ],
 
 ];
+
+// Clés que Filament 5.7 ne traduit pas en français : avec APP_FALLBACK_LOCALE=fr, elles
+// s'affichaient en clé brute (« filament-tables::table.result_count » sous la liste des
+// exercices, recette de la bêta v3, 29/12/2026). Garde-fou : FilamentFrenchTranslationsTest.
+return array_replace_recursive($translations, [
+    'color_picker' => [
+        'panel_label' => 'Sélecteur de couleur',
+    ],
+    'date_time_picker' => [
+        'month_select' => [
+            'label' => 'Mois',
+        ],
+        'year_input' => [
+            'label' => 'Année',
+        ],
+        'hour_input' => [
+            'label' => 'Heure',
+        ],
+        'minute_input' => [
+            'label' => 'Minute',
+        ],
+        'second_input' => [
+            'label' => 'Seconde',
+        ],
+    ],
+    'file_upload' => [
+        'editor' => [
+            'label' => 'Éditeur d\'image',
+        ],
+    ],
+    'key_value' => [
+        'columns' => [
+            'actions' => [
+                'label' => 'Actions',
+            ],
+            'reorder' => [
+                'label' => 'Déplacer',
+            ],
+        ],
+    ],
+    'repeater' => [
+        'columns' => [
+            'actions' => [
+                'label' => 'Actions',
+            ],
+            'reorder' => [
+                'label' => 'Déplacer',
+            ],
+        ],
+    ],
+    'rich_editor' => [
+        'toolbar' => [
+            'label' => 'Barre d\'outils de l\'éditeur',
+        ],
+        'uploading_file_message' => 'Envoi du fichier en cours',
+    ],
+    'tags_input' => [
+        'tag_added' => 'Ajouté : :tag',
+        'tag_removed' => 'Retiré : :tag',
+    ],
+]);

@@ -47,6 +47,16 @@ it('translates the validation messages used across Filament forms', function () 
         ->toBe('Le champ mot de passe doit contenir au moins 8 caractères.');
 });
 
+// Lien d'évitement en tête de chaque page du panel. Absent de la traduction française de
+// Filament 5 : avec APP_FALLBACK_LOCALE=fr (cas de la bêta), la clé brute
+// « filament-panels::layout.skip_to_content.label » s'affichait au lecteur d'écran et au
+// clavier (recette de la bêta v3, 29/12/2026).
+it('translates the skip to content link of the panel layout', function () {
+    expect(__('filament-panels::layout.skip_to_content.label'))->toBe('Aller au contenu');
+    app('translator')->setFallback('fr');
+    expect(__('filament-panels::layout.skip_to_content.label'))->toBe('Aller au contenu');
+});
+
 // === CLÉS JSON DES VUES DE MAIL ===
 //
 // Illuminate\Auth\Notifications\ResetPassword et les vues notifications::email /

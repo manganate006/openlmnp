@@ -115,6 +115,7 @@ class EditProfile extends BaseEditProfile
                 if ($blocked !== null) {
                     return [
                         Placeholder::make('deleteAccountBlocked')
+                            ->label('Suppression impossible')
                             ->hiddenLabel()
                             ->content($service->refusalMessage($blocked)),
                     ];
@@ -122,6 +123,7 @@ class EditProfile extends BaseEditProfile
 
                 return [
                     Placeholder::make('deleteAccountConsequences')
+                        ->label('Conséquences de la suppression')
                         ->hiddenLabel()
                         ->content(new HtmlString($this->deleteAccountConsequences($service->plan($user)))),
                     TextInput::make('password')
@@ -415,6 +417,7 @@ class EditProfile extends BaseEditProfile
                 // l'enregistrement : il se recalcule à chaque quote-part modifiée
                 // (`share` est `->live()`) sans attendre le clic sur « Enregistrer ».
                 Placeholder::make('co_owners_total')
+                    ->label('Total des parts')
                     ->hiddenLabel()
                     ->visible(fn (Get $get) => (bool) $get('is_indivision'))
                     ->content(fn (Get $get) => $this->coOwnersTotalContent($get('co_owners') ?? [])),
@@ -619,6 +622,7 @@ class EditProfile extends BaseEditProfile
                     ->visible(fn () => $this->canConnectProvider()),
 
                 Placeholder::make('ai_oauth_hint')
+                    ->label('Connexion au fournisseur IA')
                     ->hiddenLabel()
                     ->columnSpanFull()
                     ->content(fn () => $this->aiOauthHint())

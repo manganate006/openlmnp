@@ -1,6 +1,6 @@
 <?php
 
-return [
+$translations = [
 
     'column_manager' => [
 
@@ -250,3 +250,42 @@ return [
     'default_model_label' => 'enregistrement',
 
 ];
+
+// Clés que Filament 5.7 ne traduit pas en français : avec APP_FALLBACK_LOCALE=fr, elles
+// s'affichaient en clé brute (« filament-tables::table.result_count » sous la liste des
+// exercices, recette de la bêta v3, 29/12/2026). Garde-fou : FilamentFrenchTranslationsTest.
+return array_replace_recursive($translations, [
+    'column_manager' => [
+        'actions' => [
+            'reorder' => [
+                'label' => 'Déplacer la colonne',
+            ],
+        ],
+    ],
+    'columns' => [
+        'icon' => [
+            'boolean' => [
+                'true' => 'Oui',
+                'false' => 'Non',
+            ],
+        ],
+        'select' => [
+            'loading_message' => 'Chargement',
+            'no_options_message' => 'Aucune option disponible.',
+            'no_search_results_message' => 'Aucune option ne correspond à votre recherche.',
+            'placeholder' => 'Sélectionnez une option',
+            'searching_message' => 'Recherche en cours',
+            'search_prompt' => 'Tapez pour rechercher',
+        ],
+    ],
+    'actions' => [
+        'reorder_record' => [
+            'label' => 'Déplacer l\'élément :key',
+        ],
+        'toggle_record_content' => [
+            'label' => 'Déplier ou replier l\'élément :key',
+        ],
+    ],
+    'loading' => 'Chargement',
+    'result_count' => '{0} Aucun résultat|{1} :count résultat|[2,*] :count résultats',
+]);
