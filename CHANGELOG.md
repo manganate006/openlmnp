@@ -25,8 +25,8 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 - Tous lisent désormais le calcul de la liasse, au centime près, y compris pour un bien soumis
   à la TVA, des amortissements reportés ou un déficit, affiché en négatif au lieu de zéro.
 - **Un écart d'affichage, pas de liasse** : pour ces écrans, la liasse et le FEC étaient justes.
-  Il n'y a rien à corriger dans une déclaration établie avec la liasse, sauf dans le cas
-  particulier du point suivant.
+  Il n'y a rien à corriger dans une déclaration établie avec la liasse, sauf dans le cas des
+  frais d'acquisition décrit plus bas.
 - **Suivi des amortissements différés faussé par les arrondis.** Dans le 2033-D, le stock à
   reporter pouvait s'écarter de quelques euros du vrai, voire s'afficher à -2 €, et différer de
   l'ouverture de l'année suivante. Il est maintenant exact à l'euro près, et l'écart d'arrondi
