@@ -4,7 +4,7 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
-## [2.7.2] - 2026-12-30
+## [2.7.2] - 2027-01-03
 
 ### Corrigé
 
