@@ -31,6 +31,9 @@
         <strong>Attention :</strong> Ne pas inclure la taxe de séjour dans les recettes &mdash; elle est collectée pour le compte de la commune et n'est pas un revenu.
     </div>
 
+    <h3>Aide aux travaux (MaPrimeRénov', prime CEE)</h3>
+    <p>Une aide reçue pour des travaux amortis se saisit ici, avec la source « Autre » : en une fois, ou étalée au rythme de l'amortissement des travaux. Le calcul de la part à saisir chaque année et ses limites sont expliqués dans l'aide de l'écran <strong>Travaux</strong>.</p>
+
     <h3>Occupation personnelle (avantage en nature)</h3>
     <p>Si vous occupez vous-même, à titre privé, une partie de l'année un bien inscrit au bilan (par exemple une résidence secondaire louée l'été, occupée l'hiver), la méthode admise pour un LMNP au réel consiste à déduire la totalité des charges et des amortissements, et à compter en recette la <strong>valeur locative réelle</strong> des périodes d'occupation personnelle (BOI-BIC-CHAMP-40-20 § 59 ; Conseil d'État, 16/04/1980, n° 10828).</p>
     <ul>

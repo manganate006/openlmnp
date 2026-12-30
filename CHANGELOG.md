@@ -74,6 +74,12 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   `get_simulation` le total des charges, les commissions et l'emprunt, `get_projection` les
   frais d'acquisition et le champ `estimated`. Aucun champ existant n'est retiré.
 
+### Documentation
+
+- **Aide aux travaux (MaPrimeRénov', prime CEE).** L'aide des écrans Travaux et Recettes explique
+  comment saisir ces sommes, en une fois ou étalées au rythme de l'amortissement, et quand faire
+  vérifier le résultat par un comptable
+
 ## [2.7.1] - 2026-12-29
 
 ### Corrigé
