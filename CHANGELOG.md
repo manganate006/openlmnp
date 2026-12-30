@@ -4,6 +4,44 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.7.2] - 2026-12-30
+
+### Corrigé
+
+- **Un résultat différent de celui de la liasse sur plusieurs écrans.** Jusqu'à la 2.7.1,
+  certains écrans refaisaient le calcul de leur côté au lieu de lire celui de la liasse, et
+  pouvaient donc annoncer un autre résultat :
+  - le **tableau de bord** ne déduisait ni les commissions de plateforme, ni les intérêts,
+    l'assurance et les frais d'emprunt : son résultat était trop élevé
+  - le **simulateur** oubliait les travaux, les frais d'emprunt et les amortissements reportés
+    dans le détail de son calcul
+  - la **projection** ne déduisait pas les commissions de plateforme
+  - l'**assistant de clôture** ne déduisait pas les frais d'emprunt
+  - la **liste des exercices** gardait, pour un exercice en brouillon, les montants du dernier
+    calcul enregistré
+  - les **outils MCP** `get_dashboard_summary`, `get_fiscal_year`, `list_fiscal_years`,
+    `compare_micro_bic`, `get_simulation` et `get_projection` rendaient des charges partielles
+    ou les montants du dernier calcul enregistré
+- Tous lisent désormais le calcul de la liasse, au centime près, y compris pour un bien soumis
+  à la TVA, des amortissements reportés ou un déficit, affiché en négatif au lieu de zéro.
+- **La liasse fiscale et le FEC étaient justes** : seul l'affichage était en cause. Il n'y a rien
+  à corriger dans vos données ni dans une déclaration établie avec la liasse, et rien à faire
+  après la mise à jour.
+- **Base au micro-BIC** : sur le tableau de bord, un meublé de tourisme non classé affichait
+  30 % de ses recettes au lieu de 70 %. Pour les années 2024 et antérieures, l'assistant de
+  clôture et la projection affichaient 71 % des recettes d'un meublé classé au lieu de 29 %.
+- **Projection** : les années estimées sont marquées d'un astérisque, les frais d'acquisition
+  ont leur colonne, et la croissance des charges ne s'applique plus à l'emprunt, qui suit son
+  échéancier.
+- **Tableau de bord** : une rangée d'onglets sans bien, dont les liens ne menaient nulle part
+  (`/properties//edit`), a été retirée.
+
+### Modifié
+
+- **Outils MCP** : `get_dashboard_summary` gagne un bloc `result` (résultat de la liasse),
+  `get_simulation` le total des charges, les commissions et l'emprunt, `get_projection` les
+  frais d'acquisition et le champ `estimated`. Aucun champ existant n'est retiré.
+
 ## [2.7.1] - 2026-12-29
 
 ### Corrigé

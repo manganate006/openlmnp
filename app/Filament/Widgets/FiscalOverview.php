@@ -2,13 +2,13 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Property;
-use App\Services\DepreciationService;
+use App\Services\TaxReturnService;
 use App\Support\MicroBicRules;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+
 class FiscalOverview extends StatsOverviewWidget
 {
     use Concerns\HiddenForMemberPrincipal;
@@ -72,50 +72,50 @@ class FiscalOverview extends StatsOverviewWidget
         return $stats;
     }
 
+    /**
+     * Recettes, charges, dotation et résultat LUS dans la liasse (`TaxReturnService::resultSummary()`),
+     * jamais recalculés ici : jusqu'à la 2.7.1 ce widget refaisait l'addition sans les commissions,
+     * ni les intérêts, l'assurance et les frais d'emprunt, ni les amortissements reportés, et
+     * affichait un déficit comme zéro.
+     */
     private function calculateYear($properties, int $year): array
     {
-        $totalIncome = 0;
-        $privateUseIncome = 0;
-        $totalExpenses = 0;
-        $totalDepreciation = 0;
+        $summary = app(TaxReturnService::class)->resultSummary(auth()->user(), $year);
+        $totalIncome = $summary['gross_income'];
+        $totalExpenses = $summary['expenses'];
+        $totalDepreciation = $summary['depreciation'];
+        $deductedDepreciation = $summary['deducted_depreciation'];
+        $fiscalResult = $summary['fiscal_result'];
+
+        // Repère micro-BIC : loyers bruts, sans l'avantage en nature (occupation personnelle,
+        // OP 3221), qui est un produit du réel et pas un loyer acquis.
+        $rentIncome = 0;
         $incomeCount = 0;
         $expenseCount = 0;
-
         foreach ($properties as $property) {
-            $totalIncome += $property->incomes()->whereYear('income_date', $year)->sum('amount');
-            // L'avantage en nature (occupation personnelle, OP 3221) est un produit du réel, pas un
-            // loyer acquis : il sort du plafond d'amortissement et du repère micro-BIC, comme dans
-            // FiscalYearService.
-            $privateUseIncome += $property->incomes()->whereYear('income_date', $year)
-                ->where('nature', Income::NATURE_PRIVATE_USE)->sum('amount');
+            $rentIncome += (int) $property->incomes()->whereYear('income_date', $year)
+                ->where('nature', '!=', Income::NATURE_PRIVATE_USE)->sum('amount');
             $incomeCount += $property->incomes()->whereYear('income_date', $year)->count();
-
-            $dedicated = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', true)->sum(Expense::usageAdjustedSql('amount'));
-            $shared = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', false)->sum(Expense::usageAdjustedSql('amount'));
-            $totalExpenses += $dedicated + (int) bcmul((string) $shared, $property->quota_share, 0);
             $expenseCount += $property->expenses()->whereYear('expense_date', $year)->count();
-
-            $depreciation = app(DepreciationService::class)->calculateAnnualDepreciation($property, $year);
-            $totalDepreciation += (int) $depreciation['total'];
         }
-
-        $resultBefore = $totalIncome - $totalExpenses;
-        $rentIncome = $totalIncome - $privateUseIncome;
-        $cappedDepreciation = min($totalDepreciation, max(0, $rentIncome - $totalExpenses));
-        $fiscalResult = max(0, $resultBefore - $cappedDepreciation);
 
         // Classement le plus restrictif du portefeuille (celui qui plafonne le plus
         // tôt) : un dashboard qui agrège plusieurs biens ne peut pas choisir le
         // régime le plus flatteur sans risquer d'annoncer un micro-BIC qui ne serait
         // en réalité pas disponible pour l'activité la moins bien lotie.
         $classification = self::mostRestrictiveClassification($properties, $year, $rentIncome);
-        $microBicResult = (int) bcmul((string) $rentIncome, bcdiv(MicroBicRules::rate($classification, $year), '100', 10), 0);
+        // Base imposable = recettes MOINS l'abattement : `rate()` est le taux d'abattement.
+        $microBicResult = (int) bcmul(
+            (string) $rentIncome,
+            bcsub('1', bcdiv(MicroBicRules::rate($classification, $year), '100', 10), 10),
+            0
+        );
         // Micro-BIC : mêmes règles qu'un dossier individuel pour une indivision (piège P13,
         // simplification du 2026-10-15 — voir App\Support\Indivision).
         $microBicAvailable = MicroBicRules::isAvailable($classification, $year, $rentIncome);
 
         return compact(
-            'totalIncome', 'totalExpenses', 'totalDepreciation',
+            'totalIncome', 'totalExpenses', 'totalDepreciation', 'deductedDepreciation',
             'incomeCount', 'expenseCount',
             'fiscalResult', 'microBicResult', 'microBicAvailable',
         );
@@ -145,13 +145,15 @@ class FiscalOverview extends StatsOverviewWidget
                 ->url($isCurrent ? '/incomes' : null),
 
             Stat::make("Charges {$year}", "{$fmt($data['totalExpenses'])} €")
-                ->description("{$data['expenseCount']} charge(s) · Après quote-part")
+                ->description("{$data['expenseCount']} charge(s) · Commissions et emprunt compris")
                 ->icon('heroicon-o-receipt-percent')
                 ->color($color('warning'))
                 ->url($isCurrent ? '/expenses' : null),
 
             Stat::make("Amortissements {$year}", "{$fmt($data['totalDepreciation'])} €")
-                ->description('Immeuble + travaux + mobilier')
+                ->description($data['deductedDepreciation'] === $data['totalDepreciation']
+                    ? 'Immeuble + travaux + mobilier'
+                    : "{$fmt($data['deductedDepreciation'])} € déduits, reports compris")
                 ->icon('heroicon-o-building-library')
                 ->color($color('info')),
 

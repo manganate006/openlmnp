@@ -84,7 +84,7 @@
                 <span class="op">amortissements</span>
                 <span class="op">=</span>
                 <span style="font-size:20px;">{{ $r['fiscal_result'] }} €</span>
-                <span class="op">imposable</span>
+                <span class="op">{{ $r['is_deficit'] ? 'déficit' : 'imposable' }}</span>
             </div>
 
             {{-- Comparaison principale --}}
@@ -105,7 +105,7 @@
                 <div class="sim-card sim-card-green">
                     <div class="sim-label" style="color: var(--olmnp-success-fg);">Résultat régime réel</div>
                     <div class="sim-value" style="color: var(--olmnp-success-fg);">{{ $r['real_result'] }} €</div>
-                    <div class="sim-sub" style="color: var(--olmnp-success-accent);">Base imposable ajoutée au foyer</div>
+                    <div class="sim-sub" style="color: var(--olmnp-success-accent);">{{ $r['is_deficit'] ? 'Déficit de l\'exercice' : 'Base imposable ajoutée au foyer' }}</div>
                 </div>
             </div>
 
@@ -270,8 +270,9 @@
                         // 3. Doughnut (compact, légende en bas)
                         const dd = [
                             {l:'Charges',v:d.expenses_dedicated+d.expenses_shared,cl:'#f87171'},
-                            {l:'Emprunt',v:d.loan_interest+d.loan_insurance,cl:'#fbbf24'},
+                            {l:'Emprunt',v:d.loan_interest+d.loan_insurance+d.loan_fees,cl:'#fbbf24'},
                             {l:'Amort. immeuble',v:d.dep_building,cl:'#34d399'},
+                            {l:'Amort. travaux',v:d.dep_works,cl:'#a3e635'},
                             {l:'Amort. mobilier',v:d.dep_furniture,cl:'#22d3ee'},
                             {l:'Amort. frais acq.',v:d.dep_notary,cl:'#818cf8'},
                         ].filter(x => x.v > 0);
@@ -315,10 +316,10 @@
 
                             <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Charges déductibles</td></tr>
                             @foreach($r['expenses_by_category'] as $cat => $data)
-                                @if($data['effective'] > 0)
+                                @if($data['effective'] !== 0)
                                     <tr>
                                         <td class="indent">{{ $data['label'] }}@if($data['shared'] > 0) <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span>@endif</td>
-                                        <td class="text-right negative">-{{ number_format($data['effective'] / 100, 0, ',', ' ') }} €</td>
+                                        <td class="text-right negative">{{ number_format(-$data['effective'] / 100, 0, ',', ' ') }} €</td>
                                     </tr>
                                 @endif
                             @endforeach
@@ -328,22 +329,31 @@
                             @if($r['loan_insurance'] !== '0')
                                 <tr><td class="indent">Assurance emprunteur <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_insurance'] }} €</td></tr>
                             @endif
+                            @if($r['loan_fees'] !== '0')
+                                <tr><td class="indent">Frais d'emprunt <span style="color:var(--olmnp-fg-subtle);font-size:13px;">(QP)</span></td><td class="text-right negative">-{{ $r['loan_fees'] }} €</td></tr>
+                            @endif
                             <tr class="subtotal"><td>= Total charges</td><td class="text-right negative">-{{ $r['total_expenses'] }} €</td></tr>
 
                             <tr style="background:var(--olmnp-surface-muted);"><td style="font-weight:600;">= Bénéfice avant amortissements</td><td class="text-right" style="font-weight:600;">{{ $r['result_before_depreciation'] }} €</td></tr>
 
                             <tr><td colspan="2" style="padding-top:12px;font-weight:600;">Amortissements</td></tr>
                             <tr><td class="indent">Immeuble (composants)</td><td class="text-right negative">-{{ $r['depreciation_building'] }} €</td></tr>
+                            @if($r['depreciation_works'] !== '0')
+                                <tr><td class="indent">Travaux</td><td class="text-right negative">-{{ $r['depreciation_works'] }} €</td></tr>
+                            @endif
                             <tr><td class="indent">Mobilier</td><td class="text-right negative">-{{ $r['depreciation_furniture'] }} €</td></tr>
                             <tr><td class="indent">Frais d'acquisition (notaire, agence)</td><td class="text-right negative">-{{ $r['depreciation_notary'] }} €</td></tr>
                             <tr class="subtotal"><td>= Total amortissements</td><td class="text-right negative">-{{ $r['total_depreciation'] }} €</td></tr>
 
-                            @if($r['deferred_depreciation'] !== '0')
+                            @if($r['previous_deferred'] !== '0')
+                                <tr><td class="indent">Amortissements reportés des exercices précédents</td><td class="text-right negative">-{{ $r['previous_deferred'] }} €</td></tr>
+                            @endif
+                            @if($r['deferred_depreciation'] !== '0' || $r['previous_deferred'] !== '0')
                                 <tr><td class="indent" style="color:var(--olmnp-warning-accent);">dont plafonné (reporté)</td><td class="text-right" style="color:var(--olmnp-warning-accent);">{{ $r['deferred_depreciation'] }} €</td></tr>
                                 <tr class="subtotal"><td>= Amortissement déduit</td><td class="text-right negative">-{{ $r['capped_depreciation'] }} €</td></tr>
                             @endif
 
-                            <tr class="result"><td>= Résultat fiscal (base imposable)</td><td class="text-right">{{ $r['fiscal_result'] }} €</td></tr>
+                            <tr class="result"><td>= Résultat fiscal ({{ $r['is_deficit'] ? 'déficit' : 'base imposable' }})</td><td class="text-right">{{ $r['fiscal_result'] }} €</td></tr>
                         </table>
                     </div>
                 </div>

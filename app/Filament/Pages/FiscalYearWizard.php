@@ -5,10 +5,8 @@ namespace App\Filament\Pages;
 use App\Filament\Pages\Concerns\NavigationAware;
 use App\Models\FiscalYear;
 use App\Models\Income;
-use App\Models\Expense;
 use App\Models\Property;
 use App\Services\FiscalYearService;
-use App\Services\LoanService;
 use App\Support\DossierContext;
 use App\Support\MicroBicRules;
 use BackedEnum;
@@ -186,7 +184,7 @@ class FiscalYearWizard extends Page
                             ->label('Total charges déductibles')
                             ->content(fn () => $this->buildPlaceholderHtml(
                                 $this->getYearExpensesCents(),
-                                'Charges directes + quote-part des charges partagées + intérêts d\'emprunt',
+                                'Charges directes + quote-part des charges partagées + intérêts, assurance et frais d\'emprunt',
                                 'wz-red-dark'
                             )),
 
@@ -380,78 +378,40 @@ class FiscalYearWizard extends Page
         return Property::all();
     }
 
+    /** @var array<int, FiscalYear> par année, le temps d'une requête */
+    private array $previewCache = [];
+
+    /**
+     * L'exercice tel qu'il serait enregistré, sans rien écrire : SEULE source des montants de
+     * l'assistant. Il refaisait auparavant l'addition de son côté, sans les frais d'emprunt, en
+     * TTC pour un bien assujetti à la TVA, sans les soldes repris d'une liasse, et affichait un
+     * déficit comme zéro. Mis en cache : le Wizard rend toutes ses étapes à chaque échange.
+     */
+    private function exercise(): FiscalYear
+    {
+        $year = $this->selectedYear();
+
+        return $this->previewCache[$year] ??= app(FiscalYearService::class)->preview(auth()->user(), $year);
+    }
+
     private function getYearIncomeCents(): int
     {
-        $year       = $this->selectedYear();
-        $properties = Property::all();
-        $total      = 0;
-
-        foreach ($properties as $property) {
-            $net = $property->incomes()
-                ->whereYear('income_date', $year)
-                ->selectRaw('SUM(amount) - SUM(platform_fee) as net_income')
-                ->value('net_income');
-            $total += (int) ($net ?? 0);
-        }
-
-        return $total;
+        return (int) $this->exercise()->total_income;
     }
 
     private function getYearExpensesCents(): int
     {
-        $year       = $this->selectedYear();
-        $properties = Property::all();
-        $total      = 0;
-
-        foreach ($properties as $property) {
-            // Charges 100 % dédiées
-            $dedicated = $property->expenses()
-                ->whereYear('expense_date', $year)
-                ->where('is_dedicated', true)
-                ->sum(Expense::usageAdjustedSql('amount'));
-            $total += (int) $dedicated;
-
-            // Charges partagées au prorata
-            $shared = $property->expenses()
-                ->whereYear('expense_date', $year)
-                ->where('is_dedicated', false)
-                ->sum(Expense::usageAdjustedSql('amount'));
-            $total += (int) bcmul((string) $shared, $property->quota_share, 0);
-
-            // Intérêts et assurances d'emprunt (quote-part, sauf emprunt dédié)
-            foreach ($property->loans as $loan) {
-                $charges = app(LoanService::class)->financialChargesForYear($loan, $year);
-                $total  += (int) $loan->prorate(bcadd($charges['interest'], $charges['insurance'], 0), $property->quota_share);
-            }
-        }
-
-        return $total;
+        return (int) $this->exercise()->total_expenses;
     }
 
     private function getYearDepreciationCents(): int
     {
-        $year             = $this->selectedYear();
-        $properties       = Property::all();
-        $depService       = app(\App\Services\DepreciationService::class);
-        $total            = 0;
-
-        foreach ($properties as $property) {
-            $dep    = $depService->calculateAnnualDepreciation($property, $year);
-            $total += (int) $dep['total'];
-        }
-
-        return $total;
+        return (int) $this->exercise()->total_depreciation;
     }
 
     private function getPreviousDeferred(): int
     {
-        $year     = $this->selectedYear();
-        $previous = FiscalYear::withoutGlobalScopes()
-            ->where('user_id', auth()->id())
-            ->where('year', $year - 1)
-            ->first();
-
-        return (int) ($previous?->deferred_depreciation ?? 0);
+        return (int) $this->exercise()->previous_deferred;
     }
 
     private function getResultBeforeDepreciation(): int
@@ -464,60 +424,20 @@ class FiscalYearWizard extends Page
         return $this->getYearDepreciationCents() + $this->getPreviousDeferred();
     }
 
-    /**
-     * Avantage en nature de l'année (occupation personnelle, OP 3221) : un produit du réel,
-     * mais pas un loyer acquis. Il sort du plafond de l'art. 39 C et du micro-BIC, comme dans
-     * FiscalYearService — sans quoi l'assistant annoncerait un plafond et un comparatif
-     * différents de ceux de l'exercice créé.
-     */
-    private function getYearPrivateUseCents(): int
-    {
-        $year  = $this->selectedYear();
-        $total = 0;
-
-        foreach (Property::all() as $property) {
-            $total += (int) $property->incomes()
-                ->whereYear('income_date', $year)
-                ->where('nature', Income::NATURE_PRIVATE_USE)
-                ->sum('amount');
-        }
-
-        return $total;
-    }
-
-    /** Résultat avant amortissement servant au plafond de l'art. 39 C : hors avantage en nature. */
-    private function getResultBeforeDepreciationForCeiling(): int
-    {
-        return $this->getResultBeforeDepreciation() - $this->getYearPrivateUseCents();
-    }
-
     private function getCappedDepreciation(): int
     {
-        $resultBefore = $this->getResultBeforeDepreciationForCeiling();
-        $available    = $this->getTotalAvailableDepreciation();
-
-        if ($resultBefore <= 0) {
-            return 0;
-        }
-
-        return min($available, $resultBefore);
+        return (int) $this->exercise()->capped_depreciation;
     }
 
     private function getDeferredDepreciation(): int
     {
-        $resultBefore = $this->getResultBeforeDepreciationForCeiling();
-        $available    = $this->getTotalAvailableDepreciation();
-
-        if ($resultBefore <= 0) {
-            return $available;
-        }
-
-        return max(0, $available - $resultBefore);
+        return (int) $this->exercise()->deferred_depreciation;
     }
 
+    /** Négatif quand l'exercice est déficitaire, comme dans la liasse. */
     private function getFiscalResult(): int
     {
-        return max(0, $this->getResultBeforeDepreciation() - $this->getCappedDepreciation());
+        return (int) $this->exercise()->fiscal_result;
     }
 
     private function getIncomeCount(): int
@@ -733,9 +653,11 @@ class FiscalYearWizard extends Page
         $result = $this->getFiscalResult();
         $color  = $result <= 0 ? 'wz-result-zero' : 'wz-result-positive';
 
-        $label = $result === 0
-            ? 'Résultat nul — aucune imposition au réel'
-            : 'Montant imposable au régime réel simplifié';
+        $label = match (true) {
+            $result === 0 => 'Résultat nul : aucune imposition au réel',
+            $result < 0 => 'Déficit de l\'exercice au régime réel simplifié',
+            default => 'Montant imposable au régime réel simplifié',
+        };
 
         return new HtmlString(
             '<div class="wz-result ' . $color . '">'
@@ -762,7 +684,7 @@ class FiscalYearWizard extends Page
         // Taux centralisés (App\Support\MicroBicRules), pas de 50/30 en dur.
         $classifiedRate = (string) MicroBicRules::rate(Property::CLASSIFICATION_CLASSIFIED, $year);
         $unclassifiedRate = (string) MicroBicRules::rate(Property::CLASSIFICATION_UNCLASSIFIED, $year);
-        $microBic50 = (int) bcmul((string) $grossIncome, bcdiv($classifiedRate, '100', 10), 0);
+        $microBic50 = (int) bcmul((string) $grossIncome, bcsub('1', bcdiv($classifiedRate, '100', 10), 10), 0);
         $microBic30 = (int) bcmul((string) $grossIncome, bcsub('1', bcdiv($unclassifiedRate, '100', 10), 10), 0);
         $realResult = $this->getFiscalResult();
 

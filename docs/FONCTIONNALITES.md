@@ -544,6 +544,12 @@ Un tableau projette le résultat fiscal sur **5 à 20 ans**, en tenant compte de
 progressive des amortissements (travaux, mobilier, puis composants courts). Il permet
 d'anticiper l'année où le régime réel cesse d'être avantageux par rapport au micro-BIC.
 
+L'année en cours, les années passées et les années déjà saisies affichent le résultat de la
+liasse. Les années à venir, marquées d'un astérisque, sont estimées d'après la moyenne des années
+saisies et les taux de croissance choisis ; les intérêts, l'assurance et les frais d'emprunt
+suivent l'échéancier des prêts. Commissions de plateforme et emprunt sont compris dans les
+charges, et un déficit est affiché en négatif.
+
 ## Liasse fiscale 2031 / 2033
 
 OpenLMNP prépare les documents de la déclaration BIC au réel :

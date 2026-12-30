@@ -157,6 +157,43 @@ class TaxReturnService
     }
 
     /**
+     * Résultat d'une année tel que la liasse le donne, SANS rien enregistrer (centimes).
+     *
+     * SOURCE UNIQUE des écrans et outils qui affichent des recettes, des charges, une dotation
+     * ou un résultat (tableau de bord, simulateur, projection, outils MCP) : aucun ne refait
+     * l'addition. Recettes BRUTES (ligne 218) et charges commissions, intérêts, assurance et
+     * frais d'emprunt compris (242 + 244 + 294), si bien que recettes − charges −
+     * amortissement déduit = résultat.
+     *
+     * @return array{
+     *     fiscal_year: FiscalYear, breakdown: array<string, mixed>,
+     *     gross_income: int, platform_fees: int, expenses: int, depreciation: int,
+     *     deducted_depreciation: int, deferred_depreciation: int, previous_deferred: int,
+     *     fiscal_result: int
+     * }
+     */
+    public function resultSummary(User $user, int $year): array
+    {
+        $fiscalYear = $this->fiscalYearService->preview($user, $year);
+        $properties = Property::withoutGlobalScopes()->where('user_id', $user->id)->get();
+        $breakdown = $this->resultBreakdown($fiscalYear, $properties, $year);
+        $lines = $breakdown['lines'];
+
+        return [
+            'fiscal_year' => $fiscalYear,
+            'breakdown' => $breakdown,
+            'gross_income' => $lines['218'],
+            'platform_fees' => array_sum(array_map(fn (array $row) => $row['income']['fees'], $breakdown['properties'])),
+            'expenses' => $lines['242'] + $lines['244'] + $lines['294'],
+            'depreciation' => $lines['254'],
+            'deducted_depreciation' => $breakdown['capping']['deducted'],
+            'deferred_depreciation' => $breakdown['capping']['deferred'],
+            'previous_deferred' => $breakdown['capping']['carried_forward'],
+            'fiscal_result' => $breakdown['capping']['fiscal_result'],
+        ];
+    }
+
+    /**
      * 2031-SD — Déclaration de résultat
      */
     public function compute2031(FiscalYear $fy, ?int $line218 = null): array

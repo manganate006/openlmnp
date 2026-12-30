@@ -7,12 +7,11 @@ use App\Services\BadgeService;
 use App\Services\DepreciationService;
 use App\Services\FiscalYearService;
 use App\Models\Expense;
-use App\Models\Income;
 use App\Models\Property;
 use App\Models\RentMapIndicator;
-use App\Services\LoanService;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
+use App\Services\TaxReturnService;
 use App\Support\MicroBicRules;
 use App\Support\SocialContributions;
 use BackedEnum;
@@ -104,27 +103,24 @@ class Simulator extends Page implements HasForms
 
         $depreciationService = app(DepreciationService::class);
 
-        // Recettes détaillées
-        $grossIncome = 0;
-        $platformFees = 0;
-        // Avantage en nature (occupation personnelle, art. 38 CGI, OP 3221) : compté dans les
-        // recettes comme un loyer, mais isolé pour le plafonnement de l'amortissement
-        // ci-dessous (art. 39 C, plafond apprécié HORS avantage).
-        $privateUseIncome = 0;
-        foreach ($properties as $property) {
-            $amountField = $property->isTvaLiable() ? 'amount_ht' : 'amount';
-            $grossIncome += $property->incomes()->whereYear('income_date', $this->year)->sum($amountField);
-            $platformFees += $property->incomes()->whereYear('income_date', $this->year)->sum('platform_fee');
-            $privateUseIncome += $property->incomes()->whereYear('income_date', $this->year)
-                ->where('nature', Income::NATURE_PRIVATE_USE)
-                ->sum($amountField);
-        }
-        $netIncome = $grossIncome - $platformFees;
+        // Recettes, charges, plafond et résultat LUS dans la liasse, jamais recalculés ici :
+        // l'écran oubliait les travaux dans la dotation, les frais d'emprunt et les
+        // amortissements reportés, et affichait un déficit comme zéro.
+        $summary = app(TaxReturnService::class)->resultSummary($user, $this->year);
+        $capping = $summary['breakdown']['capping'];
+        $rows = collect($summary['breakdown']['properties']);
+
+        $totalExpensesDedicated = $rows->sum(fn (array $row) => $row['expense_totals']['dedicated_242'] + $row['expense_totals']['dedicated_244']);
+        $totalExpensesShared = $rows->sum(fn (array $row) => $row['expense_totals']['shared_retained']);
+        $loanInterest = $rows->sum('loans_retained_interest');
+        $loanInsurance = $rows->sum('loans_retained_insurance');
+        $loanFees = $rows->sum('loans_retained_fees');
+
+        $totalExpenses = $capping['expenses'];
+        $totalDepreciation = $capping['depreciation_year'];
 
         // Charges par catégorie
         $expensesByCategory = [];
-        $totalExpensesDedicated = 0;
-        $totalExpensesShared = 0;
         foreach ($properties as $property) {
             $amountField = $property->isTvaLiable() ? 'amount_ht' : 'amount';
             $expenses = $property->expenses()
@@ -141,60 +137,28 @@ class Simulator extends Page implements HasForms
                 if ($exp->is_dedicated) {
                     $expensesByCategory[$cat]['dedicated'] += (int) $exp->total;
                     $expensesByCategory[$cat]['effective'] += (int) $exp->total;
-                    $totalExpensesDedicated += (int) $exp->total;
                 } else {
                     $expensesByCategory[$cat]['shared'] += (int) $exp->total;
                     $effective = (int) bcmul((string) $exp->total, $property->quota_share, 0);
                     $expensesByCategory[$cat]['effective'] += $effective;
-                    $totalExpensesShared += $effective;
                 }
             }
         }
 
-        // Intérêts et assurance emprunt
-        $loanInterest = 0;
-        $loanInsurance = 0;
-        foreach ($properties as $property) {
-            foreach ($property->loans as $loan) {
-                $charges = app(LoanService::class)->financialChargesForYear($loan, $this->year);
-                $loanInterest += (int) $loan->prorate($charges['interest'], $property->quota_share);
-                $loanInsurance += (int) $loan->prorate($charges['insurance'], $property->quota_share);
-            }
-        }
-
-        $totalExpenses = $totalExpensesDedicated + $totalExpensesShared + $loanInterest + $loanInsurance;
-        $resultBeforeDepreciation = $netIncome - $totalExpenses;
-        // Plafond art. 39 C : apprécié sans l'avantage en nature (lecture prudente retenue,
-        // l'excédent de dotation reste reportable) — jamais utilisé pour le résultat fiscal
-        // final ci-dessous, qui retient bien l'avantage en totalité.
-        $resultBeforeDepreciationForCeiling = ($netIncome - $privateUseIncome) - $totalExpenses;
-
         // Amortissements détaillés
         $depBuilding = 0;
+        $depWorks = 0;
         $depFurniture = 0;
         $depNotary = 0;
         $depreciationDetails = [];
         foreach ($properties as $property) {
             $dep = $depreciationService->calculateAnnualDepreciation($property, $this->year);
             $depBuilding += (int) $dep['building'];
+            $depWorks += (int) $dep['works'];
             $depFurniture += (int) $dep['furniture'];
             $depNotary += (int) $dep['notary'];
             $depreciationDetails[$property->name] = $dep;
         }
-        $totalDepreciation = $depBuilding + $depFurniture + $depNotary;
-
-        // Plafonnement (hors avantage en nature, voir $resultBeforeDepreciationForCeiling)
-        $cappedDepreciation = $totalDepreciation;
-        $deferredDepreciation = 0;
-        if ($totalDepreciation > $resultBeforeDepreciationForCeiling && $resultBeforeDepreciationForCeiling > 0) {
-            $cappedDepreciation = $resultBeforeDepreciationForCeiling;
-            $deferredDepreciation = $totalDepreciation - $resultBeforeDepreciationForCeiling;
-        } elseif ($resultBeforeDepreciationForCeiling <= 0) {
-            $cappedDepreciation = 0;
-            $deferredDepreciation = $totalDepreciation;
-        }
-
-        $fiscalResult = max(0, $resultBeforeDepreciation - $cappedDepreciation);
 
         // Économie en impôt
         $advantage = (int) $comparison['advantage'];
@@ -211,9 +175,9 @@ class Simulator extends Page implements HasForms
             'year' => $this->year,
             'abatement' => $this->abatement,
             // Comparaison principale
-            'gross_income' => $this->fmt($grossIncome),
-            'platform_fees' => $this->fmt($platformFees),
-            'net_income' => $this->fmt($netIncome),
+            'gross_income' => $this->fmt($summary['gross_income']),
+            'platform_fees' => $this->fmt($summary['platform_fees']),
+            'net_income' => $this->fmt($capping['income']),
             'micro_bic_result' => $this->formatCents($comparison['micro_bic_result']),
             'real_result' => $this->formatCents($comparison['real_result']),
             'advantage' => $this->formatCents($comparison['advantage']),
@@ -227,37 +191,43 @@ class Simulator extends Page implements HasForms
             'expenses_by_category' => $expensesByCategory,
             'loan_interest' => $this->fmt($loanInterest),
             'loan_insurance' => $this->fmt($loanInsurance),
+            'loan_fees' => $this->fmt($loanFees),
             'total_expenses' => $this->fmt($totalExpenses),
             // Waterfall
-            'result_before_depreciation' => $this->fmt($resultBeforeDepreciation),
+            'result_before_depreciation' => $this->fmt($capping['result_before_depreciation']),
             // Amortissements
             'depreciation_building' => $this->fmt($depBuilding),
+            'depreciation_works' => $this->fmt($depWorks),
             'depreciation_furniture' => $this->fmt($depFurniture),
             'depreciation_notary' => $this->fmt($depNotary),
             'total_depreciation' => $this->fmt($totalDepreciation),
-            'capped_depreciation' => $this->fmt($cappedDepreciation),
-            'deferred_depreciation' => $this->fmt($deferredDepreciation),
+            'capped_depreciation' => $this->fmt($capping['deducted']),
+            'deferred_depreciation' => $this->fmt($capping['deferred']),
+            'previous_deferred' => $this->fmt($capping['carried_forward']),
             'depreciation_details' => $depreciationDetails,
-            'fiscal_result' => $this->fmt($fiscalResult),
+            'fiscal_result' => $this->fmt($capping['fiscal_result']),
+            'is_deficit' => $capping['fiscal_result'] < 0,
             // Économie
             'tax_saving_11' => $this->fmt($taxSaving11),
             'tax_saving_30' => $this->fmt($taxSaving30),
             'ps_saving' => $this->fmt($psSaving),
             'social_contributions' => $socialContributions,
             'social_contributions_notice' => $socialContributions ? SocialContributions::noSocialLeviesNotice() : null,
-            // Raw values for charts (centimes) — données fiables du fiscal year
+            // Raw values for charts (centimes) — les montants de la liasse
             'chart_data' => [
                 'micro_bic' => (int) $comparison['micro_bic_result'],
                 'real' => (int) $comparison['real_result'],
-                'net_income' => (int) $fiscalYear->total_income,
-                'total_expenses' => (int) $fiscalYear->total_expenses,
-                'total_depreciation' => (int) $fiscalYear->capped_depreciation,
-                'fiscal_result' => (int) $fiscalYear->fiscal_result,
+                'net_income' => $capping['income'],
+                'total_expenses' => $totalExpenses,
+                'total_depreciation' => $capping['deducted'],
+                'fiscal_result' => $capping['fiscal_result'],
                 'expenses_dedicated' => $totalExpensesDedicated,
                 'expenses_shared' => $totalExpensesShared,
                 'loan_interest' => $loanInterest,
                 'loan_insurance' => $loanInsurance,
+                'loan_fees' => $loanFees,
                 'dep_building' => $depBuilding,
+                'dep_works' => $depWorks,
                 'dep_furniture' => $depFurniture,
                 'dep_notary' => $depNotary,
             ],

@@ -208,19 +208,8 @@ class FiscalYearService
         );
         $totalAvailableDepreciation = bcadd($totalDepreciation, $carriedForward, 0);
 
-        if (bccomp($resultBeforeDepreciationForCeiling, '0', 0) <= 0) {
-            // Résultat (hors avantage) déjà négatif → aucun amortissement déduit, tout est différé
-            $cappedDepreciation = '0';
-            $deferredDepreciation = $totalAvailableDepreciation;
-        } elseif (bccomp($totalAvailableDepreciation, $resultBeforeDepreciationForCeiling, 0) <= 0) {
-            // Amortissements < plafond → tout est déduit
-            $cappedDepreciation = $totalAvailableDepreciation;
-            $deferredDepreciation = '0';
-        } else {
-            // Plafonnement : on déduit seulement jusqu'à ramener le résultat (hors avantage) à 0
-            $cappedDepreciation = $resultBeforeDepreciationForCeiling;
-            $deferredDepreciation = bcsub($totalAvailableDepreciation, $cappedDepreciation, 0);
-        }
+        ['deducted' => $cappedDepreciation, 'deferred' => $deferredDepreciation]
+            = self::applyDepreciationCeiling($resultBeforeDepreciationForCeiling, $totalAvailableDepreciation);
 
         // 6. Résultat fiscal — reprend le résultat COMPLET (avantage en nature compris, comme
         // un loyer) duquel se déduit l'amortissement retenu à l'étape précédente.
@@ -248,6 +237,25 @@ class FiscalYearService
             'total_tva_deductible'          => (int) $totalTvaDeductible,
             'tva_balance'                   => (int) $tvaBalance,
         ];
+    }
+
+    /**
+     * Plafond de l'art. 39 C, II du CGI, règle unique (exercice et projection) : l'amortissement
+     * se déduit dans la limite du résultat avant amortissement (hors avantage en nature),
+     * l'excédent est différé. Montants en centimes.
+     *
+     * @return array{deducted: string, deferred: string}
+     */
+    public static function applyDepreciationCeiling(string $ceiling, string $available): array
+    {
+        if (bccomp($ceiling, '0', 0) <= 0) {
+            // Résultat (hors avantage) déjà négatif : aucun amortissement déduit, tout est différé
+            return ['deducted' => '0', 'deferred' => $available];
+        }
+
+        $deducted = bccomp($available, $ceiling, 0) <= 0 ? $available : $ceiling;
+
+        return ['deducted' => $deducted, 'deferred' => bcsub($available, $deducted, 0)];
     }
 
     /**
@@ -554,6 +562,23 @@ class FiscalYearService
         $fiscalYear->setRelation('user', $user);
 
         return $fiscalYear->fill($this->computeTotals($fiscalYear));
+    }
+
+    /**
+     * Copie d'un exercice enregistré, aux totaux du jour, SANS rien écrire.
+     *
+     * Rien ne recalcule un brouillon quand une recette ou une charge change : ses colonnes
+     * gardent le dernier calcul, alors que la liasse, elle, recalcule. Tout écran ou outil qui
+     * AFFICHE les totaux d'un exercice passe par ici (ou par `preview()`), jamais par les
+     * colonnes. Un exercice clôturé est rendu tel quel : ses totaux font foi.
+     */
+    public function withCurrentTotals(FiscalYear $fiscalYear): FiscalYear
+    {
+        if ($fiscalYear->status === FiscalYear::STATUS_CLOSED) {
+            return $fiscalYear;
+        }
+
+        return (clone $fiscalYear)->fill($this->computeTotals($fiscalYear));
     }
 
     public function getOrCreate(User $user, int $year): FiscalYear

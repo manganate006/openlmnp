@@ -636,17 +636,13 @@ class LoanService
     }
 
     /**
-     * Charges d'emprunt d'un bien pour une projection pluriannuelle : intérêts, assurance et
-     * frais déduits, après quote-part (`Loan::prorate()`).
+     * Charges d'emprunt d'un bien pour une année projetée (`ProjectionService`) : intérêts,
+     * assurance et frais déduits, après quote-part (`Loan::prorate()`).
      *
-     * Partagée par `Projection` (page) et `GetProjection` (MCP), qui en dupliquaient chacun
-     * leur version avant le 2026-11-16 — et qui, en réalité, ne calculaient ni l'une ni
-     * l'autre : ni les intérêts, ni l'assurance d'un emprunt n'entraient dans leurs charges
-     * projetées, contrairement à `FiscalYearService::computeTotals()`. Les échéances d'un
-     * emprunt sont déterministes sur toute sa durée (`LoanService::generateSchedule()` les
-     * a déjà posées), donc interrogeables directement pour une année future — à la
-     * différence des recettes et charges courantes, qui n'ont pas d'échéancier et que ces
-     * deux appelants estiment par ailleurs sur la moyenne des années passées.
+     * Les échéances d'un emprunt sont déterministes sur toute sa durée, donc lues directement
+     * pour une année future, à la différence des recettes et charges courantes, estimées sur la
+     * moyenne des années passées. Chaque terme est tronqué séparément, comme dans
+     * `FiscalYearService` : proratiser leur somme s'en écartait de quelques centimes.
      *
      * @return int centimes, après quote-part
      */
@@ -656,11 +652,11 @@ class LoanService
 
         foreach ($property->loans as $loan) {
             $charges = $this->financialChargesForYear($loan, $year);
-            $interest = (int) $charges['interest'];
-            $insurance = (int) $charges['insurance'];
-            $fees = (int) $this->feesForYear($loan, $year)['deducted'];
+            $fees = $this->feesForYear($loan, $year)['deducted'];
 
-            $total += (int) $loan->prorate((string) ($interest + $insurance + $fees), $property->quota_share);
+            foreach ([$charges['interest'], $charges['insurance'], $fees] as $amount) {
+                $total += (int) $loan->prorate((string) $amount, $property->quota_share);
+            }
         }
 
         return $total;

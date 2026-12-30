@@ -44,8 +44,9 @@ class CompareMicroBic extends Tool
         $realResultEur     = bcdiv($comparison['real_result'], '100', 2);
         $advantageEur      = bcdiv($comparison['advantage'], '100', 2);
 
-        // Récupérer le détail du régime réel pour enrichir la réponse
-        $fiscalYear = \App\Models\FiscalYear::where('year', $year)->first();
+        // Détail du régime réel : le même calcul que `taxable_result_eur`, pas les colonnes
+        // enregistrées, absentes sans exercice et périmées dès qu'une écriture change.
+        $fiscalYear = $this->fiscalYearService->preview($user, $year);
 
         return Response::json([
             'year'            => $year,
@@ -59,10 +60,10 @@ class CompareMicroBic extends Tool
             ],
 
             'real_regime' => [
-                'total_income_eur'          => $fiscalYear ? bcdiv((string) $fiscalYear->total_income, '100', 2) : null,
-                'total_expenses_eur'        => $fiscalYear ? bcdiv((string) $fiscalYear->total_expenses, '100', 2) : null,
-                'capped_depreciation_eur'   => $fiscalYear ? bcdiv((string) $fiscalYear->capped_depreciation, '100', 2) : null,
-                'deferred_depreciation_eur' => $fiscalYear ? bcdiv((string) $fiscalYear->deferred_depreciation, '100', 2) : null,
+                'total_income_eur'          => bcdiv((string) $fiscalYear->total_income, '100', 2),
+                'total_expenses_eur'        => bcdiv((string) $fiscalYear->total_expenses, '100', 2),
+                'capped_depreciation_eur'   => bcdiv((string) $fiscalYear->capped_depreciation, '100', 2),
+                'deferred_depreciation_eur' => bcdiv((string) $fiscalYear->deferred_depreciation, '100', 2),
                 'taxable_result_eur'        => $realResultEur,
             ],
 

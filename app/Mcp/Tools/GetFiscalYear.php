@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Models\FiscalYear;
 use App\Services\DeductedDepreciationService;
+use App\Services\FiscalYearService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -20,7 +21,10 @@ class GetFiscalYear extends Tool
     public function handle(Request $request): Response
     {
         // BelongsToUserScope filtre par user_id automatiquement
-        $fy = FiscalYear::where('year', $request->get('year'))->firstOrFail();
+        // Un brouillon est rendu aux totaux du jour (ceux de la liasse), pas à ceux du dernier calcul.
+        $fy = app(FiscalYearService::class)->withCurrentTotals(
+            FiscalYear::where('year', $request->get('year'))->firstOrFail()
+        );
 
         $statusLabels = FiscalYear::statusLabels();
 

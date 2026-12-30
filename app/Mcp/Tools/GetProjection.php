@@ -2,11 +2,8 @@
 
 namespace App\Mcp\Tools;
 
-use App\Models\Expense;
 use App\Models\Property;
-use App\Services\DepreciationService;
-use App\Services\LoanService;
-use App\Support\MicroBicRules;
+use App\Services\ProjectionService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -14,15 +11,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Calcule une projection pluriannuelle du résultat fiscal LMNP sur plusieurs années. Pour chaque année : revenus estimés, charges, amortissements (bâti + travaux + mobilier), plafonnement, report cumulé, résultat fiscal net, comparaison micro-BIC. Tous les montants sont en euros.')]
+#[Description('Calcule une projection pluriannuelle du résultat fiscal LMNP sur plusieurs années. L\'année en cours, les années passées et les années déjà saisies donnent le résultat de la liasse (estimated = false) ; les autres sont estimées d\'après la moyenne des années saisies (estimated = true). Pour chaque année : recettes brutes, charges (commissions de plateforme et emprunt compris), amortissements (bâti + travaux + mobilier + frais d\'acquisition), plafonnement, report cumulé, résultat fiscal (négatif = déficit) et comparaison micro-BIC. Tous les montants sont en euros.')]
 #[IsReadOnly]
 class GetProjection extends Tool
 {
     protected string $name = 'get_projection';
 
     public function __construct(
-        private DepreciationService $depreciationService,
-        private LoanService $loanService,
+        private ProjectionService $projectionService,
     ) {}
 
     public function handle(Request $request): Response
@@ -44,104 +40,28 @@ class GetProjection extends Tool
             return Response::json(['empty' => true, 'message' => 'Aucun bien enregistré.']);
         }
 
-        $rows = [];
-        $cumulativeDeferred = 0;
-
-        for ($i = 0; $i < $years; $i++) {
-            $year = $startYear + $i;
-
-            $totalDepreciation = 0;
-            $depDetails = ['building' => 0, 'works' => 0, 'furniture' => 0];
-
-            foreach ($properties as $property) {
-                $dep = $this->depreciationService->calculateAnnualDepreciation($property, $year);
-                $totalDepreciation += (int) $dep['total'];
-                $depDetails['building'] += (int) $dep['building'];
-                $depDetails['works'] += (int) $dep['works'];
-                $depDetails['furniture'] += (int) $dep['furniture'];
-            }
-
-            $totalIncome   = 0;
-            $totalExpenses = 0;
-
-            foreach ($properties as $property) {
-                $income = $property->incomes()->whereYear('income_date', $year)->sum('amount');
-                if ($income == 0 && $i > 0) {
-                    $income = $property->incomes()->sum('amount');
-                    $incomeYears = $property->incomes()->selectRaw('COUNT(DISTINCT strftime("%Y", income_date)) as y')->value('y') ?: 1;
-                    $income = (int) ($income / $incomeYears);
-                }
-                $totalIncome += $income;
-
-                $dedicated = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', true)->sum(Expense::usageAdjustedSql('amount'));
-                $shared    = $property->expenses()->whereYear('expense_date', $year)->where('is_dedicated', false)->sum(Expense::usageAdjustedSql('amount'));
-                if ($dedicated == 0 && $shared == 0 && $i > 0) {
-                    $dedicated = $property->expenses()->where('is_dedicated', true)->sum(Expense::usageAdjustedSql('amount'));
-                    $shared    = $property->expenses()->where('is_dedicated', false)->sum(Expense::usageAdjustedSql('amount'));
-                    $expYears  = $property->expenses()->selectRaw('COUNT(DISTINCT strftime("%Y", expense_date)) as y')->value('y') ?: 1;
-                    $dedicated = (int) ($dedicated / $expYears);
-                    $shared    = (int) ($shared / $expYears);
-                }
-                $totalExpenses += $dedicated + (int) bcmul((string) $shared, $property->quota_share, 0);
-
-                // Intérêts, assurance emprunteur et frais d'emprunt : des charges au même
-                // titre que les autres (issue #11 — jusqu'ici absents de la projection, alors
-                // que `FiscalYearService::computeTotals()` les déduit déjà du résultat réel).
-                $totalExpenses += $this->loanService->projectedLoanChargesForYear($property, $year);
-            }
-
-            if ($i > 0 && $incomeGrowth != 0) {
-                $totalIncome = (int) ($totalIncome * pow(1 + $incomeGrowth / 100, $i));
-            }
-            if ($i > 0 && $expenseGrowth != 0) {
-                $totalExpenses = (int) ($totalExpenses * pow(1 + $expenseGrowth / 100, $i));
-            }
-
-            $resultBefore = $totalIncome - $totalExpenses;
-            $available    = $totalDepreciation + $cumulativeDeferred;
-
-            if ($resultBefore <= 0) {
-                $capped = 0;
-                $cumulativeDeferred = $available;
-            } elseif ($available <= $resultBefore) {
-                $capped = $available;
-                $cumulativeDeferred = 0;
-            } else {
-                $capped = $resultBefore;
-                $cumulativeDeferred = $available - $capped;
-            }
-
-            $fiscalResult = max(0, $resultBefore - $capped);
-
-            // Taux centralisés (App\Support\MicroBicRules) : varient selon l'année.
-            $classifiedRate   = (float) MicroBicRules::rate(Property::CLASSIFICATION_CLASSIFIED, $year);
-            $unclassifiedRate = (float) MicroBicRules::rate(Property::CLASSIFICATION_UNCLASSIFIED, $year);
-            $microBic50 = (int) ($totalIncome * $classifiedRate / 100);
-            $microBic30 = (int) ($totalIncome * (100 - $unclassifiedRate) / 100);
-
-            // Micro-BIC : mêmes règles qu'un dossier individuel pour une indivision (piège P13,
-            // simplification du 2026-10-15 — voir App\Support\Indivision).
-            $microBic50Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_CLASSIFIED, $year, $totalIncome);
-            $microBic30Available = MicroBicRules::isAvailable(Property::CLASSIFICATION_UNCLASSIFIED, $year, $totalIncome);
-
-            $rows[] = [
-                'year'            => $year,
-                'income_euros'    => round($totalIncome / 100, 2),
-                'expenses_euros'  => round($totalExpenses / 100, 2),
-                'dep_building_euros'  => round($depDetails['building'] / 100, 2),
-                'dep_works_euros'     => round($depDetails['works'] / 100, 2),
-                'dep_furniture_euros' => round($depDetails['furniture'] / 100, 2),
-                'dep_total_euros'     => round($totalDepreciation / 100, 2),
-                'capped_euros'    => round($capped / 100, 2),
-                'deferred_euros'  => round($cumulativeDeferred / 100, 2),
-                'fiscal_result_euros' => round($fiscalResult / 100, 2),
-                'micro_bic_50_euros'  => round($microBic50 / 100, 2),
-                'micro_bic_30_euros'  => round($microBic30 / 100, 2),
-                'micro_bic_50_available' => $microBic50Available,
-                'micro_bic_30_available' => $microBic30Available,
-                'recommended'     => ($microBic50Available && $fiscalResult >= $microBic50) ? 'micro_bic' : 'real',
-            ];
-        }
+        // Même calcul que l'écran Projection (`ProjectionService`) : une année saisie est celle
+        // de la liasse, une année `estimated` s'appuie sur la moyenne des années saisies.
+        $eur = fn (int $cents) => round($cents / 100, 2);
+        $rows = array_map(fn (array $row) => [
+            'year'            => $row['year'],
+            'estimated'       => $row['estimated'],
+            'income_euros'    => $eur($row['income']),
+            'expenses_euros'  => $eur($row['expenses']),
+            'dep_building_euros'  => $eur($row['dep_building']),
+            'dep_works_euros'     => $eur($row['dep_works']),
+            'dep_furniture_euros' => $eur($row['dep_furniture']),
+            'dep_acquisition_fees_euros' => $eur($row['dep_acquisition_fees']),
+            'dep_total_euros'     => $eur($row['dep_total']),
+            'capped_euros'    => $eur($row['capped']),
+            'deferred_euros'  => $eur($row['deferred']),
+            'fiscal_result_euros' => $eur($row['fiscal_result']),
+            'micro_bic_50_euros'  => $eur($row['micro_bic_50']),
+            'micro_bic_30_euros'  => $eur($row['micro_bic_30']),
+            'micro_bic_50_available' => $row['micro_bic_50_available'],
+            'micro_bic_30_available' => $row['micro_bic_30_available'],
+            'recommended'     => $row['recommended'],
+        ], $this->projectionService->rows($request->user(), $startYear, $years, $incomeGrowth, $expenseGrowth));
 
         return Response::json([
             'empty'         => false,

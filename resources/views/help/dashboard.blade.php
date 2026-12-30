@@ -4,10 +4,10 @@
 
     <h3>Les indicateurs</h3>
     <ul>
-        <li data-icon="&#x1F4B0;"><strong>Recettes</strong> &mdash; Total des loyers encaissés sur l'année</li>
-        <li data-icon="&#x1F4C4;"><strong>Charges</strong> &mdash; Total des dépenses déductibles enregistrées</li>
-        <li data-icon="&#x1F3E0;"><strong>Amortissements</strong> &mdash; Dotation annuelle calculée automatiquement</li>
-        <li data-icon="&#x1F4CA;"><strong>Résultat fiscal</strong> &mdash; Recettes - charges - amortissements (plafonné)</li>
+        <li data-icon="&#x1F4B0;"><strong>Recettes</strong> &mdash; Total des recettes de l'année, avant déduction des commissions de plateforme</li>
+        <li data-icon="&#x1F4C4;"><strong>Charges</strong> &mdash; Dépenses déductibles après quote-part, commissions de plateforme comprises, avec les intérêts, l'assurance et les frais de vos emprunts</li>
+        <li data-icon="&#x1F3E0;"><strong>Amortissements</strong> &mdash; Dotation de l'année, calculée automatiquement. Si une partie est reportée, ou si un report des années précédentes est repris, le montant réellement déduit est indiqué dessous</li>
+        <li data-icon="&#x1F4CA;"><strong>Résultat fiscal</strong> &mdash; Recettes - charges - amortissements déduits. C'est le résultat de votre liasse, au centime près&nbsp;: le tableau de bord, le simulateur, la projection et l'assistant de clôture lisent tous le même calcul. Un montant négatif est un déficit</li>
     </ul>
 
     <h3>Premiers pas</h3>

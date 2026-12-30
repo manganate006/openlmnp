@@ -53,7 +53,7 @@ function microBicComparisonHtml(\App\Filament\Pages\FiscalYearWizard $page): str
 it('affiche en rouge un micro-BIC plus cher que le réel, jamais en vert', function () {
     // Gros bien, peu de revenus : la dotation aux amortissements écrase le
     // résultat réel très en dessous des deux bases micro-BIC.
-    $html = microBicComparisonHtml(fabriquerComparaisonWizard(80_000_000, 5_000_000));
+    $html = microBicComparisonHtml(fabriquerComparaisonWizard(80_000_000, 3_000_000, 2025));
 
     expect($html)->toContain('wz-red')
         ->not->toContain('wz-green');
@@ -66,4 +66,11 @@ it('affiche en vert un micro-BIC réellement moins cher que le réel', function 
 
     expect($html)->toContain('wz-green')
         ->not->toContain('wz-red');
+});
+
+it('retire l abattement de 71 % d un meublé classé avant 2025, au lieu de le prendre pour la part imposable', function () {
+    // 50 000 € de loyers 2024 : base de 14 500 €, et non 35 500 €.
+    expect(microBicComparisonHtml(fabriquerComparaisonWizard(30_000_000, 5_000_000, 2024)))
+        ->toContain('14&nbsp;500,00')
+        ->not->toContain('35&nbsp;500,00');
 });

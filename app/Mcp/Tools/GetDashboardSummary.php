@@ -7,6 +7,9 @@ use App\Models\FiscalYear;
 use App\Models\Income;
 use App\Models\Loan;
 use App\Models\Property;
+use App\Models\User;
+use App\Services\FiscalYearService;
+use App\Services\TaxReturnService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -14,7 +17,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Retourne un tableau de bord agrégé pour l\'utilisateur : nombre de biens et emprunts, recettes et charges totales pour l\'année demandée (défaut : année en cours), résultat fiscal si l\'exercice existe, et répartition des recettes par plateforme et des charges par catégorie.')]
+#[Description('Retourne un tableau de bord agrégé pour l\'utilisateur : nombre de biens et emprunts, recettes et charges totales pour l\'année demandée (défaut : année en cours), résultat fiscal de la liasse (bloc result, à utiliser pour toute question sur le résultat ou les charges déductibles : les totaux de incomes et expenses sont ceux des saisies, avant quote-part et sans l\'emprunt), exercice enregistré s\'il existe, et répartition des recettes par plateforme et des charges par catégorie.')]
 #[IsReadOnly]
 class GetDashboardSummary extends Tool
 {
@@ -76,6 +79,8 @@ class GetDashboardSummary extends Tool
         $fiscalYearData = null;
 
         if ($fiscalYear !== null) {
+            // Un brouillon est rendu aux totaux du jour, comme la liasse.
+            $fiscalYear     = app(FiscalYearService::class)->withCurrentTotals($fiscalYear);
             $statusLabels   = FiscalYear::statusLabels();
             $fiscalYearData = [
                 'id'                        => $fiscalYear->id,
@@ -127,9 +132,28 @@ class GetDashboardSummary extends Tool
                 'total_ht_eur'  => bcdiv((string) $totalExpensesHt, '100', 2),
                 'by_category'   => $expenseByCategory,
             ],
+            // Résultat de la liasse, que l'exercice soit enregistré ou non : recettes brutes,
+            // charges après quote-part, commissions, intérêts, assurance et frais d'emprunt compris.
+            'result'                 => $this->result($request->user(), $year),
             'fiscal_year'            => $fiscalYearData,
             'properties_summary'     => $propertySummary,
         ]);
+    }
+
+    /** @return array<string, string> */
+    private function result(User $user, int $year): array
+    {
+        $summary = app(TaxReturnService::class)->resultSummary($user, $year);
+        $eur = fn (int $cents) => bcdiv((string) $cents, '100', 2);
+
+        return [
+            'gross_income_eur'          => $eur($summary['gross_income']),
+            'deductible_expenses_eur'   => $eur($summary['expenses']),
+            'depreciation_eur'          => $eur($summary['depreciation']),
+            'deducted_depreciation_eur' => $eur($summary['deducted_depreciation']),
+            'deferred_depreciation_eur' => $eur($summary['deferred_depreciation']),
+            'fiscal_result_eur'         => $eur($summary['fiscal_result']),
+        ];
     }
 
     public function schema(JsonSchema $schema): array

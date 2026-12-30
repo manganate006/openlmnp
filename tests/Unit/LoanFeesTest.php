@@ -278,7 +278,11 @@ it('includes interest, insurance and fees in the projected loan charges of a fut
     $interest = $loan->getInterestsForYear($year);
     $insurance = $loan->getInsuranceForYear($year);
     $fees = (int) $this->loanService->feesForYear($loan, $year)['deducted'];
-    $expected = (int) $loan->prorate((string) ($interest + $insurance + $fees), $property->quota_share);
+    // Chaque terme tronqué séparément, comme FiscalYearService.
+    $expected = array_sum(array_map(
+        fn ($amount) => (int) $loan->prorate((string) $amount, $property->quota_share),
+        [$interest, $insurance, $fees],
+    ));
 
     expect($expected)->toBeGreaterThan(0)
         ->and($this->loanService->projectedLoanChargesForYear($property, $year))->toBe($expected);

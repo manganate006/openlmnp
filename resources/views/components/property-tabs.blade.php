@@ -1,5 +1,7 @@
 @props(['propertyId', 'active' => 'general'])
 
+{{-- Sans bien, aucun onglet : les liens seraient de la forme « /properties//edit ». --}}
+@if(filled($propertyId))
 @php
     $tabs = [
         ['key' => 'general',    'label' => 'Général',     'icon' => 'heroicon-o-home-modern',         'url' => "/properties/{$propertyId}/edit"],
@@ -27,3 +29,4 @@
         </a>
     @endforeach
 </nav>
+@endif

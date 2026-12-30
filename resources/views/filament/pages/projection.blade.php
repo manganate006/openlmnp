@@ -54,6 +54,7 @@
                 <p style="font-size:18px;color:var(--olmnp-fg-muted);">Ajoutez un bien pour voir la projection.</p>
             </div>
         @else
+            @php $hasAcquisitionFees = collect($data['rows'])->contains(fn ($row) => $row['dep_acquisition_fees'] > 0); @endphp
             <div class="proj-card">
                 <div style="overflow-x: auto;">
                     <table class="proj-table">
@@ -62,7 +63,7 @@
                                 <th rowspan="2">Année</th>
                                 <th rowspan="2">Recettes</th>
                                 <th rowspan="2">Charges</th>
-                                <th colspan="4">Amortissements</th>
+                                <th colspan="{{ $hasAcquisitionFees ? 5 : 4 }}">Amortissements</th>
                                 <th rowspan="2">Différés</th>
                                 <th rowspan="2">Résultat réel</th>
                                 <th rowspan="2">Micro-BIC 50%</th>
@@ -72,18 +73,24 @@
                                 <th>Immeuble</th>
                                 <th>Travaux</th>
                                 <th>Mobilier</th>
+                                @if($hasAcquisitionFees)
+                                    <th>Frais d'acquisition</th>
+                                @endif
                                 <th>Déduits</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($data['rows'] as $row)
                                 <tr class="{{ $row['recommended'] === 'real' ? 'real-better' : 'micro-better' }}">
-                                    <td>{{ $row['year'] }}</td>
+                                    <td>{{ $row['year'] }}{{ $row['estimated'] ? ' *' : '' }}</td>
                                     <td>{{ number_format($row['income'] / 100, 0, ',', ' ') }}</td>
                                     <td>{{ number_format($row['expenses'] / 100, 0, ',', ' ') }}</td>
                                     <td>{{ number_format($row['dep_building'] / 100, 0, ',', ' ') }}</td>
                                     <td>{{ $row['dep_works'] > 0 ? number_format($row['dep_works'] / 100, 0, ',', ' ') : '—' }}</td>
                                     <td>{{ $row['dep_furniture'] > 0 ? number_format($row['dep_furniture'] / 100, 0, ',', ' ') : '—' }}</td>
+                                    @if($hasAcquisitionFees)
+                                        <td>{{ $row['dep_acquisition_fees'] > 0 ? number_format($row['dep_acquisition_fees'] / 100, 0, ',', ' ') : '—' }}</td>
+                                    @endif
                                     <td>{{ number_format($row['capped'] / 100, 0, ',', ' ') }}</td>
                                     <td>{{ $row['deferred'] > 0 ? number_format($row['deferred'] / 100, 0, ',', ' ') : '—' }}</td>
                                     <td class="result-cell" style="color: {{ $row['recommended'] === 'real' ? 'var(--olmnp-success-accent)' : 'var(--olmnp-warning-accent)' }}">
@@ -137,9 +144,12 @@
             <div class="proj-card" style="margin-top:16px;">
                 <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;">Lecture du tableau</h3>
                 <ul style="font-size:13px;color:var(--olmnp-fg-muted);list-style:disc;padding-left:20px;line-height:1.8;">
+                    <li><strong>Années sans astérisque</strong> : le résultat de l'exercice, le même que celui de la liasse, d'après vos saisies</li>
+                    <li><strong>Années avec un astérisque</strong> : recettes et charges estimées d'après la moyenne de vos années saisies</li>
+                    <li><strong>Charges</strong> : commissions de plateforme, intérêts, assurance et frais d'emprunt compris</li>
                     <li><strong>Amortissements déduits</strong> : montant effectivement déduit après plafonnement (ne peut pas créer de déficit)</li>
                     <li><strong>Différés</strong> : amortissements non déduits cette année, reportables indéfiniment</li>
-                    <li><strong>Résultat réel</strong> : base imposable ajoutée au foyer fiscal</li>
+                    <li><strong>Résultat réel</strong> : base imposable ajoutée au foyer fiscal ; un montant négatif est un déficit</li>
                     <li><strong>Micro-BIC 50%</strong> : résultat si vous étiez en micro-BIC meublé classé</li>
                     <li>Quand le <strong>résultat réel dépasse le micro-BIC</strong>, envisagez de repasser en micro-BIC</li>
                 </ul>
@@ -224,16 +234,22 @@
                                             {{ number_format((float) ($prop['quota_share'] ?? 0) * 100, 2, ',', ' ') }}%
                                         </td>
                                     </tr>
+                                    <tr>
+                                        <td style="padding:4px 12px;">Commissions de plateforme (moyenne/an)</td>
+                                        <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['platform_fees'] / 100, 0, ',', ' ') }} &euro;</td>
+                                        <td style="padding:4px 12px;color:var(--olmnp-fg-muted);font-size:13px;">sans quote-part</td>
+                                    </tr>
                                 </tbody>
                                 <tfoot>
                                     <tr style="border-top:2px solid var(--olmnp-border);font-weight:600;">
-                                        <td style="padding:4px 12px;">Total projet&eacute;</td>
+                                        <td style="padding:4px 12px;">Total projet&eacute;, hors emprunt</td>
                                         <td style="padding:4px 12px;text-align:right;">{{ number_format($a['expenses']['total'] / 100, 0, ',', ' ') }} &euro;/an</td>
                                         <td></td>
                                     </tr>
                                 </tfoot>
                             </table>
                         </div>
+                        <p>Les intérêts, l'assurance et les frais d'emprunt s'ajoutent année par année, d'après l'échéancier de vos prêts. La croissance des charges ne s'y applique pas.</p>
                     </div>
                 </details>
             </div>

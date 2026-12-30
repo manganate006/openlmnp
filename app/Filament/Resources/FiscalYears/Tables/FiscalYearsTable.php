@@ -142,27 +142,32 @@ class FiscalYearsTable
                     ->tooltip(fn (FiscalYear $record) => self::getOpeningTooltip($record))
                     ->placeholder('—'),
                 TextColumn::make('total_income')
+                    ->state(fn (FiscalYear $record) => self::current($record)->total_income)
                     ->visibleFrom('md')
                     ->label('Recettes')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('total_expenses')
+                    ->state(fn (FiscalYear $record) => self::current($record)->total_expenses)
                     ->visibleFrom('md')
                     ->label('Charges')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('capped_depreciation')
+                    ->state(fn (FiscalYear $record) => self::current($record)->capped_depreciation)
                     ->visibleFrom('lg')
                     ->label('Amort. déduits')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->sortable(),
                 TextColumn::make('previous_deferred')
+                    ->state(fn (FiscalYear $record) => self::current($record)->previous_deferred)
                     ->visibleFrom('lg')
                     ->label('Report N−1')
                     ->formatStateUsing(fn ($state) => $state > 0 ? '← ' . number_format($state / 100, 0, ',', ' ') . ' €' : '—')
                     ->color('gray')
                     ->sortable(),
                 TextColumn::make('deferred_depreciation')
+                    ->state(fn (FiscalYear $record) => self::current($record)->deferred_depreciation)
                     ->visibleFrom('lg')
                     ->label('Différé → N+1')
                     ->formatStateUsing(fn ($state) => $state > 0 ? number_format($state / 100, 0, ',', ' ') . ' € →' : '—')
@@ -170,6 +175,7 @@ class FiscalYearsTable
                     ->tooltip(fn (FiscalYear $record) => self::getChainTooltip($record))
                     ->sortable(),
                 TextColumn::make('fiscal_result')
+                    ->state(fn (FiscalYear $record) => self::current($record)->fiscal_result)
                     ->label('Résultat fiscal')
                     ->formatStateUsing(fn ($state) => number_format($state / 100, 0, ',', ' ') . ' €')
                     ->color(fn ($state) => $state > 0 ? 'warning' : 'success')
@@ -281,5 +287,18 @@ class FiscalYearsTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Totaux du jour d'un exercice, ceux de la liasse : les colonnes d'un brouillon gardent le
+     * dernier calcul, et rien ne les rafraîchit quand une écriture change. Un seul calcul par
+     * ligne affichée ; rien n'est écrit.
+     */
+    private static function current(FiscalYear $record): FiscalYear
+    {
+        static $cache = null;
+        $cache ??= new \WeakMap;
+
+        return $cache[$record] ??= app(FiscalYearService::class)->withCurrentTotals($record);
     }
 }

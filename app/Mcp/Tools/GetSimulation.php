@@ -2,13 +2,13 @@
 
 namespace App\Mcp\Tools;
 
-use App\Models\Expense;
 use App\Models\Property;
 use App\Models\RentMapIndicator;
 use App\Services\DepreciationService;
 use App\Services\FiscalYearService;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
+use App\Services\TaxReturnService;
 use App\Support\SocialContributions;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +27,7 @@ class GetSimulation extends Tool
     public function __construct(
         private FiscalYearService $fiscalYearService,
         private DepreciationService $depreciationService,
+        private TaxReturnService $taxReturnService,
     ) {}
 
     public function handle(Request $request): Response
@@ -61,19 +62,13 @@ class GetSimulation extends Tool
             ];
         }
 
-        $totalExpensesDedicated = 0;
-        $totalExpensesShared    = 0;
-        foreach ($properties as $property) {
-            $totalExpensesDedicated += $property->expenses()
-                ->whereYear('expense_date', $year)
-                ->where('is_dedicated', true)
-                ->sum(Expense::usageAdjustedSql('amount'));
-            $shared = $property->expenses()
-                ->whereYear('expense_date', $year)
-                ->where('is_dedicated', false)
-                ->sum(Expense::usageAdjustedSql('amount'));
-            $totalExpensesShared += (int) bcmul((string) $shared, $property->quota_share, 0);
-        }
+        // Charges lues dans la liasse, jamais additionnées ici : HT pour un bien assujetti,
+        // commissions, intérêts, assurance et frais d'emprunt compris dans le total.
+        $summary = $this->taxReturnService->resultSummary($user, $year);
+        $breakdownRows = collect($summary['breakdown']['properties']);
+        $totalExpensesDedicated = $breakdownRows->sum(fn (array $row) => $row['expense_totals']['dedicated_242'] + $row['expense_totals']['dedicated_244']);
+        $totalExpensesShared = $breakdownRows->sum(fn (array $row) => $row['expense_totals']['shared_retained']);
+        $loanCharges = $breakdownRows->sum(fn (array $row) => $row['loans_retained']);
 
         $advantage = (int) $comparison['advantage'];
 
@@ -127,6 +122,10 @@ class GetSimulation extends Tool
             'micro_bic_unavailable_reason' => $comparison['unavailable_reason'],
             'expenses_dedicated_euros' => round($totalExpensesDedicated / 100, 2),
             'expenses_shared_euros'    => round($totalExpensesShared / 100, 2),
+            'platform_fees_euros'      => round($summary['platform_fees'] / 100, 2),
+            'loan_charges_euros'       => round($loanCharges / 100, 2),
+            'expenses_total_euros'     => round($summary['expenses'] / 100, 2),
+            'deducted_depreciation_euros' => round($summary['deducted_depreciation'] / 100, 2),
             'depreciation_by_property' => $depreciationDetails,
             'rent_benchmarks' => $rentBenchmarks,
             'rent_map_vintage' => $rentMapVintage,

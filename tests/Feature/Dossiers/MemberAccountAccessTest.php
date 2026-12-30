@@ -330,7 +330,6 @@ it('compte membre sans dossier ouvrable : le tableau de bord ne montre que l\'ex
     expect($visibles)->toContain(\App\Filament\Widgets\MemberAccountNotice::class)
         ->and($visibles)->not->toContain(\App\Filament\Widgets\FiscalOverview::class)
         ->and($visibles)->not->toContain(\App\Filament\Widgets\ExpenseCompletionGrid::class)
-        ->and($visibles)->not->toContain(\App\Filament\Widgets\PropertyTabsWidget::class)
         ->and($visibles)->not->toContain(\App\Filament\Widgets\BadgesWidget::class)
         ->and($visibles)->not->toContain(\App\Filament\Widgets\AlertBanner::class);
 

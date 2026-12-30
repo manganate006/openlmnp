@@ -9,8 +9,15 @@
         <li data-icon="&#x1F4B0;"><strong>Économie cumulée</strong> &mdash; Le gain total réalisé grâce au régime réel</li>
     </ul>
 
+    <h3>Années saisies et années estimées</h3>
+    <ul>
+        <li data-icon="&#x2705;"><strong>Sans astérisque</strong>&nbsp;: Le résultat de l'exercice d'après vos saisies, le même que celui de la liasse. L'année en cours en fait toujours partie&nbsp;: tant que vos saisies ne sont pas complètes, son résultat ne l'est pas non plus</li>
+        <li data-icon="&#x1F52E;"><strong>Avec un astérisque</strong>&nbsp;: Une année à venir sans saisie&nbsp;: recettes, charges et commissions sont la moyenne de vos années saisies</li>
+    </ul>
+    <p>Les charges comprennent les commissions de plateforme, les intérêts, l'assurance et les frais d'emprunt. Un résultat négatif est un déficit.</p>
+
     <h3>Hypothèses</h3>
-    <p>La projection suppose que vos recettes et charges restent stables par défaut. Utilisez les <strong>taux de croissance</strong> pour simuler une hausse annuelle des loyers ou des charges (ex : +2%/an pour les revenus, +1%/an pour les charges).</p>
+    <p>La projection suppose que vos recettes et charges estimées restent stables par défaut. Utilisez les <strong>taux de croissance</strong> pour simuler une hausse annuelle des loyers ou des charges (ex : +2%/an pour les revenus, +1%/an pour les charges). La croissance ne s'applique qu'aux années estimées, et jamais à l'emprunt, qui suit l'échéancier de vos prêts.</p>
 
     <div class="ctx-tip">
         <strong>Astuce :</strong> Pensez à re-consulter cette projection après chaque changement significatif (nouvel emprunt, travaux, nouveau bien).

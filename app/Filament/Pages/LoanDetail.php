@@ -92,7 +92,11 @@ class LoanDetail extends Page
         foreach ($payments->groupBy(fn ($p) => $p->payment_date->format('Y')) as $year => $yearPayments) {
             $yearInterest = $yearPayments->sum('interest_amount');
             $yearInsurance = $yearPayments->sum('insurance_amount');
-            $deductible = (int) $loan->prorate((string) ($yearInterest + $yearInsurance), $quotaShare);
+            // Part retenue par l'exercice : bornée à la mise en location d'un bien occupé avant
+            // à titre privé (#27), chaque terme tronqué à part, comme FiscalYearService.
+            $charges = app(LoanService::class)->financialChargesForYear($loan, (int) $year);
+            $deductible = (int) $loan->prorate((string) $charges['interest'], $quotaShare)
+                + (int) $loan->prorate((string) $charges['insurance'], $quotaShare);
             $interestByYear[$year] = [
                 'interest' => $yearInterest,
                 'insurance' => $yearInsurance,

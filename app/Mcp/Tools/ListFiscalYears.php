@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Models\FiscalYear;
+use App\Services\FiscalYearService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -19,7 +20,10 @@ class ListFiscalYears extends Tool
     public function handle(Request $request): Response
     {
         // BelongsToUserScope filtre automatiquement par user_id
-        $fiscalYears = FiscalYear::orderBy('year', 'desc')->get();
+        // Un brouillon est rendu aux totaux du jour (ceux de la liasse), pas à ceux du dernier calcul.
+        $service = app(FiscalYearService::class);
+        $fiscalYears = FiscalYear::orderBy('year', 'desc')->get()
+            ->map(fn (FiscalYear $fy) => $service->withCurrentTotals($fy));
 
         $statusLabels = FiscalYear::statusLabels();
 

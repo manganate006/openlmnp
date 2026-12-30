@@ -3,6 +3,8 @@
     <p>Cet assistant vous aide à créer un nouvel exercice fiscal et vérifie la cohérence de vos données avant le calcul.</p>
     <p>L'année proposée à l'ouverture est le premier exercice manquant de votre chaîne. Si vous avez repris un dossier tenu par un cabinet, c'est le premier exercice non clôturé qui suit votre dernière liasse : les années qu'elle couvre ne sont jamais proposées.</p>
 
+    <p>Les recettes, les charges, les amortissements et le résultat affichés sont ceux de la liasse&nbsp;: les charges comprennent les intérêts, l'assurance et les frais d'emprunt. Un résultat négatif est un déficit.</p>
+
     <h3>Vérifications automatiques</h3>
     <ul>
         <li data-icon="&#x2705;"><strong>Recettes complètes</strong> &mdash; Toutes les recettes de l'année sont-elles saisies ?</li>
