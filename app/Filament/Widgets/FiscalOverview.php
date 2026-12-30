@@ -34,7 +34,7 @@ class FiscalOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $year = (int) date('Y');
+        $year = now()->year;
         $properties = Property::all();
 
         // Guide de démarrage si aucun bien
