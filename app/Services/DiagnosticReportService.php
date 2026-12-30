@@ -112,7 +112,9 @@ class DiagnosticReportService
             'deficits' => array_diff_key($breakdown['deficits'], ['detail' => true]),
         ];
 
-        $report['checks'] = $this->taxReturnService->checks($form2033A, $form2033B, $form2033C, $properties, year: $year);
+        // ⚠️ Sans l'année : le contrôle des frais d'acquisition non saisis nomme les biens, et ce
+        // rapport se colle sur un ticket public.
+        $report['checks'] = $this->taxReturnService->checks($form2033A, $form2033B, $form2033C, $properties);
 
         // Les trois écarts qui expliquent presque tous les tickets reçus sur la liasse.
         $allocated = $properties->sum(fn (Property $p) => (int) $p->components->sum('base_amount'));

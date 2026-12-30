@@ -81,6 +81,21 @@ it('never leaks a single identifying field', function () {
     }
 });
 
+it('ne nomme pas le bien dont les frais passés en charges ne sont pas saisis', function () {
+    // Ce contrôle nomme les biens sur l'écran Télédéclaration : il ne doit pas passer ici.
+    $property = diagnosticProperty($this->user, [
+        'acquisition_date' => '2025-02-01',
+        'rental_start_date' => '2025-03-01',
+        'acquisition_fees_treatment' => Property::ACQUISITION_FEES_EXPENSED,
+    ]);
+    app(DepreciationService::class)->generateDefaultComponents($property);
+
+    $report = $this->service->build($this->user, 2025);
+
+    expect($this->service->toText($report))->not->toContain('Studio de Camille')
+        ->and(json_encode($report, JSON_UNESCAPED_UNICODE))->not->toContain('Studio de Camille');
+});
+
 it('describes the way to the fiscal result without naming a single charge', function () {
     // Le passage au résultat entre dans le rapport (issue #13), mais en agrégats : le libellé
     // d'une charge porte souvent un nom, et celui d'un prêt le nom d'une agence locale.
