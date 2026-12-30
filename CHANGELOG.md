@@ -42,6 +42,13 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   « Revenus bruts » de quelques centimes. Une recette corrigée par la réparation n'était alors
   pas reconnue, et réimporter le même fichier l'ajoutait une seconde fois. Elle est maintenant
   reconnue comme déjà importée.
+- **Frais d'acquisition « passés en charges » jamais déduits.** Ce réglage écarte les frais des
+  amortissements mais ne crée pas la charge : sans saisie de votre part, ils n'étaient déduits
+  nulle part, et rien ne le disait. L'année de l'achat, un contrôle orange les signale maintenant
+  dans la liasse et sur l'écran Télédéclaration, et la fiche du bien le précise.
+- **Télédéclaration** : l'encart « Le tableau 2033-D a changé de règle » s'affichait dès la
+  première liasse téléchargée. Il ne s'adresse plus qu'aux exercices antérieurs à 2026 qui portent
+  un amortissement différé, les seuls que l'ancien calcul pouvait fausser.
 - **Base au micro-BIC** : sur le tableau de bord, un meublé de tourisme non classé affichait
   30 % de ses recettes au lieu de 70 %. Pour les années 2024 et antérieures, l'assistant de
   clôture et la projection affichaient 71 % des recettes d'un meublé classé au lieu de 29 %.

@@ -47,6 +47,7 @@
         <li data-icon="&#x2696;&#xFE0F;"><strong>310 + 318 − 350 = résultat fiscal</strong> &mdash; Le compte de résultat, recalculé depuis vos saisies, doit retomber sur le résultat de l'exercice. Un écart veut dire qu'une recette ou une charge a changé depuis le dernier calcul : sur un exercice clôturé, c'est une saisie faite après la clôture.</li>
     </ul>
     <p>Un contrôle <strong>orange</strong> n'est pas une erreur : il signale qu'une part de votre base amortissable n'est rattachée à aucun composant. C'est autorisé &mdash; mais cette part <strong>ne s'amortira pas</strong>. Si ce n'est pas voulu, complétez la ventilation dans l'éditeur d'amortissements.</p>
+    <p>Si vous avez choisi de <strong>passer en charges</strong> vos frais d'acquisition, l'outil ne crée pas la charge à votre place. L'année de l'achat, un contrôle <strong>orange</strong> nomme les biens dont les charges saisies n'atteignent pas le montant de ces frais : ajoutez la charge à la date de l'achat pour qu'elle soit déduite.</p>
     <p>Un contrôle <strong>rouge</strong> demande une correction avant de déclarer. Sur les immobilisations, vos composants dépassent la base amortissable, en général parce que la valeur du bien ou la part du terrain ont été modifiées après la ventilation. Sur le résultat, recalculez l'exercice &mdash; ou, s'il est clôturé, retrouvez la saisie faite après coup.</p>
 
     <h3>Bilan 2033-A : cases 110 et 112, et le total net</h3>

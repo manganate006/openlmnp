@@ -453,7 +453,8 @@ class PropertyForm
                         Property::ACQUISITION_FEES_CAPITALIZED => 'Les frais rejoignent le prix du bien : ils se répartissent terrain / bâti comme lui, '
                             . 'donc la part terrain ne s\'amortit pas, et le reste suit la durée de chaque composant. '
                             . 'Votre base amortissable augmente.',
-                        Property::ACQUISITION_FEES_EXPENSED => 'Votre comptable les a déduits en une fois l\'année de l\'achat. OpenLMNP ne les amortira donc plus.',
+                        Property::ACQUISITION_FEES_EXPENSED => 'Votre comptable les a déduits en une fois l\'année de l\'achat. OpenLMNP ne les amortira donc plus. '
+                            . 'Il ne crée pas la charge : l\'année de l\'achat, saisissez-la dans vos charges, à la date de l\'achat.',
                         Property::ACQUISITION_FEES_EXCLUDED => 'Ils n\'entrent ni dans les charges ni dans les immobilisations : rien n\'en sera repris.',
                         default => 'Les frais forment une immobilisation à part, amortie sur sa propre durée. Ils apparaissent '
                             . 'avec les constructions au bilan (case 028), et votre base amortissable ne bouge pas.',

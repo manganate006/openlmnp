@@ -91,7 +91,8 @@
             pas, et le reste suit la durée de chaque composant. <strong>Votre base amortissable
             augmente.</strong></li>
             <li data-icon="&#x1F4B8;"><strong>Passés en charges</strong> &mdash; déduits en une fois
-            l'année de l'achat. Ils ne figurent alors dans aucune immobilisation.</li>
+            l'année de l'achat. Ils ne figurent alors dans aucune immobilisation. OpenLMNP ne crée pas
+            cette charge : saisissez-la dans vos charges, à la date de l'achat.</li>
             <li data-icon="&#x274C;"><strong>Non repris</strong> &mdash; ni charge ni immobilisation.</li>
         </ul>
         <p>Une <strong>valeur vénale</strong> renseignée prime sur tout cela : c'est la valeur d'entrée

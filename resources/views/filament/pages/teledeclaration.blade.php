@@ -140,8 +140,8 @@
                         différé se reporte sans limite de durée, le déficit s'impute sur les dix années suivantes.
                     </p>
                     <p style="font-size:14px;color:var(--olmnp-warning-fg);">
-                        Les liasses que vous avez déjà téléchargées ou transmises portent l'ancienne valeur : elles affichent
-                        des déficits que vous n'aviez pas. Depuis la 2.0, ce cadre est laissé vide, comme le prévoit la
+                        Une liasse téléchargée ou transmise avec la version 1.3.2 ou une version antérieure porte
+                        l'ancienne valeur : elle affiche des déficits que vous n'aviez pas. Depuis la 2.0, ce cadre est laissé vide, comme le prévoit la
                         notice pour une location meublée non professionnelle. Si une
                         déclaration déjà déposée est concernée, votre suivi de déficits peut être reconstitué
                         (<code>php artisan openlmnp:repair-deficits</code>), puis la liasse régénérée.

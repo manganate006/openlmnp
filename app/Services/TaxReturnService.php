@@ -151,7 +151,7 @@ class TaxReturnService
         // Contrôles sur les CENTIMES (un écart d'un centime y reste visible), formulaires
         // imprimés à l'EURO : voir `wholeEuros()`. Les contrôles citent les montants imprimés.
         $printed = $this->wholeEuros($data);
-        $data['checks'] = $this->checks($data['form2033A'], $data['form2033B'], $data['form2033C'], $properties, $data['form2031bis'], $printed);
+        $data['checks'] = $this->checks($data['form2033A'], $data['form2033B'], $data['form2033C'], $properties, $data['form2031bis'], $printed, (int) $fiscalYear->year);
 
         return array_merge($data, $printed);
     }
@@ -495,7 +495,7 @@ class TaxReturnService
      * @param  \Illuminate\Support\Collection<int, Property>|array<int, Property>  $properties
      * @return list<array{id: string, status: string, message: string, delta: int}>
      */
-    public function checks(array $form2033A, array $form2033B, array $form2033C, $properties, ?array $form2031bis = null, ?array $printed = null): array
+    public function checks(array $form2033A, array $form2033B, array $form2033C, $properties, ?array $form2031bis = null, ?array $printed = null, ?int $year = null): array
     {
         $checks = [
             $this->checkDotation($form2033B, $form2033C, $printed['form2033C']['total_dotation'] ?? null),
@@ -509,7 +509,55 @@ class TaxReturnService
             $checks[] = $this->checkIndivision($form2031bis, $printed['form2031bis']['result'] ?? null);
         }
 
+        if ($year !== null && ($missing = self::checkUnrecordedFees($properties, $year)) !== null) {
+            $checks[] = $missing;
+        }
+
         return $checks;
+    }
+
+    /**
+     * Frais d'acquisition « passés en charges » l'année de l'achat, sans charge saisie : le
+     * réglage les écarte des amortissements mais ne crée aucune écriture, ils ne seraient donc
+     * déduits nulle part. Avertissement : l'outil n'écrit rien à la place du loueur.
+     *
+     * Certitude seulement : les charges du bien dans l'année, toutes catégories, n'atteignent
+     * pas le montant des frais. Des frais saisis en partie, couverts par d'autres charges,
+     * passent sans message. Rien avec une valeur vénale : des frais payés à titre privé avant
+     * l'activité n'en sont pas une charge.
+     *
+     * @param  iterable<Property>  $properties
+     * @return array{id: string, status: string, message: string, delta: int}|null
+     */
+    private static function checkUnrecordedFees(iterable $properties, int $year): ?array
+    {
+        $names = [];
+
+        foreach ($properties as $property) {
+            $fees = (int) $property->acquisitionFeesTotal();
+            if ($property->acquisitionFeesTreatment() !== Property::ACQUISITION_FEES_EXPENSED
+                || $property->market_value !== null || $fees <= 0
+                || (int) $property->acquisition_date?->format('Y') !== $year) {
+                continue;
+            }
+
+            if ((int) $property->expenses()->whereYear('expense_date', $year)->sum('amount') < $fees) {
+                $names[] = '« ' . $property->name . ' » (' . self::euros($fees) . ')';
+            }
+        }
+
+        if ($names === []) {
+            return null;
+        }
+
+        return [
+            'id' => 'frais_en_charges',
+            'status' => self::CHECK_WARNING,
+            'delta' => 0,
+            'message' => 'Frais d\'acquisition passés en charges, mais absents de vos charges ' . $year . ' : '
+                . implode(', ', $names) . '. OpenLMNP ne crée pas cette charge : tant qu\'elle n\'est pas '
+                . 'saisie, à la date de l\'achat, ces frais ne sont pas déduits.',
+        ];
     }
 
     /**

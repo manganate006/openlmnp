@@ -122,7 +122,16 @@ class Teledeclaration extends Page
         // inutilisables pour ce test-ci, mais pour une autre raison — elles sont nulles partout
         // où l'utilisateur n'a rien saisi, donc elles sélectionnent « les dépôts notés », pas
         // « les liasses imprimées ».
-        return FiscalYear::query()->whereNotNull('tax_return_generated_at')->exists();
+        //
+        // Une liasse produite depuis est juste, et l'ancien calcul recopiait l'amortissement
+        // différé : sans différé, il n'a jamais pu inventer de déficit. L'exercice 2026 se
+        // clôture après la correction (1.4.0, 2026-09-04). Sans ces deux conditions, tout
+        // loueur qui télécharge sa première liasse lisait qu'elle portait de faux déficits.
+        return FiscalYear::query()
+            ->whereNotNull('tax_return_generated_at')
+            ->where('year', '<', 2026)
+            ->where(fn ($query) => $query->where('deferred_depreciation', '>', 0)->orWhere('previous_deferred', '>', 0))
+            ->exists();
     }
 
     #[Computed]
@@ -154,7 +163,7 @@ class Teledeclaration extends Page
         // Contrôles jugés sur les centimes, AVANT l'arrondi (un écart d'un centime y reste
         // visible), mais qui citent les montants IMPRIMÉS : sinon 254 = 11 352 € dans la
         // 2033-B et 11 353 € dans le contrôle juste en dessous (OP 2815).
-        $checks = $tax->checks($form2033A, $form2033B, $form2033C, $properties, $form2031bis, $printed);
+        $checks = $tax->checks($form2033A, $form2033B, $form2033C, $properties, $form2031bis, $printed, $this->year);
 
         [
             'form2031' => $form2031, 'form2033A' => $form2033A, 'form2033B' => $form2033B,
