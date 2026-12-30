@@ -8,8 +8,8 @@ use Illuminate\Console\Command;
 
 class BackdateBadges extends Command
 {
-    protected $signature = 'badges:backdate {--user= : ID utilisateur specifique}';
-    protected $description = 'Attribue retroactivement les badges merités aux utilisateurs existants';
+    protected $signature = 'badges:backdate {--user= : ID utilisateur spécifique}';
+    protected $description = 'Attribue rétroactivement les badges mérités aux utilisateurs existants';
 
     public function handle(): int
     {
@@ -23,17 +23,17 @@ class BackdateBadges extends Command
 
         $users = $query->get();
 
-        $this->info("Evaluation des badges pour {$users->count()} utilisateur(s)...");
+        $this->info("Évaluation des badges pour {$users->count()} utilisateur(s)...");
 
         foreach ($users as $user) {
             $awarded = $service->evaluateAll($user, silent: true);
             if ($awarded > 0) {
-                $this->line("  {$user->name} : {$awarded} badge(s) attribue(s)");
+                $this->line("  {$user->name} : {$awarded} badge(s) attribué(s)");
                 $totalAwarded += $awarded;
             }
         }
 
-        $this->info("Termine. {$totalAwarded} badge(s) attribue(s) au total.");
+        $this->info("Terminé. {$totalAwarded} badge(s) attribué(s) au total.");
 
         return self::SUCCESS;
     }

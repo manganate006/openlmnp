@@ -35,6 +35,12 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
   échéancier.
 - **Tableau de bord** : une rangée d'onglets sans bien, dont les liens ne menaient nulle part
   (`/properties//edit`), a été retirée.
+- **Assistant de clôture** : il s'ouvrait sur l'année précédente même quand l'exercice de
+  l'année en cours était déjà en brouillon. Quand aucun exercice ne manque dans la chaîne, il
+  propose maintenant le brouillon le plus récent, et jamais une année antérieure au début de
+  l'activité.
+- **Accents manquants** sur le tableau de bord (« Complétude », « Fév », « Août », « Déc »), la
+  déclaration de TVA et les statistiques d'administration.
 
 ### Modifié
 

@@ -50,7 +50,7 @@
             {{-- Left: Completeness + Heatmap --}}
             <div>
                 <div style="font-size: 13px; font-weight: 600; color: var(--olmnp-fg-muted); margin-bottom: 6px;">
-                    Completude de l'exercice : {{ $data['completeness']['total'] }}%
+                    Complétude de l'exercice : {{ $data['completeness']['total'] }}%
                 </div>
                 <div class="bw-progress">
                     @php

@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\FiscalYearWizard;
 use App\Models\Expense;
 use App\Models\FiscalYear;
 use App\Models\Income;
@@ -7,6 +8,7 @@ use App\Models\Property;
 use App\Models\User;
 use App\Services\DepreciationService;
 use App\Services\FiscalYearService;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -161,6 +163,53 @@ it('proposes the previous year when the chain is complete', function () {
     }
 
     expect($this->service->nextYearToCreate($this->user))->toBe($currentYear - 1);
+});
+
+it('proposes the current year draft when the activity starts this year', function () {
+    // Avant le correctif : N-1, une année sans location, alors que N était en brouillon.
+    $currentYear = (int) date('Y');
+    makeChainProperty($this->user, ($currentYear - 1) . '-11-15', $currentYear . '-01-10');
+
+    // Sans exercice non plus, on ne remonte pas avant le début de l'activité.
+    expect($this->service->nextYearToCreate($this->user))->toBe($currentYear);
+
+    FiscalYear::forceCreate(['user_id' => $this->user->id, 'year' => $currentYear, 'status' => FiscalYear::STATUS_DRAFT]);
+
+    expect($this->service->nextYearToCreate($this->user))->toBe($currentYear);
+});
+
+it('proposes the latest draft when no year is missing', function () {
+    $currentYear = (int) date('Y');
+    makeChainProperty($this->user, ($currentYear - 2) . '-01-01', ($currentYear - 2) . '-06-01');
+
+    foreach ([2 => FiscalYear::STATUS_CLOSED, 1 => FiscalYear::STATUS_DRAFT, 0 => FiscalYear::STATUS_DRAFT] as $back => $status) {
+        FiscalYear::forceCreate(['user_id' => $this->user->id, 'year' => $currentYear - $back, 'status' => $status]);
+    }
+
+    // Le brouillon d'un autre compte ne compte pas.
+    FiscalYear::forceCreate(['user_id' => User::factory()->create()->id, 'year' => $currentYear + 1, 'status' => FiscalYear::STATUS_DRAFT]);
+
+    expect($this->service->nextYearToCreate($this->user))->toBe($currentYear);
+});
+
+it('still proposes a missing year before a later draft', function () {
+    $currentYear = (int) date('Y');
+    makeChainProperty($this->user, ($currentYear - 2) . '-01-01', ($currentYear - 2) . '-06-01');
+
+    FiscalYear::forceCreate(['user_id' => $this->user->id, 'year' => $currentYear - 2, 'status' => FiscalYear::STATUS_CLOSED]);
+    FiscalYear::forceCreate(['user_id' => $this->user->id, 'year' => $currentYear, 'status' => FiscalYear::STATUS_DRAFT]);
+
+    expect($this->service->nextYearToCreate($this->user))->toBe($currentYear - 1);
+});
+
+it('preselects the current year draft in the closing wizard', function () {
+    $currentYear = (int) date('Y');
+    makeChainProperty($this->user, ($currentYear - 1) . '-11-15', $currentYear . '-01-10');
+    FiscalYear::forceCreate(['user_id' => $this->user->id, 'year' => $currentYear, 'status' => FiscalYear::STATUS_DRAFT]);
+
+    $this->actingAs($this->user);
+
+    Livewire::test(FiscalYearWizard::class)->assertSet('data.year', $currentYear);
 });
 
 // === nextYearToCreate après une reprise ===

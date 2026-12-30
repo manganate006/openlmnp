@@ -34,7 +34,7 @@
                 <div class="as-card-value">{{ $stats['users']['last_30_days'] }}</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Derniere inscription</div>
+                <div class="as-card-label">Dernière inscription</div>
                 <div class="as-card-value" style="font-size:14px;">
                     {{ $stats['users']['last_registered'] ? \Carbon\Carbon::parse($stats['users']['last_registered'])->format('d/m/Y H:i') : '-' }}
                 </div>
@@ -52,7 +52,7 @@
         <div class="as-section-title">Patrimoine immobilier</div>
         <div class="as-grid as-grid-4">
             <div class="as-card">
-                <div class="as-card-label">Biens enregistres</div>
+                <div class="as-card-label">Biens enregistrés</div>
                 <div class="as-card-value">{{ $stats['properties']['total'] }}</div>
             </div>
             <div class="as-card">
@@ -60,7 +60,7 @@
                 <div class="as-card-value as-highlight">{{ number_format(($stats['properties']['total_value_cents'] ?? 0) / 100, 0, ',', ' ') }} &euro;</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Surface louee totale</div>
+                <div class="as-card-label">Surface louée totale</div>
                 <div class="as-card-value">{{ $stats['properties']['total_rented_area'] ?? 0 }} m&sup2;</div>
             </div>
             <div class="as-card">
@@ -70,7 +70,7 @@
         </div>
         @if(!empty($stats['properties']['by_type']))
             <div class="as-card" style="margin-top:12px;">
-                <div class="as-card-label" style="margin-bottom:8px;">Repartition par type</div>
+                <div class="as-card-label" style="margin-bottom:8px;">Répartition par type</div>
                 <div style="display:flex;gap:16px;flex-wrap:wrap;">
                     @foreach($stats['properties']['by_type'] as $type => $count)
                         <span style="font-size:13px;"><strong>{{ ucfirst($type) }}</strong> : {{ $count }}</span>
@@ -93,7 +93,7 @@
                 <div class="as-card-value" style="color:var(--olmnp-danger-accent);">{{ number_format(($stats['financial']['total_expenses_cents'] ?? 0) / 100, 0, ',', ' ') }} &euro;</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Capital emprunte total</div>
+                <div class="as-card-label">Capital emprunté total</div>
                 <div class="as-card-value">{{ number_format(($stats['financial']['total_loans_capital_cents'] ?? 0) / 100, 0, ',', ' ') }} &euro;</div>
             </div>
             <div class="as-card">
@@ -127,7 +127,7 @@
                 <div class="as-card-label" style="margin-bottom:8px;">Charges par catégorie</div>
                 <div class="olmnp-scroll-x">
                     <table class="as-table">
-                        <thead><tr><th>Categorie</th><th>Nombre</th><th>Montant</th></tr></thead>
+                        <thead><tr><th>Catégorie</th><th>Nombre</th><th>Montant</th></tr></thead>
                         <tbody>
                         @foreach($stats['financial']['expense_by_category'] as $cat => $data)
                             <tr>
@@ -172,12 +172,12 @@
                 <div class="as-card-value">{{ $stats['activity']['total_components'] }}</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Ecritures comptables</div>
+                <div class="as-card-label">Écritures comptables</div>
                 <div class="as-card-value">{{ $stats['activity']['total_accounting_entries'] }}</div>
             </div>
             @if(config('ai.enabled'))
                 <div class="as-card">
-                    <div class="as-card-label">Justificatifs analyses (IA)</div>
+                    <div class="as-card-label">Justificatifs analysés (IA)</div>
                     <div class="as-card-value">{{ $stats['activity']['total_ai_documents'] }}</div>
                 </div>
             @endif
@@ -193,20 +193,20 @@
                 <div class="as-card-value">{{ $stats['fiscal']['by_status']['draft'] ?? 0 }}</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Clotures</div>
+                <div class="as-card-label">Clôturés</div>
                 <div class="as-card-value as-highlight">{{ $stats['fiscal']['by_status']['closed'] ?? 0 }}</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">PDF generes</div>
+                <div class="as-card-label">PDF générés</div>
                 <div class="as-card-value">{{ $stats['fiscal']['with_pdf'] }}</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">FEC generes</div>
+                <div class="as-card-label">FEC générés</div>
                 <div class="as-card-value">{{ $stats['fiscal']['with_fec'] }}</div>
             </div>
         </div>
         <div class="as-card" style="margin-top:12px;">
-            <div class="as-card-label">Amortissements differes cumules (toutes annees)</div>
+            <div class="as-card-label">Amortissements différés cumulés (toutes années)</div>
             <div class="as-card-value">{{ number_format(($stats['fiscal']['total_deferred_cents'] ?? 0) / 100, 0, ',', ' ') }} &euro;</div>
             <div class="as-card-sub">Report d'amortissements non imputés, utilisable sur les exercices futurs</div>
         </div>

@@ -52,7 +52,7 @@ class BadgesWidget extends Widget
             'totalPossible' => $totalPossible,
             'yearlyEarned' => $yearlyEarned,
             'yearlyTotal' => $yearlyTotal,
-            'months' => ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'],
+            'months' => ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
         ];
     }
 }

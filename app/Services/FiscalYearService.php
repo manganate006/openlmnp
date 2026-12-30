@@ -745,6 +745,10 @@ class FiscalYearService
      * exercice manquant de la chaîne, entre le début de la chaîne
      * existante (à défaut la première année d'activité) et N-1.
      *
+     * S'il n'en manque aucun, le brouillon le plus récent : un exercice N déjà ouvert
+     * était ignoré au profit de N-1, y compris quand l'activité ne commence qu'en N. Sans
+     * brouillon, N-1, jamais une année antérieure au début de la chaîne.
+     *
      * Après une reprise, la chaîne démarre à l'exercice qui porte les soldes
      * d'ouverture (celui qui suit la dernière liasse du cabinet) : on propose
      * le premier exercice non clôturé à partir de lui, même déjà enregistré
@@ -795,7 +799,14 @@ class FiscalYearService
             }
         }
 
-        return $currentYear - 1;
+        $latestDraft = FiscalYear::withoutGlobalScopes()
+            ->where('user_id', $user->id)
+            ->where('status', FiscalYear::STATUS_DRAFT)
+            ->max('year');
+
+        return $latestDraft !== null
+            ? (int) $latestDraft
+            : max($currentYear - 1, min((int) $chainStart, $currentYear));
     }
 
     /**

@@ -48,18 +48,18 @@
         <div class="tva-card" style="text-align: center; padding: 48px;">
             <div style="font-size: 48px; margin-bottom: 16px;">🏷️</div>
             <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Aucun bien assujetti TVA</div>
-            <div class="tva-sub">Pour activer la TVA, modifiez le regime TVA d'un bien dans sa fiche (onglet Location).</div>
+            <div class="tva-sub">Pour activer la TVA, modifiez le régime de TVA d'un bien dans sa fiche (onglet Location).</div>
         </div>
     @else
         {{-- Totaux --}}
         <div class="tva-grid tva-grid-3">
             <div class="tva-card">
-                <div class="tva-label">TVA collectee</div>
+                <div class="tva-label">TVA collectée</div>
                 <div class="tva-value">{{ number_format($data['totals']['collected'] / 100, 2, ',', ' ') }} &euro;</div>
-                <div class="tva-sub">Sur les loyers encaisses</div>
+                <div class="tva-sub">Sur les loyers encaissés</div>
             </div>
             <div class="tva-card">
-                <div class="tva-label">TVA deductible</div>
+                <div class="tva-label">TVA déductible</div>
                 <div class="tva-value">{{ number_format($data['totals']['deductible'] / 100, 2, ',', ' ') }} &euro;</div>
                 <div class="tva-sub">Charges, travaux, mobilier</div>
             </div>
@@ -70,27 +70,27 @@
                 </div>
                 <div class="tva-sub">
                     @if ($data['totals']['balance'] > 0)
-                        <span class="tva-badge tva-badge-red">TVA a reverser</span>
+                        <span class="tva-badge tva-badge-red">TVA à reverser</span>
                     @elseif ($data['totals']['balance'] < 0)
-                        <span class="tva-badge tva-badge-green">Credit de TVA</span>
+                        <span class="tva-badge tva-badge-green">Crédit de TVA</span>
                     @else
-                        Equilibre
+                        Équilibre
                     @endif
                 </div>
             </div>
         </div>
 
-        {{-- Detail par bien --}}
+        {{-- Détail par bien --}}
         @if (count($data['properties']) > 1)
             <div class="tva-card">
-                <h3 style="font-weight: 600; margin-bottom: 12px;">Detail par bien</h3>
+                <h3 style="font-weight: 600; margin-bottom: 12px;">Détail par bien</h3>
                 <div class="olmnp-scroll-x">
                     <table class="tva-table">
                         <thead>
                             <tr>
                                 <th>Bien</th>
-                                <th class="text-right">TVA collectee</th>
-                                <th class="text-right">TVA deductible</th>
+                                <th class="text-right">TVA collectée</th>
+                                <th class="text-right">TVA déductible</th>
                                 <th class="text-right">Solde</th>
                             </tr>
                         </thead>
@@ -102,7 +102,7 @@
                                     <td class="text-right">{{ number_format($prop['deductible'] / 100, 2, ',', ' ') }} &euro;</td>
                                     <td class="text-right {{ $prop['balance'] >= 0 ? 'tva-balance-positive' : 'tva-balance-negative' }}">
                                         {{ number_format(abs($prop['balance']) / 100, 2, ',', ' ') }} &euro;
-                                        {{ $prop['balance'] < 0 ? '(credit)' : '' }}
+                                        {{ $prop['balance'] < 0 ? '(crédit)' : '' }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -127,8 +127,8 @@
                         <thead>
                             <tr>
                                 <th>Taux</th>
-                                <th class="text-right">TVA collectee</th>
-                                <th class="text-right">TVA deductible</th>
+                                <th class="text-right">TVA collectée</th>
+                                <th class="text-right">TVA déductible</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -154,8 +154,8 @@
                         <thead>
                             <tr>
                                 <th>Trimestre</th>
-                                <th class="text-right">TVA collectee</th>
-                                <th class="text-right">TVA deductible</th>
+                                <th class="text-right">TVA collectée</th>
+                                <th class="text-right">TVA déductible</th>
                                 <th class="text-right">Solde</th>
                             </tr>
                         </thead>
