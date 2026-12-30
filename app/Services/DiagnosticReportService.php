@@ -236,7 +236,7 @@ class DiagnosticReportService
                 $in['traitement_frais'], $in['duree_frais_ans']);
 
             if ($in['frais_ecartes_par_valeur_venale']) {
-                $out[] = '  ⚠ Frais capitalisés IGNORÉS : une valeur vénale sert de référence.';
+                $out[] = '  ⚠ Frais d\'acquisition IGNORÉS : une valeur vénale sert de référence.';
             }
 
             $out[] = 'BASE AMORTISSABLE .......... ' . $euro($property['base_amortissable']);

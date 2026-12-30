@@ -96,7 +96,8 @@
         </ul>
         <p>Une <strong>valeur vénale</strong> renseignée prime sur tout cela : c'est la valeur d'entrée
         du bien dans votre activité de loueur, et des frais payés à l'achat, souvent des années plus
-        tôt, ne s'y ajoutent pas. Le formulaire vous le signale si la combinaison se présente.</p>
+        tôt, ne s'y ajoutent pas, qu'ils soient amortis séparément ou intégrés au coût
+        (BOI-BIC-AMT-10-30-30-10, § 480). Le formulaire vous le signale si la combinaison se présente.</p>
         <p>Pour retrouver d'où vient chaque montant de votre liasse, l'annexe
         <strong>« Détail des immobilisations »</strong> &mdash; dans le PDF et sur l'écran de
         télédéclaration &mdash; donne la ligne du 2033-C de chaque actif, avec sa mise en service, sa durée,

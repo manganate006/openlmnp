@@ -335,10 +335,16 @@ class Property extends Model
      * ⚠️ Ne pas confondre avec `capitalizesAcquisitionFees()` : sous `CAPITALIZED` les frais
      * sont bien amortis, mais à travers les composants du bien — aucune ligne distincte ne
      * doit être émise, sans quoi ils seraient comptés deux fois au bilan.
+     *
+     * ⚠️ Faux aussi dès qu'une valeur vénale est renseignée : c'est elle la valeur d'entrée
+     * du bien dans l'activité (BOI-BIC-AMT-10-30-30-10, § 480), et des frais payés à titre
+     * privé lors de l'achat ne s'y ajoutent pas. La règle ne valait que pour `CAPITALIZED`
+     * (`referenceValue()`) : sous `AMORTIZED`, défaut de la colonne, ils s'amortissaient en plus.
      */
     public function emitsSeparateAcquisitionFeeLine(): bool
     {
-        return $this->acquisitionFeesTreatment() === self::ACQUISITION_FEES_AMORTIZED;
+        return $this->acquisitionFeesTreatment() === self::ACQUISITION_FEES_AMORTIZED
+            && $this->market_value === null;
     }
 
     /** Vrai si les frais rejoignent le coût de revient du bien (et donc sa base amortissable). */
@@ -447,10 +453,10 @@ class Property extends Model
             : $value;
     }
 
-    /** Vrai si des frais capitalisés sont ignorés parce qu'une valeur vénale prime. */
+    /** Vrai si des frais à amortir (à part ou avec le bien) sont ignorés parce qu'une valeur vénale prime. */
     public function acquisitionFeesIgnoredByMarketValue(): bool
     {
-        return $this->capitalizesAcquisitionFees()
+        return in_array($this->acquisitionFeesTreatment(), [self::ACQUISITION_FEES_AMORTIZED, self::ACQUISITION_FEES_CAPITALIZED], true)
             && $this->market_value !== null
             && bccomp($this->acquisitionFeesTotal(), '0', 0) > 0;
     }

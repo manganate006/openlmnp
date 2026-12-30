@@ -429,7 +429,7 @@ class AirbnbImportService
         $touristTax = $this->extractTouristTax($row, $indexes);
 
         $duplicate = $confirmation
-            ? $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount), $date)
+            ? $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount, $hostFee), $date)
             : false;
 
         return [
@@ -568,7 +568,7 @@ class AirbnbImportService
         // porte parfois plusieurs lignes « Réservation » légitimement distinctes,
         // ex. acompte puis solde, ou un versement de résolution AirCover)
         $confirmation = $this->getField($row, $indexes, 'confirmation');
-        if ($confirmation && $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount), $date)) {
+        if ($confirmation && $this->matchingIncomeExists($property, $confirmation, $this->duplicateCandidates($amount, $legacyAmount, $hostFee), $date)) {
             return null; // Déjà importé
         }
 
@@ -639,11 +639,16 @@ class AirbnbImportService
      * l'ancien montant net des imports faits avant la correction de `transactionGross()`
      * (version 2.7.1), sans quoi réimporter le même fichier doublerait chaque recette.
      *
+     * Troisième candidat : l'ancien net augmenté de la commission, tel que l'écrit
+     * `AirbnbNetImportRepairService::repair()`. ⚠️ Airbnb arrondit : « Revenus bruts » s'en
+     * écarte de quelques centimes sur une partie des lignes, et une recette réparée serait
+     * sinon doublée au réimport du même fichier.
+     *
      * @return list<int>
      */
-    private function duplicateCandidates(int $amount, int $legacyAmount): array
+    private function duplicateCandidates(int $amount, int $legacyAmount, int $hostFee): array
     {
-        return array_values(array_unique([$amount, $legacyAmount]));
+        return array_values(array_unique([$amount, $legacyAmount, $legacyAmount + $hostFee]));
     }
 
     /**

@@ -95,6 +95,35 @@ it('ignores capitalised fees when a market value takes over as the reference', f
         ->and($property->acquisitionFeesIgnoredByMarketValue())->toBeTrue();
 });
 
+it('does not depreciate separate fees on top of a market value', function () {
+    // Trouvé par la vérification indépendante des personas (P19, OP #3291) : la règle ne
+    // valait que pour les frais capitalisés, pas pour le traitement par défaut de la colonne.
+    $attributes = ['acquisition_fees_treatment' => Property::ACQUISITION_FEES_AMORTIZED];
+    $property = feesProperty($this->user, [...$attributes, 'market_value' => 25_000_000]);
+    $this->depreciation->generateDefaultComponents($property);
+    $property->refresh();
+
+    $annual = $this->depreciation->calculateAnnualDepreciation($property, 2025);
+    $types = array_column($this->depreciation->depreciationDetailForYear($property, 2025), 'type');
+    $plan = array_column($this->depreciation->planForProperty($property), 'type');
+
+    expect($annual['notary'])->toBe('0')
+        ->and($annual['total'])->toBe($annual['building'])
+        ->and($types)->not->toContain('notary')
+        ->and($plan)->not->toContain('notary')
+        ->and($property->acquisitionFeesIgnoredByMarketValue())->toBeTrue();
+
+    // Bilan et état des immobilisations restent d'accord : 028 = valeur vénale seule.
+    $properties = Property::withoutGlobalScopes()->where('user_id', $this->user->id)->get();
+    $fy = app(FiscalYearService::class)->getOrCreate($this->user, 2025);
+    expect($this->taxReturn->compute2033A($fy, $properties, 2025)['044'])->toBe(25_000_000)
+        ->and($this->taxReturn->compute2033C($properties, 2025)['total_brut'])->toBe(25_000_000);
+
+    // Témoin : sans valeur vénale, les mêmes frais s'amortissent bien.
+    $control = feesProperty($this->user, $attributes);
+    expect($this->depreciation->calculateAnnualDepreciation($control, 2025)['notary'])->not->toBe('0');
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // L'invariant qui tient les deux formulaires ensemble
 // ─────────────────────────────────────────────────────────────────────

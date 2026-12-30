@@ -24,9 +24,24 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
     ou les montants du dernier calcul enregistré
 - Tous lisent désormais le calcul de la liasse, au centime près, y compris pour un bien soumis
   à la TVA, des amortissements reportés ou un déficit, affiché en négatif au lieu de zéro.
-- **La liasse fiscale et le FEC étaient justes** : seul l'affichage était en cause. Il n'y a rien
-  à corriger dans vos données ni dans une déclaration établie avec la liasse, et rien à faire
-  après la mise à jour.
+- **Un écart d'affichage, pas de liasse** : pour ces écrans, la liasse et le FEC étaient justes.
+  Il n'y a rien à corriger dans une déclaration établie avec la liasse, sauf dans le cas
+  particulier du point suivant.
+- **Frais d'acquisition amortis en plus de la valeur vénale.** Pour un bien dont la valeur
+  vénale est renseignée, avec des frais de notaire ou d'agence au réglage « amortis
+  séparément », la liasse amortissait ces frais en plus. Or c'est la valeur vénale qui sert de
+  valeur d'entrée du bien dans l'activité, et les frais payés auparavant à titre privé ne s'y
+  ajoutent pas (BOI-BIC-AMT-10-30-30-10, § 480). L'amortissement était donc trop élevé.
+  - ils ne sont plus amortis, et la fiche du bien le signale
+  - un exercice en brouillon est recalculé sans eux
+  - un **exercice clôturé n'est pas modifié**. Si vous êtes dans ce cas, comparez votre liasse
+    déposée : une déclaration rectificative peut être nécessaire
+  - si le bien a été acheté directement pour la location meublée, laissez la valeur vénale
+    vide : le prix d'achat et les frais sont alors repris
+- **Import Airbnb en double après la réparation de la 2.7.1.** Airbnb arrondit parfois ses
+  « Revenus bruts » de quelques centimes. Une recette corrigée par la réparation n'était alors
+  pas reconnue, et réimporter le même fichier l'ajoutait une seconde fois. Elle est maintenant
+  reconnue comme déjà importée.
 - **Base au micro-BIC** : sur le tableau de bord, un meublé de tourisme non classé affichait
   30 % de ses recettes au lieu de 70 %. Pour les années 2024 et antérieures, l'assistant de
   clôture et la projection affichaient 71 % des recettes d'un meublé classé au lieu de 29 %.

@@ -475,7 +475,8 @@ class PropertyForm
             Placeholder::make('acquisition_fees_ignored')
                 ->label('Frais non repris')
                 ->hiddenLabel()
-                ->visible(fn (callable $get) => $get('acquisition_fees_treatment') === Property::ACQUISITION_FEES_CAPITALIZED
+                ->visible(fn (callable $get) => in_array($get('acquisition_fees_treatment'), [Property::ACQUISITION_FEES_AMORTIZED, Property::ACQUISITION_FEES_CAPITALIZED], true)
+                    && ((float) $get('notary_fees') > 0 || (float) $get('agency_fees') > 0)
                     && (int) $get('market_value') > 0)
                 ->content('Une valeur vénale est renseignée : c\'est elle qui sert de base, et vos frais '
                     . 'd\'acquisition ne sont donc pas repris. Ils datent de l\'achat, pas de l\'entrée du '

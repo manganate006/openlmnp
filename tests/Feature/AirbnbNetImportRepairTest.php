@@ -141,6 +141,20 @@ it('reconnaît en doublon, au réimport du même fichier, une recette corrigée 
         ->and(Income::count())->toBe(1);
 });
 
+// Airbnb arrondit : « Revenus bruts » s'écarte parfois d'un centime ou plus de « Montant » +
+// « Frais de service ». La recette réparée porte la somme, le réimport lit la colonne.
+it('ne double pas une recette corrigée quand « Revenus bruts » est arrondi autrement', function () {
+    legacyNetIncome($this->property, '2026-04-30', 28920, 1080, 'NET0001');
+    app(AirbnbNetImportRepairService::class)->repair($this->user->id);
+
+    $csv = "Date,Type,Code de confirmation,Devise,Montant,Frais de service,Revenus bruts,Taxes reversées par Airbnb,Année des revenus\n"
+        . "2026-04-30,Réservation,NET0001,EUR,289.20,10.80,300.03,12.00,2026\n";
+    $file = UploadedFile::fake()->createWithContent('t.csv', $csv);
+
+    expect((new AirbnbImportService())->import($file, $this->property)['imported'])->toBe(0)
+        ->and(Income::count())->toBe(1);
+});
+
 // === Commande ===
 
 it('liste les recettes à corriger sans rien écrire par défaut', function () {

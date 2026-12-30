@@ -193,7 +193,7 @@ it('flags capitalised fees that a market value quietly discards', function () {
     $report = $this->service->build($this->user, 2025);
 
     expect($report['properties'][0]['inputs']['frais_ecartes_par_valeur_venale'])->toBeTrue()
-        ->and($this->service->toText($report))->toContain('Frais capitalisés IGNORÉS');
+        ->and($this->service->toText($report))->toContain('Frais d\'acquisition IGNORÉS');
 });
 
 it('reports the three gaps that explain almost every ticket', function () {
