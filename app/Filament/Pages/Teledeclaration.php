@@ -355,6 +355,9 @@ class Teledeclaration extends Page
                     ['line' => '39 C', 'desc' => 'Amortissements différés à l\'ouverture', 'value' => $fmt($f2033D['suivi_39c']['ouverture']), 'raw' => $f2033D['suivi_39c']['ouverture']],
                     ['line' => '318', 'desc' => '+ Différés de l\'exercice (dotation non déduite)', 'value' => $fmt($f2033D['suivi_39c']['differes']), 'raw' => $f2033D['suivi_39c']['differes']],
                     ['line' => '350', 'desc' => '− Repris cette année', 'value' => $fmt($f2033D['suivi_39c']['repris']), 'raw' => $f2033D['suivi_39c']['repris']],
+                    ...($f2033D['suivi_39c']['arrondi'] !== 0 ? [
+                        ['line' => '39 C', 'desc' => 'Arrondis à l\'euro des lignes du 2033-B', 'value' => $fmt($f2033D['suivi_39c']['arrondi']), 'raw' => $f2033D['suivi_39c']['arrondi']],
+                    ] : []),
                     ['line' => '39 C', 'desc' => '= Amortissements différés à reporter à la clôture', 'value' => $fmt($f2033D['suivi_39c']['cloture']), 'raw' => $f2033D['suivi_39c']['cloture']],
                 ],
             ],

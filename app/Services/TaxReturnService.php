@@ -738,7 +738,8 @@ class TaxReturnService
      *    résultat de l'exercice, comme avant l'arrondi ;
      *  - 2033-A : 136 = 310, puis 120 par différence ;
      *  - 2031, 2042-C-PRO et répartition 2031 bis reprennent 352/354 ; le suivi des
-     *    amortissements différés (2033-D) reprend 318 et 350.
+     *    amortissements différés (2033-D) reprend 318 et 350, et met à part (`arrondi`)
+     *    l'écart qu'elles portent, pour que la clôture reste le stock réel arrondi.
      *
      * Les contrôles de `checks()` jugent sur les centimes, et citent les montants rendus ici.
      *
@@ -807,13 +808,26 @@ class TaxReturnService
         $a['120'] = $a['net'] - $a['136'] - $a['156'];
 
         // Cadre « Déficits reportables » : vide en LMNP (cf. `compute2033D()`). Le suivi des
-        // amortissements différés reprend la 318 et la 350 imprimées, pour boucler à l'euro.
+        // amortissements différés reprend la 318 et la 350 imprimées, qui portent l'écart
+        // d'arrondi des autres lignes du 2033-B. Cet écart n'est pas de l'amortissement : le
+        // laisser dans la clôture imprimait un stock faux de quelques euros, parfois négatif
+        // (OP 3403), et une ouverture différente l'année suivante. La clôture est donc le stock
+        // réel arrondi, et l'écart a sa propre ligne.
         $d = $forms['form2033D'];
         $suivi = $d['suivi_39c'];
         $suivi['ouverture'] = $r($suivi['ouverture']);
         $suivi['differes'] = $b['318'];
         $suivi['repris'] = $b['350'];
-        $suivi['cloture'] = $suivi['ouverture'] + $suivi['differes'] - $suivi['repris'];
+        $suivi['arrondi'] = 0;
+        $cloture = $suivi['ouverture'] + $suivi['differes'] - $suivi['repris'];
+        $stock = $d['suivi_39c'];
+        if ($stock['ouverture'] + $stock['differes'] - $stock['repris'] === $stock['cloture']) {
+            $suivi['cloture'] = $r($stock['cloture']);
+            $suivi['arrondi'] = $suivi['cloture'] - $cloture;
+        } else {
+            // Exercice modifié après son calcul : l'écart n'est pas un arrondi, on ne le nomme pas ainsi.
+            $suivi['cloture'] = max(0, $cloture);
+        }
         $d['suivi_39c'] = $suivi;
 
         $f2031 = $forms['form2031'];

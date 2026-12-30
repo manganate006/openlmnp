@@ -158,7 +158,73 @@ it('tracks deferred depreciation outside the 2033-D deficit frame, to the euro (
 
     expect([$d['982'], $d['983'], $d['984'], $d['860'], $d['870']])->toBe([0, 0, 0, 0, 0])
         ->and($d['suivi_39c']['ouverture'])->toBe(100000)
-        // 318 imprimée, écart d'arrondi compris : le suivi boucle sur ce qui est affiché.
+        // 318 imprimée, écart d'arrondi compris ; la clôture est le stock réel (3 172,10 €), et
+        // l'euro d'écart se lit sur sa propre ligne : le suivi boucle sur ce qui est affiché.
         ->and($d['suivi_39c']['differes'])->toBe(217100)
-        ->and($d['suivi_39c']['cloture'])->toBe(317100);
+        ->and($d['suivi_39c']['arrondi'])->toBe(100)
+        ->and($d['suivi_39c']['cloture'])->toBe(317200);
+});
+
+it('never prints a negative deferred stock because of rounding (OP 3403)', function () {
+    // Stock de 141,36 € repris en entier. Les lignes arrondies montent la 350 à 143 €.
+    $forms = centsForms(['218' => 1000050, '242' => 50049, '244' => 50049, '294' => 0], [150049, 0], 0);
+    $forms['form2033B']['350'] = 14136;
+    $forms['form2033B']['352'] = $forms['form2033B']['310'] - 14136;
+    $forms['form2033D']['suivi_39c'] = ['ouverture' => 14136, 'differes' => 0, 'repris' => 14136, 'cloture' => 0];
+
+    $e = $this->tax->wholeEuros($forms);
+    $s = $e['form2033D']['suivi_39c'];
+
+    expect($e['form2033B']['350'])->toBe(14300)
+        ->and($s['repris'])->toBe(14300)
+        ->and($s['arrondi'])->toBe(200)
+        ->and($s['cloture'])->toBe(0);
+});
+
+it('never calls a real mismatch a rounding, nor prints a negative stock', function () {
+    $forms = centsForms(['218' => 100000, '242' => 0, '244' => 0, '294' => 0], [0, 0], 50000);
+    $forms['form2033B']['350'] = 50000;
+    $forms['form2033D']['suivi_39c'] = ['ouverture' => 20000, 'differes' => 0, 'repris' => 50000, 'cloture' => 0];
+
+    $s = $this->tax->wholeEuros($forms)['form2033D']['suivi_39c'];
+
+    expect($s['arrondi'])->toBe(0)->and($s['cloture'])->toBe(0);
+});
+
+it('prints as opening stock the closing stock of the year before (OP 3403)', function () {
+    $user = User::factory()->create();
+    $property = Property::forceCreate([
+        'user_id' => $user->id, 'name' => 'Studio', 'address' => '1 rue A', 'city' => 'Lyon',
+        'postal_code' => '69001', 'type' => 'apartment', 'total_area' => 40, 'rented_area' => 10,
+        'acquisition_date' => '2023-10-22', 'acquisition_price' => 9000000, 'notary_fees' => 0,
+        'agency_fees' => 0, 'land_percentage' => 15, 'rental_start_date' => '2023-10-22',
+        'rental_type' => 'seasonal', 'is_primary_residence' => false,
+    ]);
+    app(DepreciationService::class)->generateDefaultComponents($property);
+    foreach ([2023 => 33333, 2024 => 41777, 2025 => 640949, 2026 => 20051] as $year => $amount) {
+        Income::create(['property_id' => $property->id, 'income_date' => "$year-12-01", 'amount' => $amount,
+            'tva_rate' => 0, 'platform_fee' => 0, 'tourist_tax' => 0, 'source' => 'airbnb']);
+    }
+
+    $previous = null;
+    $moved = 0;
+    foreach ([2023, 2024, 2025, 2026] as $year) {
+        $fy = app(FiscalYearService::class)->getOrCreate($user, $year);
+        app(FiscalYearService::class)->calculate($fy);
+        $s = $this->tax->pdfData($fy->refresh())['form2033D']['suivi_39c'];
+
+        expect($s['cloture'])->toBe((int) round($fy->deferred_depreciation / 100) * 100)
+            ->and($s['cloture'])->toBeGreaterThanOrEqual(0)
+            ->and($s['ouverture'] + $s['differes'] - $s['repris'] + $s['arrondi'])->toBe($s['cloture']);
+        if ($previous !== null) {
+            expect($s['ouverture'])->toBe($previous);
+        }
+        $html = view('pdf.tax-return', $this->tax->pdfData($fy))->render();
+        expect(str_contains($html, "Arrondis à l'euro des lignes du 2033-B"))->toBe($s['arrondi'] !== 0);
+        $moved += abs($s['arrondi']);
+        $previous = $s['cloture'];
+    }
+
+    // Le cas testé doit vraiment porter un arrondi, sinon il ne prouverait rien.
+    expect($moved)->toBeGreaterThan(0);
 });

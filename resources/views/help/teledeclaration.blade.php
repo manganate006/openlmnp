@@ -24,7 +24,7 @@
     <p>La location meublée de longue durée n'est pas concernée par ce seuil seul : elle n'entraîne l'affiliation que si les recettes dépassent aussi vos autres revenus d'activité, c'est-à-dire dans la situation du loueur professionnel.</p>
 
     <h3>Montants à l'euro</h3>
-    <p>Les formulaires se déclarent en euros entiers : l'écran et le PDF arrondissent chaque ligne à l'euro, puis recalculent chaque total à partir des lignes arrondies. Un total est donc toujours la somme de ce qui est affiché au-dessus. Le montant à reporter sur la 2042-C-PRO peut ainsi différer d'un euro du résultat au centime affiché dans votre exercice. Les annexes de détail du PDF restent au centime, pour que vous puissiez refaire chaque ligne à la main.</p>
+    <p>Les formulaires se déclarent en euros entiers : l'écran et le PDF arrondissent chaque ligne à l'euro, puis recalculent chaque total à partir des lignes arrondies. Un total est donc toujours la somme de ce qui est affiché au-dessus. Le montant à reporter sur la 2042-C-PRO peut ainsi différer d'un euro du résultat au centime affiché dans votre exercice. Dans le suivi des amortissements différés, une ligne <strong>« Arrondis à l'euro »</strong> apparaît quand les lignes 318 et 350 portent un ou quelques euros d'arrondi : le stock à reporter reste le vrai, et l'ouverture de l'année suivante le reprend à l'identique. Les annexes de détail du PDF restent au centime, pour que vous puissiez refaire chaque ligne à la main.</p>
 
     <h3>Étapes sur impots.gouv.fr</h3>
     <div class="ctx-step"><span class="ctx-step-num">1</span><span class="ctx-step-text">Connectez-vous sur <strong>impots.gouv.fr</strong></span></div>

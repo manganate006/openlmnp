@@ -27,6 +27,10 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 - **Un écart d'affichage, pas de liasse** : pour ces écrans, la liasse et le FEC étaient justes.
   Il n'y a rien à corriger dans une déclaration établie avec la liasse, sauf dans le cas
   particulier du point suivant.
+- **Suivi des amortissements différés faussé par les arrondis.** Dans le 2033-D, le stock à
+  reporter pouvait s'écarter de quelques euros du vrai, voire s'afficher à -2 €, et différer de
+  l'ouverture de l'année suivante. Il est maintenant exact à l'euro près, et l'écart d'arrondi
+  des lignes 318 et 350 a sa propre ligne. Le résultat fiscal et le calcul ne changent pas.
 - **Frais d'acquisition amortis en plus de la valeur vénale.** Pour un bien dont la valeur
   vénale est renseignée, avec des frais de notaire ou d'agence au réglage « amortis
   séparément », la liasse amortissait ces frais en plus. Or c'est la valeur vénale qui sert de

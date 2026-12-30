@@ -490,6 +490,9 @@
         <tr><td>Amortissements différés à l'ouverture</td><td class="r" style="width:120px;">{{ $fmtInt($s39['ouverture']) }} €</td></tr>
         <tr><td>+ Différés de l'exercice (ligne 318)</td><td class="r">{{ $fmtInt($s39['differes']) }} €</td></tr>
         <tr><td>− Repris cette année (ligne 350)</td><td class="r">{{ $fmtInt($s39['repris']) }} €</td></tr>
+        @if($s39['arrondi'] !== 0)
+            <tr><td>Arrondis à l'euro des lignes du 2033-B</td><td class="r">{{ $fmtInt($s39['arrondi']) }} €</td></tr>
+        @endif
         <tr class="total"><td><strong>= Amortissements différés à reporter à la clôture</strong></td><td class="r"><strong>{{ $fmtInt($s39['cloture']) }} €</strong></td></tr>
     </table>
 
