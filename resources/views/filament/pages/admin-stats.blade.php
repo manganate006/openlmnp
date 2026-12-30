@@ -97,7 +97,7 @@
                 <div class="as-card-value">{{ number_format(($stats['financial']['total_loans_capital_cents'] ?? 0) / 100, 0, ',', ' ') }} &euro;</div>
             </div>
             <div class="as-card">
-                <div class="as-card-label">Reservations {{ $stats['financial']['year'] }}</div>
+                <div class="as-card-label">Réservations {{ $stats['financial']['year'] }}</div>
                 <div class="as-card-value">{{ $stats['financial']['reservation_count'] }}</div>
             </div>
         </div>
