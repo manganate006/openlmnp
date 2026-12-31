@@ -72,6 +72,10 @@
     </ul>
     <p>Jusqu'à la version 1.6.7, la ligne 360 affichait par erreur le report d'amortissements, et la ligne 350 manquait. Si vous avez déjà déposé une liasse avec des amortissements différés antérieurs, comparez ces lignes avec la nouvelle version.</p>
 
+    <div class="ctx-warning">
+        <strong>Plafond de la loi de finances pour 2027 : pas encore calculé.</strong> La loi n° 2026-1330 du 30 décembre 2026 (article 17) limite l'amortissement déductible des logements à <strong>2,5 % et 10 000 €</strong> par an et par foyer fiscal, ou à <strong>1,5 % et 5 000 €</strong> pour un meublé de tourisme. OpenLMNP ne l'applique pas encore : au-delà de ces limites, le résultat affiché est trop bas. À la lettre du texte, les comptes 2026 sont concernés, mais l'administration ne l'a pas encore confirmé : vérifiez ce point avant de clôturer 2026. Un contrôle orange le rappelle sur cet écran et dans le PDF.
+    </div>
+
     <h3>D'où vient le résultat : le détail du résultat</h3>
     <p>Le PDF contient, juste après le 2033-B, une annexe <strong>« Détail du résultat »</strong> qui permet de refaire chaque ligne à la main, avec votre expert-comptable ou seul :</p>
     <ul>
@@ -93,7 +97,7 @@
     <p>Le cadre <strong>« Déficits reportables »</strong> du 2033-D (cases 982, 983, 984, 860 et 870, où 870 = 984 + 860) se laisse <strong>vide</strong> en location meublée non professionnelle : la notice officielle le réserve aux sociétés à l'impôt sur les sociétés. Vous suivez pourtant deux reports bien distincts, et les mélanger, c'est déclarer des reports que vous n'avez pas.</p>
     <ul>
         <li data-icon="&#x1F4C9;"><strong>Vos déficits reportables</strong> : l'administration les reprend elle-même en cases 5GA à 5GJ de la 2042-C-PRO, une case par année d'origine. Un déficit de location meublée non professionnelle ne s'impute que sur vos <strong>bénéfices de même nature</strong>, et seulement pendant <strong>dix ans</strong> (CGI art. 156, I-1&deg; ter). Il ne s'impute jamais sur votre salaire. Le PDF détaille le stock dans l'annexe « Déficits antérieurs ».</li>
-        <li data-icon="&#x1F522;"><strong>Vos amortissements différés</strong> : la part d'amortissement que vous n'avez pas pu déduire parce qu'elle aurait creusé un déficit. Elle se reporte <strong>sans limite de durée</strong> et n'est pas un déficit. Elle n'a pas de case : l'écran et le PDF en donnent le suivi (ouverture, différés de l'exercice en ligne 318, repris en ligne 350, clôture), à conserver d'une année sur l'autre.</li>
+        <li data-icon="&#x1F522;"><strong>Vos amortissements différés</strong> : la part d'amortissement que vous n'avez pas pu déduire parce qu'elle aurait creusé un déficit. Elle n'est pas un déficit. Celle des exercices clos jusqu'en 2026 s'utilise <strong>jusqu'en 2036</strong>, celle des exercices suivants est perdue (loi de finances pour 2027). Elle n'a pas de case : l'écran et le PDF en donnent le suivi (ouverture, différés de l'exercice en ligne 318, repris en ligne 350, clôture), à conserver d'une année sur l'autre.</li>
     </ul>
     <p>Jusqu'à la 2.0, OpenLMNP remplissait ce cadre : les déficits en 982 à 984, et les amortissements différés en 870. Beaucoup de cabinets y portent aussi ces derniers : c'est pourquoi la reprise d'un dossier les cherche encore en case 870 de votre ancienne liasse.</p>
 

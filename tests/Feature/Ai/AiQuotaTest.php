@@ -104,7 +104,7 @@ it('ne compte pas les appels des autres utilisateurs', function () {
 it('repart de zéro au changement de mois', function () {
     config(['ai.docs_monthly_quota' => 2]);
 
-    logAiCalls($this->user, 'documents', 5, at: now()->subMonth());
+    logAiCalls($this->user, 'documents', 5, at: now()->subMonthNoOverflow());
 
     expect(AiQuota::for($this->user, 'documents')->used())->toBe(0)
         ->and(AiQuota::check($this->user, 'documents'))->toBeTrue();

@@ -115,7 +115,7 @@
 
             <div class="help-step"><span class="help-step-num">2</span><div class="help-step-text"><strong>Cr&eacute;ez l'exercice fiscal</strong> &mdash; Allez dans <a href="/fiscal-year-wizard" style="color:var(--olmnp-info-accent);text-decoration:underline;font-weight:600;">Fiscal &gt; Nouvel exercice</a> et s&eacute;lectionnez l'ann&eacute;e. L'assistant v&eacute;rifie la coh&eacute;rence de vos donn&eacute;es.</div></div>
 
-            <div class="help-step"><span class="help-step-num">3</span><div class="help-step-text"><strong>Calculez le r&eacute;sultat fiscal</strong> &mdash; Cliquez sur <strong>&laquo;&nbsp;Calculer&nbsp;&raquo;</strong> dans l'exercice. OpenLMNP calcule : recettes &minus; charges &minus; amortissements (plafonn&eacute;s pour ne pas cr&eacute;er de d&eacute;ficit). L'exc&eacute;dent d'amortissement est report&eacute; ind&eacute;finiment.</div></div>
+            <div class="help-step"><span class="help-step-num">3</span><div class="help-step-text"><strong>Calculez le r&eacute;sultat fiscal</strong> &mdash; Cliquez sur <strong>&laquo;&nbsp;Calculer&nbsp;&raquo;</strong> dans l'exercice. OpenLMNP calcule : recettes &minus; charges &minus; amortissements (plafonn&eacute;s pour ne pas cr&eacute;er de d&eacute;ficit). L'exc&eacute;dent d'amortissement est report&eacute; sur les exercices suivants.</div></div>
 
             <div class="help-step"><span class="help-step-num">4</span><div class="help-step-text"><strong>Consultez le <a href="/simulator" style="color:var(--olmnp-info-accent);text-decoration:underline;font-weight:600;">simulateur</a></strong> &mdash; Comparez le r&eacute;gime r&eacute;el avec le micro-BIC pour v&eacute;rifier que le r&eacute;el reste avantageux. Micro-BIC 2026 : abattement 50&nbsp;% (class&eacute;) ou 30&nbsp;% (non class&eacute;).</div></div>
 
@@ -141,7 +141,7 @@
             </h3>
             <dl class="help-faq">
                 <dt>Amortissement</dt>
-                <dd>D&eacute;duire chaque ann&eacute;e une fraction de la valeur du bien et des meubles. C'est le principal avantage du r&eacute;gime r&eacute;el. L'amortissement ne peut pas cr&eacute;er de d&eacute;ficit : l'exc&eacute;dent est report&eacute; sur les ann&eacute;es suivantes sans limite.</dd>
+                <dd>D&eacute;duire chaque ann&eacute;e une fraction de la valeur du bien et des meubles. C'est le principal avantage du r&eacute;gime r&eacute;el. L'amortissement ne peut pas cr&eacute;er de d&eacute;ficit : l'exc&eacute;dent est report&eacute; sur les ann&eacute;es suivantes. La loi de finances pour 2027 supprime ce report &agrave; partir des exercices clos en 2027 et plafonne l'amortissement des logements&nbsp;: OpenLMNP n'applique pas encore ces deux r&egrave;gles.</dd>
                 <dt>Prorata temporis</dt>
                 <dd>La premi&egrave;re ann&eacute;e d'activit&eacute;, l'amortissement est calcul&eacute; au prorata du nombre de jours restants. OpenLMNP g&egrave;re ce calcul automatiquement.</dd>
                 <dt>Quote-part</dt>

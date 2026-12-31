@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Models\Property;
 use App\Services\ProjectionService;
+use App\Support\DepreciationCap2027;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -71,6 +72,8 @@ class GetProjection extends Tool
             'expense_growth' => $expenseGrowth,
             'properties_count' => $properties->count(),
             'rows'          => $rows,
+            // Loi de finances pour 2027 : ni le plafond ni la fin du report ne sont encore calculés.
+            'depreciation_cap_warning' => DepreciationCap2027::projectionNotice(),
         ]);
     }
 

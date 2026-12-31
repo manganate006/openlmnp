@@ -126,6 +126,12 @@
                 </div>
             @endif
 
+            @if($r['depreciation_cap_warning'] ?? null)
+                <div class="sim-verdict sim-verdict-amber">
+                    <div>{{ $r['depreciation_cap_warning'] }}</div>
+                </div>
+            @endif
+
             {{-- Verdict --}}
             @if($r['recommended'] === 'real')
                 <div class="sim-verdict sim-verdict-green">

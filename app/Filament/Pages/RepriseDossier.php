@@ -963,7 +963,7 @@ class RepriseDossier extends Page
             'Vos frais d\'acquisition sont déjà amortis par l\'application : leur ligne ne sera pas recopiée une seconde fois.',
             'Une case vide sur votre liasse restera vide ici — jamais un zéro qui ressemblerait à un montant lu.',
             'Le cumul repris s\'arrête au dernier exercice tenu par votre cabinet : sans cette borne, la case 030 compte double.',
-            'Différé n\'est pas déficit : le premier se reporte sans limite de durée, le second s\'éteint au bout de dix ans.',
+            'Différé n\'est pas déficit : le premier, arrêté fin 2026, s\'utilise jusqu\'en 2036, le second s\'éteint au bout de dix ans.',
             'Rien ne sera écrit avant votre relecture : la lecture n\'est qu\'une proposition, ligne à ligne.',
         ];
     }

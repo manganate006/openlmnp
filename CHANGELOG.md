@@ -6,6 +6,20 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [2.7.2] - 2027-01-03
 
+### À savoir
+
+- **Plafond d'amortissement de la loi de finances pour 2027 : signalé, pas encore calculé.** La
+  loi n° 2026-1330 du 30 décembre 2026 (article 17) limite l'amortissement déductible des
+  logements à 2,5 % et 10 000 € par an et par foyer fiscal, ou à 1,5 % et 5 000 € pour un meublé
+  de tourisme. L'amortissement non déduit des exercices clos à partir de 2027 est perdu, et le
+  stock arrêté fin 2026 s'utilise jusqu'en 2036.
+  - à la lettre du texte, les comptes 2026 sont concernés par le plafond, mais l'administration
+    ne l'a pas encore confirmé
+  - OpenLMNP n'applique pas encore ces règles : un avertissement l'indique à partir de l'exercice
+    2026 sur la télédéclaration, dans la liasse, l'assistant de clôture, le simulateur, la
+    projection et les outils MCP (`get_fiscal_year`, `get_simulation`, `get_projection`)
+  - l'aide n'écrit plus que l'amortissement différé se reporte sans limite
+
 ### Corrigé
 
 - **Un résultat différent de celui de la liasse sur plusieurs écrans.** Jusqu'à la 2.7.1,

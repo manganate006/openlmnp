@@ -560,7 +560,7 @@ class OnboardingWizard extends Page implements HasForms
                         . '<li>Chaque composant est amorti sur sa durée propre</li>'
                         . '<li>Le terrain (non amortissable) est exclu de la base</li>'
                         . '<li>L\'amortissement est plafonné : il ne peut pas créer de déficit</li>'
-                        . '<li>L\'excédent est reporté indéfiniment</li>'
+                        . '<li>L\'excédent des exercices clos jusqu\'en 2026 est reporté, au plus tard jusqu\'en 2036. À partir de 2027, il est perdu</li>'
                         . '</ul>'
                         . '<p class="mt-3 text-xs text-blue-600 dark:text-blue-500">Vous pourrez ajouter des travaux et du mobilier plus tard.</p>'
                         . '</div>'

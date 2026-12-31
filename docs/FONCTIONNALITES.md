@@ -54,7 +54,10 @@ intérieurs, plomberie/sanitaire…), chacun avec sa propre durée d'amortisseme
   valider. L'assistant de reprise enregistre ces deux dates quand vous répondez « J'étais au
   micro-BIC avant »
 - **Amortissement différé** : l'amortissement ne peut pas créer de déficit ; l'excédent
-  est reporté sans limite de durée et déduit sur les exercices suivants
+  est reporté et déduit sur les exercices suivants
+- **Plafond de la loi de finances pour 2027** (loi n° 2026-1330, art. 17) : pas encore calculé. Un
+  avertissement le signale à partir de l'exercice 2026 (télédéclaration, liasse, clôture,
+  simulateur, projection, MCP)
 - **Frais de notaire et d'agence** : quatre traitements au choix, à aligner sur ce qu'a fait
   votre comptable — amortis séparément sur leur propre durée, intégrés au coût du bien (ils
   rejoignent alors la base amortissable et se répartissent terrain / bâti), passés en charges

@@ -137,7 +137,7 @@
                         Jusqu'à la version 1.3.2, les cases <strong>982</strong>, <strong>983</strong> et <strong>984</strong>
                         — qui suivent vos <strong>déficits reportables</strong> — recevaient en réalité le montant de vos
                         <strong>amortissements réputés différés</strong>. Ce sont deux choses différentes : l'amortissement
-                        différé se reporte sans limite de durée, le déficit s'impute sur les dix années suivantes.
+                        différé se reporte sur vos résultats suivants, le déficit s'impute sur les dix années suivantes.
                     </p>
                     <p style="font-size:14px;color:var(--olmnp-warning-fg);">
                         Une liasse téléchargée ou transmise avec la version 1.3.2 ou une version antérieure porte

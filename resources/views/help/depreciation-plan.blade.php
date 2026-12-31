@@ -22,6 +22,6 @@
     </div>
 
     <div class="ctx-warning" style="margin-top:12px;">
-        <strong>Déductible ne veut pas dire déduit en totalité.</strong> L'amortissement ne peut pas créer de déficit : l'excédent est différé (art. 39 C du CGI) et reporté sur les exercices suivants. Ce report se calcule pour l'ensemble du bien, pas élément par élément : il se lit dans la liasse (ligne 318 du 2033-B et suivi des amortissements différés).
+        <strong>Déductible ne veut pas dire déduit en totalité.</strong> L'amortissement ne peut pas créer de déficit : l'excédent est différé (art. 39 C du CGI) et reporté sur les exercices suivants. Ce report se calcule pour l'ensemble du bien, pas élément par élément : il se lit dans la liasse (ligne 318 du 2033-B et suivi des amortissements différés). Le plan n'applique pas encore le plafond annuel de la loi de finances pour 2027 (2,5 % et 10 000 €, ou 1,5 % et 5 000 € pour un meublé de tourisme).
     </div>
 </div>

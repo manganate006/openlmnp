@@ -259,7 +259,7 @@ it('explique le 2033-D comme le code le calcule', function () {
         ->toContain('984')
         ->toContain('870')
         ->toContain('dix ans')
-        ->toContain('sans limite de durée')
+        ->toContain('jusqu\'en 2036')
         ->toContain('870 = 984 + 860')
         ->toContain('5GA à 5GJ');
 

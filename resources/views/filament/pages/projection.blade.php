@@ -125,6 +125,11 @@
                     }
                 @endphp
 
+                <div style="margin-top:12px;padding:12px 16px;background:var(--olmnp-warning-bg);border:1px solid var(--olmnp-warning-solid);border-radius:8px;font-size:14px;color:var(--olmnp-warning-fg);">
+                    {{ \App\Support\DepreciationCap2027::projectionNotice() }}
+                    <a href="{{ \App\Support\DepreciationCap2027::SOURCE_URL }}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:600;">Lire la loi</a>
+                </div>
+
                 @if($tippingYear)
                     <div style="margin-top:12px;padding:12px 16px;background:var(--olmnp-warning-bg);border:1px solid var(--olmnp-warning-solid);border-radius:8px;font-size:14px;color:var(--olmnp-warning-fg);">
                         <strong>Point de bascule en {{ $tippingYear }}</strong> : à partir de cette année, le micro-BIC 50% devient plus avantageux que le régime réel.
@@ -148,7 +153,7 @@
                     <li><strong>Années avec un astérisque</strong> : recettes et charges estimées d'après la moyenne de vos années saisies</li>
                     <li><strong>Charges</strong> : commissions de plateforme, intérêts, assurance et frais d'emprunt compris</li>
                     <li><strong>Amortissements déduits</strong> : montant effectivement déduit après plafonnement (ne peut pas créer de déficit)</li>
-                    <li><strong>Différés</strong> : amortissements non déduits cette année, reportables indéfiniment</li>
+                    <li><strong>Différés</strong> : amortissements non déduits cette année, reportés par cette projection (la loi supprime ce report à partir de 2027)</li>
                     <li><strong>Résultat réel</strong> : base imposable ajoutée au foyer fiscal ; un montant négatif est un déficit</li>
                     <li><strong>Micro-BIC 50%</strong> : résultat si vous étiez en micro-BIC meublé classé</li>
                     <li>Quand le <strong>résultat réel dépasse le micro-BIC</strong>, envisagez de repasser en micro-BIC</li>
@@ -392,7 +397,7 @@
                         <h4 style="font-weight:600;margin-bottom:6px;">Formules cl&eacute;s</h4>
                         <ul style="font-size:13px;color:var(--olmnp-fg-muted);list-style:disc;padding-left:20px;line-height:2;">
                             <li><strong>Plafonnement</strong> : Amort. d&eacute;duits = min(amort. disponibles, max(0, recettes &minus; charges)). L'amortissement ne peut jamais cr&eacute;er de d&eacute;ficit.</li>
-                            <li><strong>Diff&eacute;r&eacute;s</strong> : Les amortissements non d&eacute;duits sont report&eacute;s sur les ann&eacute;es suivantes, sans limite de dur&eacute;e.</li>
+                            <li><strong>Diff&eacute;r&eacute;s</strong> : Les amortissements non d&eacute;duits sont report&eacute;s sur les ann&eacute;es suivantes. La loi de finances pour 2027 supprime ce report &agrave; partir de 2027, ce que la projection n'applique pas encore.</li>
                             <li><strong>Micro-BIC 50%</strong> : Recettes &times; 50% (abattement meubl&eacute; de tourisme class&eacute;).</li>
                         </ul>
                     </div>

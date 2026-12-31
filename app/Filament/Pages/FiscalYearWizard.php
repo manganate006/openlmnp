@@ -7,6 +7,7 @@ use App\Models\FiscalYear;
 use App\Models\Income;
 use App\Models\Property;
 use App\Services\FiscalYearService;
+use App\Support\DepreciationCap2027;
 use App\Support\DossierContext;
 use App\Support\MicroBicRules;
 use BackedEnum;
@@ -227,7 +228,7 @@ class FiscalYearWizard extends Page
                             ->label('Amortissements différés N−1')
                             ->content(fn () => $this->buildPlaceholderHtml(
                                 $this->getPreviousDeferred(),
-                                'Report de l\'exercice précédent (non limités dans le temps)',
+                                'Report de l\'exercice précédent (utilisable jusqu\'en 2036)',
                                 'wz-purple'
                             )),
 
@@ -251,7 +252,7 @@ class FiscalYearWizard extends Page
                             ->label('Amortissement différé (reporté N+1)')
                             ->content(fn () => $this->buildPlaceholderHtml(
                                 $this->getDeferredDepreciation(),
-                                'Excédent d\'amortissement reporté indéfiniment',
+                                'Excédent reporté, perdu pour les exercices clos à partir de 2027',
                                 'wz-purple'
                             )),
 
@@ -468,6 +469,10 @@ class FiscalYearWizard extends Page
 
     private function hasAlerts(): bool
     {
+        if (DepreciationCap2027::concerns($this->selectedYear(), $this->getCappedDepreciation())) {
+            return true;
+        }
+
         return $this->getYearIncomeCents() === 0
             || Property::count() === 0
             || $this->previousYearMissingError() !== null
@@ -783,6 +788,14 @@ class FiscalYearWizard extends Page
             $alerts[] = [
                 'Des exercices intermédiaires manquent dans la chaîne de reports. Les amortissements différés pourraient ne pas être correctement propagés.',
                 'danger',
+            ];
+        }
+
+        if (DepreciationCap2027::concerns($year, $this->getCappedDepreciation())) {
+            $alerts[] = [
+                e(DepreciationCap2027::notice($year))
+                . ' <a href="' . DepreciationCap2027::SOURCE_URL . '" target="_blank" rel="noopener" class="underline font-semibold">Lire la loi</a>.',
+                'warning',
             ];
         }
 

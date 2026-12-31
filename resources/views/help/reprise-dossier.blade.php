@@ -120,7 +120,7 @@
     modifiez ni la base ni la dur&eacute;e de la ligne.</p>
 
     <h3>Diff&eacute;r&eacute; n'est pas d&eacute;ficit</h3>
-    <p>L'<strong>amortissement diff&eacute;r&eacute;</strong> est la part d'amortissement que vous n'avez pas pu d&eacute;duire parce qu'elle aurait cr&eacute;&eacute; un d&eacute;ficit&nbsp;: elle se reporte sans limite de dur&eacute;e. Le <strong>d&eacute;ficit</strong>, lui, vient de vos charges, et ne s'impute que sur vos b&eacute;n&eacute;fices de location meubl&eacute;e des <strong>dix</strong> ann&eacute;es suivantes.</p>
+    <p>L'<strong>amortissement diff&eacute;r&eacute;</strong> est la part d'amortissement que vous n'avez pas pu d&eacute;duire parce qu'elle aurait cr&eacute;&eacute; un d&eacute;ficit&nbsp;: celle des exercices clos jusqu'en 2026 s'utilise jusqu'en 2036 (loi de finances pour 2027). Le <strong>d&eacute;ficit</strong>, lui, vient de vos charges, et ne s'impute que sur vos b&eacute;n&eacute;fices de location meubl&eacute;e des <strong>dix</strong> ann&eacute;es suivantes.</p>
 
     <h3>Faire lire la liasse par l'IA</h3>
     <p>Si l'intelligence artificielle est activ&eacute;e sur votre instance, l'&eacute;tape&nbsp;3 propose une <strong>troisi&egrave;me m&eacute;thode</strong>&nbsp;: d&eacute;poser votre liasse (PDF ou photos), et laisser le mod&egrave;le lire le tableau <strong>2033-C</strong> ligne &agrave; ligne ainsi que les cases de report. Quatre garde-fous&nbsp;:</p>

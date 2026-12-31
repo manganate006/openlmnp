@@ -9,7 +9,11 @@
 
     <h3>Résultat fiscal</h3>
     <p>Le calcul : <strong>Recettes - Charges - Amortissements = Résultat</strong></p>
-    <p>L'amortissement est plafonné pour ne pas créer de déficit. L'excédent non utilisé est reporté indéfiniment sur les années suivantes.</p>
+    <p>L'amortissement est plafonné pour ne pas créer de déficit. L'excédent non utilisé est reporté sur les années suivantes. Ce report prend fin avec les exercices clos à partir de 2027 : le stock arrêté fin 2026 s'utilise jusqu'en 2036.</p>
+
+    <div class="ctx-warning">
+        <strong>Plafond de la loi de finances pour 2027 : pas encore calculé.</strong> La loi n° 2026-1330 du 30 décembre 2026 (article 17) limite l'amortissement déductible des logements à <strong>2,5 % et 10 000 €</strong> par an et par foyer fiscal, ou à <strong>1,5 % et 5 000 €</strong> pour un meublé de tourisme. OpenLMNP ne l'applique pas encore : au-delà de ces limites, le résultat affiché est trop bas. À la lettre du texte, les comptes 2026 sont concernés, mais l'administration ne l'a pas encore confirmé : vérifiez ce point avant de clôturer 2026.
+    </div>
 
     <h3>Amortissements déduits</h3>
     <p>Un bloc, en bas de la fiche de l'exercice, répartit ce qui est <strong>admis en déduction</strong> cette année-là entre deux catégories qui ne se traitent pas pareil à la revente (voir l'onglet <strong>« Revente »</strong> de chaque bien) :</p>
@@ -36,7 +40,7 @@
     <h3>Exercice de reprise : les soldes d'ouverture</h3>
     <p>Vous arrivez d'un expert-comptable ou d'un autre logiciel ? Le bouton <strong>« Reprendre un dossier »</strong>, en haut de cette liste, saisit d'un coup ce que votre dernière liasse vous laisse en report. On ne renseigne pas ces montants exercice par exercice.</p>
     <ul>
-        <li data-icon="&#x1F522;"><strong>Amortissements différés</strong> &mdash; souvent portés en 2033-D case 870 par les cabinets, ou dans leur état de suivi. La part d'amortissement que vous n'avez pas pu déduire faute de bénéfice : elle se reporte <strong>sans limite de durée</strong>.</li>
+        <li data-icon="&#x1F522;"><strong>Amortissements différés</strong> &mdash; souvent portés en 2033-D case 870 par les cabinets, ou dans leur état de suivi. La part d'amortissement que vous n'avez pas pu déduire faute de bénéfice : celle des exercices clos jusqu'en 2026 s'utilise <strong>jusqu'en 2036</strong>.</li>
         <li data-icon="&#x1F4C9;"><strong>Déficits reportables</strong> &mdash; 2033-D case 984, à ventiler <strong>par année d'origine</strong> : chacun ne s'impute que sur vos bénéfices de location meublée des <strong>dix</strong> années suivantes. L'assistant affiche, pour chaque ligne, sa dernière année d'imputation.</li>
         <li data-icon="&#x1F5C3;"><strong>Amortissements cumulés</strong> &mdash; 2033-A case 030. Donnée de contrôle : elle sert à vérifier que la reprise tombe juste, elle n'entre dans aucun calcul de résultat.</li>
     </ul>

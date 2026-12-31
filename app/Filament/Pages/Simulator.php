@@ -12,6 +12,7 @@ use App\Models\RentMapIndicator;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
 use App\Services\TaxReturnService;
+use App\Support\DepreciationCap2027;
 use App\Support\MicroBicRules;
 use App\Support\SocialContributions;
 use BackedEnum;
@@ -185,6 +186,9 @@ class Simulator extends Page implements HasForms
             'micro_bic_available' => $comparison['available'],
             'micro_bic_unavailable_reason' => $comparison['unavailable_reason'],
             'micro_bic_warning' => $comparison['warning'] ?? null,
+            'depreciation_cap_warning' => DepreciationCap2027::concerns((int) $this->year, (int) $capping['deducted'])
+                ? DepreciationCap2027::notice((int) $this->year)
+                : null,
             // Charges détaillées
             'expenses_dedicated' => $this->fmt($totalExpensesDedicated),
             'expenses_shared' => $this->fmt($totalExpensesShared),

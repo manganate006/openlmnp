@@ -9,6 +9,7 @@ use App\Services\FiscalYearService;
 use App\Services\OpenData\RentMapDiscovery;
 use App\Services\OpenData\RentMapSource;
 use App\Services\TaxReturnService;
+use App\Support\DepreciationCap2027;
 use App\Support\SocialContributions;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Auth;
@@ -126,6 +127,10 @@ class GetSimulation extends Tool
             'loan_charges_euros'       => round($loanCharges / 100, 2),
             'expenses_total_euros'     => round($summary['expenses'] / 100, 2),
             'deducted_depreciation_euros' => round($summary['deducted_depreciation'] / 100, 2),
+            // Plafond de la loi de finances pour 2027, que le calcul n'applique pas encore.
+            'depreciation_cap_warning' => DepreciationCap2027::concerns($year, (int) $summary['deducted_depreciation'])
+                ? DepreciationCap2027::notice($year)
+                : null,
             'depreciation_by_property' => $depreciationDetails,
             'rent_benchmarks' => $rentBenchmarks,
             'rent_map_vintage' => $rentMapVintage,

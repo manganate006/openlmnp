@@ -7,6 +7,7 @@ use App\Models\FiscalYear;
 use App\Models\Property;
 use App\Models\PropertyComponent;
 use App\Models\User;
+use App\Support\DepreciationCap2027;
 use App\Support\Indivision;
 use App\Support\SocialContributions;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -511,6 +512,16 @@ class TaxReturnService
 
         if ($year !== null && ($missing = self::checkUnrecordedFees($properties, $year)) !== null) {
             $checks[] = $missing;
+        }
+
+        // Amortissement déduit de l'exercice : dotation (254) − part différée (318) + reprise (350).
+        if ($year !== null && DepreciationCap2027::concerns($year, (int) ($form2033B['254'] - $form2033B['318'] + $form2033B['350']))) {
+            $checks[] = [
+                'id' => 'plafond_lf2027',
+                'status' => self::CHECK_WARNING,
+                'delta' => 0,
+                'message' => DepreciationCap2027::notice($year),
+            ];
         }
 
         return $checks;
@@ -1231,7 +1242,7 @@ class TaxReturnService
      * l'amortissement différé, sous l'intitulé « Total des déficits restant à reporter ». La
      * notice veut 870 = 984 + 860, et le cadre vide.
      *
-     * Les amortissements différés (art. 39 C, II) se reportent sans limite de durée et n'ont
+     * Les amortissements différés (art. 39 C, II) se reportent (stock de fin 2026 : jusqu'en 2036) et n'ont
      * pas de case : leur stock est suivi à part (`suivi_39c`), comme l'état de suivi libre que
      * tiennent les cabinets. Clôture = ouverture + différés de l'exercice (318) − repris (350).
      * Beaucoup de cabinets le portent néanmoins en 870 : l'assistant de reprise continue de le

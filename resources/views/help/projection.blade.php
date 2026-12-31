@@ -16,6 +16,10 @@
     </ul>
     <p>Les charges comprennent les commissions de plateforme, les intérêts, l'assurance et les frais d'emprunt. Un résultat négatif est un déficit.</p>
 
+    <div class="ctx-warning">
+        <strong>Plafond de la loi de finances pour 2027 : pas encore calculé.</strong> La loi n° 2026-1330 du 30 décembre 2026 (article 17) limite l'amortissement déductible des logements à <strong>2,5 % et 10 000 €</strong> par an et par foyer fiscal, ou à <strong>1,5 % et 5 000 €</strong> pour un meublé de tourisme. OpenLMNP ne l'applique pas encore : au-delà de ces limites, le résultat affiché est trop bas. À partir de 2027, l'amortissement non déduit est en outre perdu, alors que la projection le reporte encore.
+    </div>
+
     <h3>Hypothèses</h3>
     <p>La projection suppose que vos recettes et charges estimées restent stables par défaut. Utilisez les <strong>taux de croissance</strong> pour simuler une hausse annuelle des loyers ou des charges (ex : +2%/an pour les revenus, +1%/an pour les charges). La croissance ne s'applique qu'aux années estimées, et jamais à l'emprunt, qui suit l'échéancier de vos prêts.</p>
 

@@ -5,6 +5,7 @@ namespace App\Mcp\Tools;
 use App\Models\FiscalYear;
 use App\Services\DeductedDepreciationService;
 use App\Services\FiscalYearService;
+use App\Support\DepreciationCap2027;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -40,9 +41,13 @@ class GetFiscalYear extends Tool
             'deferred_depreciation_eur' => bcdiv((string) $fy->deferred_depreciation, '100', 2),
             'previous_deferred_eur'     => bcdiv((string) $fy->previous_deferred, '100', 2),
             'fiscal_result_eur'         => $fy->fiscal_result_euros,
+            // Plafond de la loi de finances pour 2027, que le calcul n'applique pas encore.
+            'depreciation_cap_warning'  => DepreciationCap2027::concerns((int) $fy->year, (int) $fy->capped_depreciation)
+                ? DepreciationCap2027::notice((int) $fy->year)
+                : null,
             // Déficits reportables — DISTINCTS des amortissements différés : ils s'imputent sur
             // les seuls bénéfices de même nature des dix années suivantes (CGI art. 156, I-1° ter),
-            // là où l'amortissement différé se reporte sans limite de durée (art. 39 C, II-3).
+            // là où l'amortissement différé se reporte (art. 39 C, II-3 ; stock de fin 2026 : jusqu'en 2036).
             'deficits'                  => [
                 'previous_eur'     => bcdiv((string) $fy->previous_deficit, '100', 2),
                 'imputed_eur'      => bcdiv((string) $fy->deficit_imputed, '100', 2),

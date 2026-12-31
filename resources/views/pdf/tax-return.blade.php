@@ -285,8 +285,9 @@
     <h2 style="font-size:11px;">Plafonnement des amortissements (art. 39 C du CGI)</h2>
     <p class="small">
         L'amortissement ne peut pas créer ni augmenter un déficit : il n'est déduit que dans la
-        limite du résultat avant amortissement. Ce qui dépasse est mis en report, sans limite
-        de durée, et repris les années suivantes.
+        limite du résultat avant amortissement. Ce qui dépasse est mis en report
+        et repris les années suivantes. Le stock arrêté fin 2026 s'utilise jusqu'en 2036 (loi de
+        finances pour 2027).
     </p>
     <table>
         <tr><td>Recettes retenues, nettes des commissions de plateforme</td><td class="r" style="width:120px;">{{ $fmt($cap['income']) }} €</td></tr>

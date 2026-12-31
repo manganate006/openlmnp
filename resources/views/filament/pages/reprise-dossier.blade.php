@@ -1226,7 +1226,8 @@
                         <div class="rp-note rp-note-info" style="margin-top:0">
                             <b>Différé n'est pas déficit.</b>
                             L'<strong>amortissement différé</strong> est la part d'amortissement que vous n'avez pas pu
-                            déduire parce qu'elle aurait créé un déficit : elle se reporte sans limite de durée. Le
+                            déduire parce qu'elle aurait créé un déficit : celle des exercices clos jusqu'en 2026
+                            s'utilise jusqu'en 2036 (loi de finances pour 2027). Le
                             <strong>déficit</strong>, lui, vient de vos charges, et ne s'impute que sur vos bénéfices de
                             location meublée des dix années suivantes.
                         </div>
