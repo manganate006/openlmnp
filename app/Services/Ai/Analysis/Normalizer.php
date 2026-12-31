@@ -960,6 +960,7 @@ final class Normalizer
             // agence, honoraires) sont déjà amortis par l'application à partir
             // des frais saisis à l'étape 2 du wizard : la ligne est marquée pour
             // que la relecture la montre, et l'assistant ne la recopie pas.
+            // Un usufruit reçoit la même rubrique, mais l'assistant le recopie.
             if (preg_match('/frais|notaire|honoraire|acquisition|incorporel/iu', $label)) {
                 $category = PropertyComponent::CERFA_CATEGORY_INTANGIBLE;
             }

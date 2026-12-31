@@ -20,6 +20,17 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
     projection et les outils MCP (`get_fiscal_year`, `get_simulation`, `get_projection`)
   - l'aide n'écrit plus que l'amortissement différé se reporte sans limite
 
+### Ajouté
+
+- **Usufruit et autres immobilisations incorporelles.** Un composant peut maintenant être rangé
+  en « Immobilisations incorporelles (410 / 500) » : il s'imprime en cases 014 et 016 du bilan,
+  comptes 68111 et 2808 dans le FEC, au lieu de « Autres immobilisations ». Le total des immobilisations ne change pas.
+  - à la **reprise d'une liasse**, une ligne « usufruit » est recopiée d'elle-même. La ligne
+    « Immobilisations incorporelles », qui porte le plus souvent les frais d'acquisition, reste
+    écartée, avec un bouton pour la reprendre
+  - une **durée non entière** (20,4 ans) se saisit à l'année supérieure, avec la dotation du
+    cabinet : la dernière annuité prend seulement ce qui reste à amortir
+
 ### Corrigé
 
 - **Un résultat différent de celui de la liasse sur plusieurs écrans.** Jusqu'à la 2.7.1,
@@ -41,6 +52,9 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 - **Un écart d'affichage, pas de liasse** : pour ces écrans, la liasse et le FEC étaient justes.
   Il n'y a rien à corriger dans une déclaration établie avec la liasse, sauf dans le cas des
   frais d'acquisition décrit plus bas.
+- **Amortissement au-delà de la valeur.** Un composant saisi en montants, dont la dotation
+  multipliée par la durée dépassait la valeur, continuait de s'amortir après l'avoir atteinte.
+  L'amortissement s'arrête maintenant à la valeur. Un exercice clôturé n'est pas modifié.
 - **Suivi des amortissements différés faussé par les arrondis.** Dans le 2033-D, le stock à
   reporter pouvait s'écarter de quelques euros du vrai, voire s'afficher à -2 €, et différer de
   l'ouverture de l'année suivante. Il est maintenant exact à l'euro près, et l'écart d'arrondi

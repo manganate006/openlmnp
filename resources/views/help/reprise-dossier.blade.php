@@ -97,6 +97,13 @@
     en les amortissant avec le bien&nbsp;: des frais que votre liasse amortit ne se repassent jamais en
     charges.</p>
 
+    <h3>Une ligne &laquo;&nbsp;Immobilisations incorporelles&nbsp;&raquo; sur votre liasse</h3>
+    <p>Elle porte le plus souvent vos frais d'acquisition, que l'application amortit d&eacute;j&agrave;&nbsp;:
+    la lecture automatique la laisse donc de c&ocirc;t&eacute;. Si elle porte autre chose, un usufruit
+    par exemple, cliquez sur <strong>&laquo;&nbsp;Ce ne sont pas des frais d'acquisition&nbsp;: reprendre&nbsp;&raquo;</strong>
+    avant de recopier les lignes. Une ligne dont l'intitul&eacute; contient &laquo;&nbsp;usufruit&nbsp;&raquo; est
+    reprise d'elle-m&ecirc;me, sauf si elle parle de frais, de notaire ou d'honoraires.</p>
+
     <h3>L'ordre des causes possibles</h3>
     <p>Quand un &eacute;cart reste &agrave; v&eacute;rifier, l'&eacute;tape&nbsp;5 commence par les causes que
     vos chiffres appuient par un <strong>montant</strong> (vos frais d'acquisition, par exemple), puis

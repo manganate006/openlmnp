@@ -6,6 +6,7 @@ use App\Models\AccountingEntry;
 use App\Models\FiscalYear;
 use App\Models\Income;
 use App\Models\Property;
+use App\Models\PropertyComponent;
 
 /**
  * Génère les écritures comptables à partir des données saisies
@@ -334,7 +335,11 @@ class AccountingEntryService
                 continue;
             }
 
-            $creditAccount = self::DEPRECIATION_ACCOUNT_MAP[$detail['name']] ?? '28188';
+            // Une incorporelle (usufruit) a ses propres comptes : 68111 et 2808.
+            $isIntangible = ($detail['cerfa_category'] ?? null) === PropertyComponent::CERFA_CATEGORY_INTANGIBLE;
+            $creditAccount = $isIntangible
+                ? '2808'
+                : (self::DEPRECIATION_ACCOUNT_MAP[$detail['name']] ?? '28188');
             $ref = "AMO-{$pieceNum}";
 
             // Débit dotations
@@ -342,7 +347,7 @@ class AccountingEntryService
                 'fiscal_year_id' => $fiscalYear->id,
                 'property_id'    => $property->id,
                 'entry_date'     => $yearEnd,
-                'account_code'   => '68112',
+                'account_code'   => $isIntangible ? '68111' : '68112',
                 'label'          => 'Dotation amortissement - ' . $detail['name'],
                 'debit'          => $amount,
                 'credit'         => 0,

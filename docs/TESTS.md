@@ -1,6 +1,6 @@
 # Couverture de tests
 
-OpenLMNP est couvert par **2 834 tests automatisés (12 558 assertions)** écrits avec
+OpenLMNP est couvert par **2 848 tests automatisés (12 618 assertions)** écrits avec
 [Pest PHP](https://pestphp.com). La suite s'exécute à chaque push via
 [GitHub Actions](https://github.com/manganate006/openlmnp/actions/workflows/tests.yml).
 
@@ -69,6 +69,7 @@ vendor/bin/pest --filter="Vault"
 | Vérification d'un fournisseur | 11 | Refus sans clé, contrôles gratuits, sondes facturées, code d'échec |
 | Justificatifs d'avant Laravel 11 | 9 | Repli sur l'ancienne racine de stockage |
 | Liasse 2033-C | 8 | Bouclage du tableau |
+| Composants incorporels (usufruit) | 14 | Cases 014/016 et 410/500, fin du plan à la valeur, cumul repris, reprise de liasse, ligne ambiguë |
 | Exercices fiscaux orphelins | 8 | Détection et rattachement |
 | Requêtes simultanées et SQLite | 4 | Workers, WAL, mode de transaction |
 | Import annuel CSV | 2 | Recettes Airbnb effectivement importées |
@@ -97,9 +98,9 @@ vendor/bin/pest --filter="Vault"
 | Relevé annuel de plateforme | 29 | Une recette par mois loué, au **brut**, commission à part ; sommes qui retombent au centime sur le récapitulatif ; dernier jour du mois, **février bissextile** compris ; commission jamais négative ; mois remboursé signalé au lieu d'être escamoté ; taxe de séjour signalée mais non répartie ; **garde contre le double comptage d'une année** ; l'année corrigée à l'écran fait foi ; invariant `required` ↔ `properties` du schéma ; **et la confirmation d'un relevé bancaire**, chemin que rien ne couvrait |
 | Version & changelog | 45 | Page « Nouveautés » ouverte à tous, relevé mis en cache et sans appel réseau au montage, notes de version rendues et assainies, plus aucune version en dur ; notes lues dans le `CHANGELOG.md` livré (hors ligne, sous-sections internes retirées, fichier présent dans l'archive de release), GitHub limité aux versions plus récentes, fenêtre après mise à jour (jamais en démonstration) |
 | Suites ajoutées depuis (détail non ventilé) | 1 601 | Coffre-fort à paire de clés, **module IA** (socle, huit fournisseurs, analyse de justificatifs, assistant, lecture de liasse), orphelins d'exercices, avis in-app, import annuel, estimation DVF de la valeur vénale, justificatifs restés à la racine d'avant Laravel 11, frais d'acquisition, valeur brute des actifs, rapport de diagnostic, formulaires annoncés, recouvrement du cumul repris, quote-part appliquée une seule fois, consentement aux traceurs, dossiers liés et indivision, rétention des données, baux et loyers, Sirene, DPE, carte des loyers, affichage mobile, changements d'assurance, régularisations négatives, cotisations sociales du loueur de courte durée, double authentification, import des baux et quittances, rappel IRL, compteurs de télémétrie, proposition d'abonnement de la démo, 1re échéance d'emprunt à période brisée, amortissements réintégrables à la revente (#33), occupation personnelle en avantage en nature, recettes Airbnb importées au montant net (détection, encart, commande de réparation), régularisations Airbnb et lignes ignorées affichées dans l'aperçu, traductions françaises de Filament et libellés masqués, résultat identique à la liasse sur chaque écran et outil MCP, frais d'acquisition passés en charges mais non saisis, avertissement sur le plafond d'amortissement de la loi de finances pour 2027… |
-| **Total** | **2 834** | **12 558 assertions** |
+| **Total** | **2 848** | **12 618 assertions** |
 
-| **Total mesuré par la suite** (31 décembre 2026, version 2.7.2) | **2 834** | **12 558 assertions** |
+| **Total mesuré par la suite** (31 décembre 2026, version 2.7.2) | **2 848** | **12 618 assertions** |
 
 > Les lignes ci-dessus regroupent par thème, pas par fichier : leur somme approche le total sans
 > l'égaler. Le chiffre qui fait foi est celui de la dernière ligne, rendu par la suite elle-même.

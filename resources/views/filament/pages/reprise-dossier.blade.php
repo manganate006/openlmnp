@@ -891,14 +891,21 @@
                                             <table class="rp-ai-table">
                                                 <thead><tr><th>Ligne</th><th>Base</th><th>Durée</th><th>Dotation</th><th>Cumul</th><th></th></tr></thead>
                                                 <tbody>
-                                                @forelse($liasseResult->rows as $row)
+                                                @forelse($liasseResult->rows as $rowIndex => $row)
                                                     @php
                                                         $bucket = ($row['confidence'] ?? 0) >= 0.85 ? 'high' : (($row['confidence'] ?? 0) >= 0.6 ? 'medium' : 'low');
-                                                        $dejaPortee = ($row['cerfa_category'] ?? null) === \App\Models\PropertyComponent::CERFA_CATEGORY_INTANGIBLE;
+                                                        $dejaPortee = $this->liasseRowLeftAside((int) $rowIndex, $row);
                                                     @endphp
                                                     <tr @class(['rp-ai-doubt' => $bucket === 'low', 'rp-ai-carried' => $dejaPortee])
                                                         @if($dejaPortee) title="Déjà portée par l'application : elle amortit vos frais d'acquisition depuis l'étape 2, cette ligne ne sera pas recopiée." aria-label="Ligne déjà portée par l'application" @endif>
-                                                        <td>@if($dejaPortee)<span class="rp-ai-mark" aria-hidden="true">&#x21A9;</span>@endif{{ $row['label'] }}</td>
+                                                        <td>@if($dejaPortee)<span class="rp-ai-mark" aria-hidden="true">&#x21A9;</span>@endif{{ $row['label'] }}
+                                                            @if($this->liasseRowIsAmbiguous($row) && ! $this->liasseApplied)
+                                                                <br>
+                                                                <button type="button" class="rp-btn rp-btn-ghost" wire:click="toggleLiasseIntangible({{ (int) $rowIndex }})">
+                                                                    {{ $dejaPortee ? 'Ce ne sont pas des frais d\'acquisition : reprendre' : 'Ce sont mes frais d\'acquisition : écarter' }}
+                                                                </button>
+                                                            @endif
+                                                        </td>
                                                         <td>{{ isset($row['base']) ? $this->formatEuros($row['base']) : '—' }}</td>
                                                         <td>{{ ($row['duration_years'] ?? null) ? $row['duration_years'] . ' ans' : '—' }}</td>
                                                         <td>{{ isset($row['annual']) ? $this->formatEuros($row['annual']) : '—' }}</td>

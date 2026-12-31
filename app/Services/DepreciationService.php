@@ -549,6 +549,7 @@ class DepreciationService
                 'type'   => 'building',
                 'name'   => $component->name,
                 'amount' => $annual,
+                'cerfa_category' => $component->cerfaCategory(),
             ];
         }
 
@@ -944,15 +945,55 @@ class DepreciationService
 
     /**
      * Calcule l'amortissement d'un composant immeuble pour une année.
+     *
+     * ⚠️ La dotation d'une ligne saisie en MONTANTS est celle du cabinet : multipliée par la
+     * durée, elle peut dépasser la base (un plan de 20,4 ans saisi sur 21). On n'amortit
+     * jamais plus que la valeur : la dernière annuité prend ce qui reste, et rien ensuite.
+     * Une ligne ventilée n'est pas concernée, sa dotation est tronquée depuis la base.
      */
     private function calculateComponentForYear(PropertyComponent $component, Property $property, int $year): string
     {
-        return $this->planAnnuityForYear(
-            (string) $component->annual_depreciation,
-            $this->componentStartDate($component, $property),
-            (int) $component->duration_years,
-            $year,
-        );
+        $annual = (string) $component->annual_depreciation;
+        $start = $this->componentStartDate($component, $property);
+        $duration = (int) $component->duration_years;
+        $annuity = $this->planAnnuityForYear($annual, $start, $duration, $year);
+
+        if ($component->base_source !== PropertyComponent::BASE_SOURCE_MANUAL || bccomp($annuity, '0', 0) <= 0) {
+            return $annuity;
+        }
+
+        $before = $this->planCumulThrough($annual, $start, $duration, $year - 1);
+        $covered = $component->opening_accumulated_year;
+
+        // Le cumul repris remplace le plan sur les exercices qu'il couvre, comme dans le bilan.
+        if ($covered !== null && $year > $covered) {
+            $before = $this->withOpening(
+                $component->opening_accumulated_depreciation,
+                bcsub($before, $this->planCumulThrough($annual, $start, $duration, $covered), 0),
+            );
+        }
+
+        $remaining = bcsub((string) $component->base_amount, $before, 0);
+
+        if (bccomp($remaining, '0', 0) <= 0) {
+            return '0';
+        }
+
+        return bccomp($annuity, $remaining, 0) > 0 ? $remaining : $annuity;
+    }
+
+    /** Somme de `planAnnuityForYear()` de l'origine du plan à $year inclus. */
+    private function planCumulThrough(string $annual, CarbonInterface $start, int $duration, int $year): string
+    {
+        $elapsed = $year - (int) $start->format('Y');
+
+        if ($duration <= 0 || $elapsed < 0) {
+            return '0';
+        }
+
+        return $elapsed >= $duration
+            ? bcmul($annual, (string) $duration, 0)
+            : bcadd($this->prorateFirstYear($annual, $start), bcmul($annual, (string) $elapsed, 0), 0);
     }
 
     /**
@@ -1224,6 +1265,14 @@ class DepreciationService
 
         for ($y = $from; $y <= $lastYear; $y++) {
             $annual = (int) ($asset['for'])($y);
+
+            // Valeur entièrement amortie avant le terme nominal (dotation reprise d'un
+            // cabinet) : le plan s'arrête là, sans lignes à zéro.
+            if ($annual === 0 && $years !== [] && $base > 0 && $cumul >= $base) {
+                $lastYear = $y - 1;
+                break;
+            }
+
             $cumul += $annual;
 
             $years[] = [

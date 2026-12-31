@@ -925,7 +925,11 @@ class TaxReturnService
                 $addsToGross = $line['type'] !== 'building';
 
                 if ($isIntangible) {
-                    $incorpBrut += $addsToGross ? (int) $line['base'] : 0;
+                    // Un composant du bien est déjà dans la valeur de référence, donc en 028 :
+                    // sa base CHANGE de case, sinon la 016 serait remplie face à une 014 vide.
+                    // Les totaux 044 et 048 n'en dépendent pas.
+                    $incorpBrut += (int) $line['base'];
+                    $corpBrut -= $addsToGross ? 0 : (int) $line['base'];
                     $incorpAmort += (int) $line['cumul'];
 
                     continue;

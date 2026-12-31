@@ -38,9 +38,9 @@
 
     <h3>Le tableau des montants, colonne par colonne</h3>
     <ul>
-        <li data-icon="&#x1F4D0;"><strong>Ligne 2033-C</strong> &mdash; la rubrique sous laquelle le composant sera imprimé dans la liasse : Constructions (430 / 520), Installations techniques (440 / 530), Agencements et aménagements (450 / 540) ou Autres immobilisations (470 / 560). Elle est proposée d'après le nom, et reste modifiable.</li>
+        <li data-icon="&#x1F4D0;"><strong>Ligne 2033-C</strong> &mdash; la rubrique sous laquelle le composant sera imprimé dans la liasse : Constructions (430 / 520), Installations techniques (440 / 530), Agencements et aménagements (450 / 540), Autres immobilisations (470 / 560) ou Immobilisations incorporelles (410 / 500). Elle est proposée d'après le nom, et reste modifiable.</li>
         <li data-icon="&#x1F4B6;"><strong>Base</strong> &mdash; en euros, <strong>quote-part déjà appliquée</strong> : saisissez la part réellement louée, pas la valeur totale du bien.</li>
-        <li data-icon="&#x1F4C9;"><strong>Dotation annuelle</strong> &mdash; calculée seule (base &divide; durée), mais modifiable si votre cabinet arrondissait autrement.</li>
+        <li data-icon="&#x1F4C9;"><strong>Dotation annuelle</strong> &mdash; calculée seule (base &divide; durée), mais modifiable si votre cabinet arrondissait autrement. L'amortissement s'arr&ecirc;te toujours &agrave; la valeur du composant.</li>
         <li data-icon="&#x1F4C5;"><strong>Début</strong> &mdash; à ne renseigner que si le composant est mis en service <strong>après</strong> la première mise en location du bien (une toiture refaite plus tard, par exemple). Laissé vide, il suit la première mise en location&nbsp;; une date antérieure y est ramenée. Le passage du micro-BIC au réel ne se règle plus ici, mais dans la fiche du bien, par la date de <strong>première mise en location</strong>&nbsp;: les années au micro-BIC y sont comptées comme amortissements réputés pratiqués, dans le cumul et jamais dans la charge.</li>
         <li data-icon="&#x1F5C3;"><strong>Cumul repris</strong> &mdash; les amortissements déjà pratiqués par votre cabinet sur des exercices que vous ne saisirez pas ici. Ils s'ajoutent au cumul du bilan (2033-A case 030) et à la colonne « amortissements » du 2033-C, <strong>jamais</strong> à la charge de l'exercice.</li>
         <li data-icon="&#x1F6D1;"><strong>Couvert jusqu'à</strong> &mdash; le dernier exercice compris dans ce cumul repris, en général le dernier que votre cabinet a tenu. <strong>À renseigner dès que vous saisissez un cumul.</strong> Sans lui, le logiciel reconstitue ces mêmes exercices et les compte une seconde fois : votre case 030 vaut alors le double. Le champ passe en rouge quand un cumul est saisi sans sa borne.</li>
@@ -81,6 +81,17 @@
 
     <h3>Une ligne qui n'existe pas au catalogue</h3>
     <p>Le bouton <strong>« + Ajouter un composant »</strong> crée une ligne à nom libre &mdash; « Ascenseur », « Menuiseries extérieures », tout ce que votre liasse comporte et que la liste standard ignore. Elle naît en mode Montants, sur 10 ans et en « Autres immobilisations » : donnez-lui son nom, sa durée, sa base et sa vraie ligne 2033-C.</p>
+
+    <h3>Un usufruit, ou une autre immobilisation incorporelle</h3>
+    <p>Si votre liasse range un usufruit temporaire en immobilisations incorporelles, ajoutez un
+    composant et choisissez la ligne <strong>Immobilisations incorporelles (410 / 500)</strong>.
+    Il s'imprime alors en cases 014 et 016 du bilan, et non plus avec les immobilisations
+    corporelles. Le total des immobilisations ne change pas.</p>
+    <p>Sa valeur doit &ecirc;tre comprise dans celle du bien. Vos frais d'acquisition n'ont pas leur
+    place ici&nbsp;: ils se saisissent dans la fiche du bien.</p>
+    <p><strong>Votre cabinet amortit sur 20,4&nbsp;ans&nbsp;?</strong> La dur&eacute;e se saisit en ann&eacute;es
+    enti&egrave;res. Indiquez 21&nbsp;ans, puis recopiez la dotation annuelle de votre liasse&nbsp;: la
+    derni&egrave;re annuit&eacute; prendra seulement ce qui reste &agrave; amortir.</p>
 
     <p>Ventiler <strong>moins</strong> que la base amortissable est permis, et signalé sous le tableau : la part non rattachée à un composant ne s'amortit simplement pas. Ventiler <strong>plus</strong> est refusé à l'enregistrement.</p>
 

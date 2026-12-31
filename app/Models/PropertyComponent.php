@@ -71,12 +71,13 @@ class PropertyComponent extends Model
     /**
      * La ligne 410/500 du 2033-C — cases 014/016 du bilan.
      *
-     * ⚠️ Volontairement ABSENTE de `cerfaCategoryLabels()`, et depuis le 2026-09-08 **plus
-     * rien ne la produit** : les frais d'acquisition la portaient, ils sont désormais
+     * Pour un composant que la liasse reprise range en incorporelles (un usufruit temporaire,
+     * par exemple). ⚠️ Les frais d'acquisition n'y vont PAS : depuis le 2026-09-08 ils sont
      * corporels (un frais capitalisé fait partie du coût de l'immobilisation qu'il a servi à
-     * acquérir, PCG art. 213-8). La constante subsiste parce que la case Cerfa existe et que
-     * `TaxReturnService` doit continuer à savoir où router ce qui s'en réclamerait — pas
-     * parce qu'on projette d'y remettre quelque chose.
+     * acquérir, PCG art. 213-8, issue #11).
+     *
+     * Proposée pour les composants seulement, pas pour les travaux ni le mobilier : voir
+     * `tangibleCategoryLabels()`.
      */
     public const CERFA_CATEGORY_INTANGIBLE = 'incorporelles';
 
@@ -87,8 +88,7 @@ class PropertyComponent extends Model
      * matériellement pas devenir un `PropertyComponent`, qui porte toujours une durée et une
      * dotation. Cette constante sert uniquement à ce que `RepriseDossier::applyLiasse()`
      * REFUSE la ligne « Terrains » d'un 2033-C lu par l'IA — jamais à l'afficher : elle est
-     * volontairement absente de `cerfaCategoryLabels()`, exactement comme
-     * `CERFA_CATEGORY_INTANGIBLE`. Sans ce refus, la ligne tombait dans « autres
+     * volontairement absente de `cerfaCategoryLabels()`. Sans ce refus, la ligne tombait dans « autres
      * immobilisations » (470/560) faute de durée imprimée par la liasse, l'assistant lui
      * complétait une durée par défaut de 10 ans, et le terrain se mettait à « s'amortir » —
      * constaté lors d'un test de reprise (ligne « Terrains », case 420 du 2033-C).
@@ -153,7 +153,26 @@ class PropertyComponent extends Model
             self::CERFA_CATEGORY_INSTALLATIONS => 'Installations techniques (440 / 530)',
             self::CERFA_CATEGORY_FITTINGS      => 'Agencements et aménagements (450 / 540)',
             self::CERFA_CATEGORY_OTHER         => 'Autres immobilisations (470 / 560)',
+            self::CERFA_CATEGORY_INTANGIBLE    => 'Immobilisations incorporelles (410 / 500)',
         ];
+    }
+
+    /** @return array<string, string> Les mêmes, sans les incorporelles : travaux et mobilier. */
+    public static function tangibleCategoryLabels(): array
+    {
+        return array_diff_key(self::cerfaCategoryLabels(), [self::CERFA_CATEGORY_INTANGIBLE => true]);
+    }
+
+    /** L'intitulé d'une ligne de liasse nomme-t-il explicitement des frais d'acquisition ? */
+    public static function namesAcquisitionFees(?string $label): bool
+    {
+        return (bool) preg_match('/frais|notaire|honoraire/iu', (string) $label);
+    }
+
+    /** Un usufruit, et non les frais payés pour l'acquérir. */
+    public static function namesUsufruct(?string $label): bool
+    {
+        return preg_match('/usufruit/iu', (string) $label) === 1 && ! self::namesAcquisitionFees($label);
     }
 
     /** Ligne Cerfa qu'un nom de composant impliquait avant que la colonne n'existe. */
@@ -183,6 +202,7 @@ class PropertyComponent extends Model
             (bool) preg_match('/construction|gros\s*(œ|oe)uvre|b[âa]timent/u', $lower) => self::CERFA_CATEGORY_CONSTRUCTIONS,
             (bool) preg_match('/installations?\s+techniques?|mat[ée]riel\s+et\s+outillage/u', $lower) => self::CERFA_CATEGORY_INSTALLATIONS,
             (bool) preg_match('/installations?\s+g[ée]n[ée]rales?|agencements?|am[ée]nagements?/u', $lower) => self::CERFA_CATEGORY_FITTINGS,
+            self::namesUsufruct($label) => self::CERFA_CATEGORY_INTANGIBLE,
             default => self::cerfaCategoryForName($label),
         };
     }

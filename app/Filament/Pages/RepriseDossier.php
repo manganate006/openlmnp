@@ -193,6 +193,14 @@ class RepriseDossier extends Page
      */
     public array $liasseExcludedRows = [];
 
+    /**
+     * Lignes « incorporelles » que l'utilisateur reprend, parce qu'elles ne portent pas ses
+     * frais d'acquisition. Mêmes index que ci-dessus.
+     *
+     * @var array<int, int>
+     */
+    public array $liasseKeptIntangibles = [];
+
     // Étape 4 — vos reports
     public ?string $openingDeferred = null;
     public ?string $openingAccumulated = null;
@@ -1032,6 +1040,7 @@ class RepriseDossier extends Page
         // portent sur les lignes de l'ANCIENNE liasse et ne veulent plus rien dire.
         $this->liasseOverflow = null;
         $this->liasseExcludedRows = [];
+        $this->liasseKeptIntangibles = [];
     }
 
     public function liasseResult(): AnalysisResult
@@ -1078,6 +1087,7 @@ class RepriseDossier extends Page
         $this->liasseError = null;
         $this->liasseOverflow = null;
         $this->liasseExcludedRows = [];
+        $this->liasseKeptIntangibles = [];
     }
 
     /**
@@ -1134,7 +1144,8 @@ class RepriseDossier extends Page
             // Les frais d'acquisition (incorporelles) sont déjà amortis par
             // l'application à partir des frais saisis à l'étape 2 : les recopier
             // les compterait deux fois — et ferait déborder la base amortissable.
-            if (($row['cerfa_category'] ?? null) === PropertyComponent::CERFA_CATEGORY_INTANGIBLE) {
+            // Un usufruit, ou une ligne que l'utilisateur dit étrangère à ses frais, est repris.
+            if ($this->liasseRowLeftAside((int) $index, $row)) {
                 $fees[] = (string) $row['label'];
 
                 continue;
@@ -1164,7 +1175,7 @@ class RepriseDossier extends Page
             $lines[] = [
                 'id' => null,
                 'name' => (string) $row['label'],
-                'duration_years' => (int) ($row['duration_years'] ?? 10),
+                'duration_years' => self::liasseRowDuration($row),
                 'sort_order' => $sort++,
                 'base_source' => PropertyComponent::BASE_SOURCE_MANUAL,
                 'base_amount' => (int) $row['base'],
@@ -1187,6 +1198,74 @@ class RepriseDossier extends Page
             'land' => $land,
             'skipped' => $skipped,
         ];
+    }
+
+    /**
+     * Ligne incorporelle laissée de côté, parce qu'elle porte (ou peut porter) les frais
+     * d'acquisition que l'application amortit déjà.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public function liasseRowLeftAside(int $index, array $row): bool
+    {
+        return ($row['cerfa_category'] ?? null) === PropertyComponent::CERFA_CATEGORY_INTANGIBLE
+            && ! PropertyComponent::namesUsufruct($row['label'] ?? null)
+            && ! ($this->liasseRowIsAmbiguous($row) && in_array($index, $this->liasseKeptIntangibles, true));
+    }
+
+    /**
+     * Ligne incorporelle dont l'intitulé ne dit pas ce qu'elle contient (« Immobilisations
+     * incorporelles ») : seul l'utilisateur peut dire si ce sont ses frais d'acquisition.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public function liasseRowIsAmbiguous(array $row): bool
+    {
+        return ($row['cerfa_category'] ?? null) === PropertyComponent::CERFA_CATEGORY_INTANGIBLE
+            && ! PropertyComponent::namesUsufruct($row['label'] ?? null)
+            && ! PropertyComponent::namesAcquisitionFees($row['label'] ?? null);
+    }
+
+    /**
+     * Reprend (ou laisse de côté) une ligne incorporelle ambiguë.
+     *
+     * ⚠️ Méthode Livewire publique : l'index vient du navigateur, il n'est retenu que s'il
+     * désigne une telle ligne.
+     */
+    public function toggleLiasseIntangible(int $index): void
+    {
+        $row = $this->liasseAnalysis === null ? null : ($this->liasseResult()->rows[$index] ?? null);
+
+        if ($row === null || ! $this->liasseRowIsAmbiguous($row)) {
+            return;
+        }
+
+        $this->liasseKeptIntangibles = in_array($index, $this->liasseKeptIntangibles, true)
+            ? array_values(array_diff($this->liasseKeptIntangibles, [$index]))
+            : [...$this->liasseKeptIntangibles, $index];
+    }
+
+    /**
+     * Durée d'une ligne recopiée. Une incorporelle amortie sur 20,4 ans se lit « 20 » : à cette
+     * durée, un reliquat ne serait jamais amorti. On prend l'année supérieure, la dernière
+     * annuité s'arrêtant à la valeur (`DepreciationService`). Un euro par an d'écart n'est
+     * que l'arrondi de la liasse.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private static function liasseRowDuration(array $row): int
+    {
+        $duration = (int) ($row['duration_years'] ?? 10);
+        $base = (int) ($row['base'] ?? 0);
+        $annual = (int) ($row['annual'] ?? 0);
+
+        if (($row['cerfa_category'] ?? null) !== PropertyComponent::CERFA_CATEGORY_INTANGIBLE
+            || $annual <= 0
+            || $base - $annual * $duration <= 100 * $duration) {
+            return $duration;
+        }
+
+        return min(100, intdiv($base + $annual - 1, $annual));
     }
 
     /**
