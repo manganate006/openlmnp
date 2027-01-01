@@ -30,9 +30,23 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
     écartée, avec un bouton pour la reprendre
   - une **durée non entière** (20,4 ans) se saisit à l'année supérieure, avec la dotation du
     cabinet : la dernière annuité prend seulement ce qui reste à amortir
+- **Changer d'installation sans rien ressaisir.** `openlmnp:export-dossier` et
+  `openlmnp:import-dossier` reprennent maintenant le dossier entier, par exemple pour passer de
+  Docker à Cloud Pro. Marche à suivre dans `docs/INSTALLATION.md`, « Changer d'installation ».
+  - les **exercices** arrivent tels quels, clôturés compris, avec leurs reports, leurs écritures
+    et leurs dates de dépôt
+  - le **SIREN, les indivisaires et leurs quotes-parts** sont repris
+  - les **justificatifs** et les photos des biens sont rattachés avec `--documents`, après
+    contrôle de chaque fichier
+  - à la fin, un recalcul sans écriture signale tout écart avec l'installation d'origine
 
 ### Corrigé
 
+- **Données perdues en silence à l'import d'un dossier.** Jusqu'à la 2.7.1, `import-dossier`
+  oubliait les changements d'assurance de prêt (le tableau recalculé était donc faux), la
+  catégorie choisie pour des travaux ou du mobilier, les occupations personnelles (reprises
+  comme des loyers), le DPE, le code INSEE et les annonces. À l'export, deux justificatifs du
+  même nom s'écrasaient. Si vous avez déjà changé d'installation ainsi, vérifiez ces points.
 - **Un résultat différent de celui de la liasse sur plusieurs écrans.** Jusqu'à la 2.7.1,
   certains écrans refaisaient le calcul de leur côté au lieu de lire celui de la liasse, et
   pouvaient donc annoncer un autre résultat :

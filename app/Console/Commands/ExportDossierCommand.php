@@ -2,13 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Document;
 use App\Models\User;
 use App\Services\Csv\DossierArchive;
-use App\Support\DocumentOwners;
-use App\Support\DocumentStorage;
+use App\Services\Csv\DossierFiles;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Exporte le dossier complet d'un utilisateur : JSON versionné + justificatifs.
@@ -26,7 +23,7 @@ class ExportDossierCommand extends Command
 
     protected $description = 'Exporte le dossier complet d\'un utilisateur (JSON versionné + justificatifs)';
 
-    public function handle(DossierArchive $archive): int
+    public function handle(DossierArchive $archive, DossierFiles $files): int
     {
         $user = User::where('email', $this->argument('email'))->first();
 
@@ -36,10 +33,19 @@ class ExportDossierCommand extends Command
             return self::FAILURE;
         }
 
-        $payload = $archive->export($user);
+        $payload = $archive->export($user, $files);
+
+        // Un fichier chiffré par le coffre-fort ne se relit qu'avec la phrase de passe, que
+        // l'autre installation n'aura pas : l'exporter donnerait des pièces illisibles.
+        if ($this->option('documents') && $files->encrypted() !== []) {
+            $this->error(count($files->encrypted()) . ' justificatif(s) chiffré(s) par le coffre-fort : désactivez-le d\'abord');
+            $this->line('  (menu « Coffre-fort », puis « Désactiver »), relancez l\'export, et réactivez-le après l\'import.');
+
+            return self::FAILURE;
+        }
 
         $path = $this->option('output')
-            ?: storage_path('app/private/exports/dossier-' . $user->id . '-' . now()->format('Ymd-His') . '.json');
+            ?: storage_path('app/private/exports/dossier-' . $user->id . '-' . now()->format('Ymd-His') . '/dossier.json');
 
         $directory = dirname($path);
 
@@ -65,7 +71,7 @@ class ExportDossierCommand extends Command
 
         $this->info("Dossier exporté : {$path}");
         $this->table(
-            ['Biens', 'Composants', 'Travaux', 'Mobilier', 'Baux', 'Recettes', 'Charges', 'Emprunts'],
+            ['Biens', 'Composants', 'Travaux', 'Mobilier', 'Baux', 'Recettes', 'Charges', 'Emprunts', 'Exercices', 'Justificatifs'],
             [[
                 count($payload['properties']),
                 $counts['components'] ?? 0,
@@ -75,85 +81,56 @@ class ExportDossierCommand extends Command
                 $counts['incomes'] ?? 0,
                 $counts['expenses'] ?? 0,
                 $counts['loans'] ?? 0,
+                count($payload['fiscal_years']),
+                count($payload['documents']),
             ]],
         );
 
         if ($this->option('documents')) {
-            $copied = $this->copyDocuments($user, $directory);
-            $this->info("{$copied} justificatif(s) copié(s) dans {$directory}/documents/.");
+            if (! $this->copyFiles($files, $directory . '/documents')) {
+                return self::FAILURE;
+            }
+        } elseif (DossierArchive::announcedFiles($payload) !== ['available' => 0, 'missing' => 0]) {
+            $this->warn('Les justificatifs ne sont pas copiés : ajoutez --documents pour les emporter.');
+        }
+
+        foreach ($files->missing() as $path) {
+            $this->warn("  justificatif introuvable ou hors du dossier du compte, non repris : {$path}");
         }
 
         $this->newLine();
-        $this->line('  Ne sont PAS exportés : exercices fiscaux (totaux figés, à recalculer après');
-        $this->line('  import), écritures comptables (dérivées), mot de passe et jetons.');
+        $this->line('  Ne sont PAS exportés : mot de passe, jetons, clé d\'IA, badges et accès des');
+        $this->line('  autres indivisaires. Le fichier contient votre comptabilité et l\'identité des');
+        $this->line('  indivisaires : ne l\'envoyez pas par e-mail.');
 
         return self::SUCCESS;
     }
 
-    /**
-     * Recopie les justificatifs à côté du JSON.
-     *
-     * ⚠️ `documents` ne porte pas de `user_id` : l'appartenance se lit par la relation
-     * polymorphe vers la charge, le meuble ou les travaux — eux-mêmes rattachés au bien.
-     * Un balayage naïf du disque exporterait les fichiers de tous les comptes.
-     */
-    private function copyDocuments(User $user, string $directory): int
+    private function copyFiles(DossierFiles $files, string $target): bool
     {
-        $target = $directory . '/documents';
+        // Un dossier déjà rempli mélangerait les pièces de deux exports.
+        if (is_dir($target) && (glob($target . '/*') ?: []) !== []) {
+            $this->error("Le dossier {$target} n'est pas vide. Choisissez un autre emplacement avec --output.");
 
-        if (! is_dir($target) && ! mkdir($target, 0775, true) && ! is_dir($target)) {
-            return 0;
+            return false;
         }
 
-        $propertyIds = $user->properties()->withoutGlobalScopes()->pluck('id');
-        $copied = 0;
+        if (! is_dir($target) && ! mkdir($target, 0775, true) && ! is_dir($target)) {
+            $this->error("Impossible de créer le dossier {$target}.");
 
-        $owners = DocumentOwners::ownedIds($propertyIds);
+            return false;
+        }
 
-        foreach ($owners as $type => $ids) {
-            $documents = Document::where('documentable_type', $type)
-                ->whereIn('documentable_id', $ids)
-                ->get();
+        foreach ($files->files() as $name => $source) {
+            if (! @copy($source, $target . '/' . $name)) {
+                $this->error("Copie impossible : {$name}");
 
-            foreach ($documents as $document) {
-                if (! $document->file_path) {
-                    continue;
-                }
-
-                // Un file_path enregistré avant GHSA-j4gm-g8m8-93x2 peut viser le dossier
-                // d'un autre compte : il ne part pas dans ce dossier.
-                if (! DocumentStorage::isOwnedBy($document->file_path, $user->id)) {
-                    $this->warn("  justificatif hors du dossier du compte, ignoré : {$document->file_path}");
-
-                    continue;
-                }
-
-                // ⚠️ Repli sur l'ancienne racine `storage/app`, comme le contrôleur de
-                // documents depuis la v1.4.1. Laravel 11 a déplacé le disque `local` vers
-                // `storage/app/private` : un justificatif déposé avant cette montée de
-                // version est INVISIBLE au disque courant. Sans ce repli, l'archive du
-                // dossier les sautait un par un — en silence, et en annonçant fièrement le
-                // nombre de fichiers copiés. Exporter son dossier pour changer d'instance
-                // et y perdre ses pièces les plus anciennes est le pire moment pour
-                // découvrir cette dette.
-                $disk = DocumentStorage::isLegacyOnly($document->file_path)
-                    ? DocumentStorage::legacyDisk()
-                    : Storage::disk();
-
-                if (! $disk->exists($document->file_path)) {
-                    $this->warn("  justificatif introuvable, ignoré : {$document->file_path}");
-
-                    continue;
-                }
-
-                $destination = $target . '/' . basename($document->file_path);
-
-                if (@copy($disk->path($document->file_path), $destination)) {
-                    $copied++;
-                }
+                return false;
             }
         }
 
-        return $copied;
+        $this->info(count($files->files()) . " fichier(s) copié(s) dans {$target}/.");
+
+        return true;
     }
 }

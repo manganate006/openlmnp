@@ -2,13 +2,20 @@
 
 namespace App\Services\Csv;
 
+use App\Models\AccountingEntry;
+use App\Models\Document;
 use App\Models\Expense;
+use App\Models\FiscalYear;
 use App\Models\Furniture;
 use App\Models\Income;
 use App\Models\Lease;
 use App\Models\Loan;
+use App\Models\LoanInsurancePeriod;
 use App\Models\LoanPayment;
+use App\Services\FiscalYearService;
 use App\Services\LoanService;
+use App\Support\DocumentOwners;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Property;
 use App\Models\PropertyComponent;
@@ -29,17 +36,19 @@ use Illuminate\Support\Facades\DB;
  * déclaration.
  *
  * ⚠️ Ce que l'archive NE contient PAS, et pourquoi :
- *   - les **exercices fiscaux** : leurs totaux sont figés et dépendent de la chaîne des
- *     reports. Les rejouer sur une autre instance produirait des exercices clôturés que
- *     personne n'a déclarés. Ils se recalculent après import.
- *   - les **écritures comptables** : dérivées, régénérées à la demande.
  *   - le **tableau d'amortissement d'un emprunt CALCULÉ** : dérivé lui aussi, il est
  *     RÉGÉNÉRÉ à l'import. Jusqu'au format 2, il ne l'était pas : un dossier importé
  *     n'avait plus aucune échéance, donc plus d'intérêts (294) ni d'assurance (242), et la
  *     liasse surévaluait le résultat sans rien signaler (constaté en rejouant un dossier
  *     réel le 2026-10-29). Un tableau IMPORTÉ de la banque, lui, n'est pas recalculable :
  *     ses échéances voyagent dans l'archive.
- *   - le **mot de passe** et les jetons : une archive n'est pas une sauvegarde de compte.
+ *   - le **mot de passe**, les jetons, les badges et les accès des autres indivisaires : une
+ *     archive n'est pas une sauvegarde de compte.
+ *
+ * Les **exercices** voyagent TELS QUELS depuis le format 11, clôturés compris, avec leurs
+ * écritures : ils portent ce qui a été déclaré, et le FEC d'un exercice clôturé se lit dans
+ * ses écritures sans jamais les régénérer. Rien n'est recalculé à l'import : `differences()`
+ * compare un recalcul fait ici à celui fait à l'export, et ne fait que signaler.
  */
 class DossierArchive
 {
@@ -75,11 +84,47 @@ class DossierArchive
      * 8 - 2026-12-12 : date de la 1re échéance d'un emprunt (`first_payment_date`, issue
      *     #31). Une version qui ne lit que le format 7 l'ignorerait, et le tableau recalculé
      *     perdrait les intérêts de la 1re période brisée.
+     * 11 - 2027-01-01 : le dossier entier. Exercices et écritures, identité du dossier (SIREN,
+     *     indivision et quotes-parts, étalement des frais d'emprunt), justificatifs et photo
+     *     rattachés, changements d'assurance de prêt, catégorie des travaux et du mobilier,
+     *     nature des recettes, DPE, code INSEE et annonces. 9 et 10 sont réservés à des formats
+     *     de la version 3 : ne pas les employer ici.
      */
-    public const SCHEMA_VERSION = 8;
+    public const SCHEMA_VERSION = 11;
+
+    /** Identité du dossier, portée par le compte. Jamais un secret ni un droit. */
+    public const PROFILE_COLUMNS = ['siren', 'is_indivision', 'co_owners', 'loan_fees_spread_from'];
+
+    /** `pdf_path` et `fec_path` ne sont plus lus : ils désignaient un fichier de l'installation. */
+    public const FISCAL_YEAR_COLUMNS = [
+        'year', 'status', 'total_income', 'total_expenses', 'total_depreciation',
+        'capped_depreciation', 'deferred_depreciation', 'previous_deferred',
+        'opening_deferred_depreciation', 'opening_deficits', 'opening_accumulated_depreciation',
+        'opening_source', 'opening_declared_gross_assets', 'opening_declared_result',
+        'previous_deficit', 'deficit_imputed', 'deficit_carryforward', 'deficit_detail',
+        'fiscal_result', 'social_contributions_override', 'total_tva_collected',
+        'total_tva_deductible', 'tva_balance', 'form_data', 'tax_return_generated_at',
+        'fec_generated_at', 'transmitted_at', 'ack_number',
+    ];
+
+    public const ENTRY_COLUMNS = [
+        'entry_date', 'account_code', 'label', 'debit', 'credit', 'piece_ref', 'journal',
+    ];
+
+    public const INSURANCE_COLUMNS = [
+        'effective_date', 'insurance_type', 'insurance_monthly', 'insurance_rate',
+    ];
+
+    public const DOCUMENT_COLUMNS = ['label', 'amount', 'document_date', 'sort_order'];
+
+    /** Porteur d'un justificatif (clés de `DocumentOwners`) => sa liste dans l'archive. */
+    public const DOCUMENT_LISTS = [
+        'expense' => 'expenses', 'furniture' => 'furniture', 'work' => 'works',
+        'income' => 'incomes', 'lease' => 'leases',
+    ];
 
     /** Colonnes d'une échéance, pour un tableau importé (un tableau calculé se régénère). */
-    private const PAYMENT_COLUMNS = [
+    public const PAYMENT_COLUMNS = [
         'payment_date', 'month_number', 'capital_amount', 'interest_amount',
         'insurance_amount', 'remaining_capital',
     ];
@@ -91,14 +136,15 @@ class DossierArchive
      * entrerait sinon dans l'archive sans que personne l'ait décidé, et l'aller-retour
      * cesserait d'être identique au premier ajout de colonne.
      */
-    private const COLUMNS = [
+    public const COLUMNS = [
         'properties' => [
             'name', 'address', 'city', 'postal_code', 'type', 'total_area', 'rented_area',
             'acquisition_date', 'acquisition_price', 'notary_fees', 'agency_fees',
             'acquisition_fees_treatment', 'acquisition_fees_duration',
             'market_value', 'market_value_date', 'land_percentage', 'rental_start_date',
             'activity_start_date', 'private_use_before_rental', 'airbnb_commission_rate', 'rental_type', 'tva_regime', 'is_primary_residence',
-            'residence_situation', 'tourism_classification', 'notes',
+            'residence_situation', 'tourism_classification', 'notes', 'insee_code', 'dpe_number',
+            'dpe_class', 'dpe_established_at', 'dpe_valid_until', 'listing_urls',
         ],
         'components' => [
             'name', 'percentage', 'duration_years', 'base_amount', 'annual_depreciation',
@@ -108,12 +154,12 @@ class DossierArchive
         'works' => [
             'description', 'amount', 'tva_rate', 'work_date', 'duration_years',
             'is_dedicated', 'annual_depreciation', 'depreciation_source',
-            'opening_accumulated_depreciation', 'opening_accumulated_year',
+            'opening_accumulated_depreciation', 'opening_accumulated_year', 'cerfa_category',
         ],
         'furniture' => [
             'description', 'amount', 'tva_rate', 'purchase_date', 'duration_years',
             'is_dedicated', 'is_second_hand', 'annual_depreciation', 'depreciation_source',
-            'opening_accumulated_depreciation', 'opening_accumulated_year',
+            'opening_accumulated_depreciation', 'opening_accumulated_year', 'cerfa_category',
         ],
         'leases' => [
             'tenant_name', 'start_date', 'end_date', 'rent_amount', 'charges_amount',
@@ -122,7 +168,7 @@ class DossierArchive
         'incomes' => [
             'income_date', 'paid_date', 'amount', 'charges_amount', 'tva_rate', 'platform_fee',
             'tourist_tax', 'source', 'reservation_ref', 'guest_name', 'checkin_date',
-            'checkout_date', 'notes',
+            'checkout_date', 'notes', 'nature',
         ],
         'expenses' => [
             'expense_date', 'amount', 'tva_rate', 'category', 'description',
@@ -141,8 +187,10 @@ class DossierArchive
      *
      * @return array<string, mixed>
      */
-    public function export(User $user): array
+    public function export(User $user, ?DossierFiles $files = null): array
     {
+        $files ??= app(DossierFiles::class);
+
         $properties = Property::withoutGlobalScopes()
             ->where('user_id', $user->id)
             ->orderBy('id')
@@ -178,20 +226,95 @@ class DossierArchive
                 'loans'      => $p->loans->map(fn (Loan $l) => $this->pick($l, self::COLUMNS['loans']) + ($l->hasImportedSchedule()
                     ? ['payments' => $l->payments()->withoutGlobalScopes()->reorder()->orderBy('month_number')->get()
                         ->map(fn ($payment) => $this->pick($payment, self::PAYMENT_COLUMNS))->values()->all()]
-                    : []))->values()->all(),
+                    : []) + ['insurance_periods' => LoanInsurancePeriod::withoutGlobalScopes()->where('loan_id', $l->id)
+                    ->orderBy('effective_date')->orderBy('id')->get()
+                    ->map(fn ($period) => $this->pick($period, self::INSURANCE_COLUMNS))->values()->all()])->values()->all(),
+                'photo'      => $files->describe($p->photo_path, $user),
             ])->values()->all(),
+            'profile'        => $this->pick($user, self::PROFILE_COLUMNS),
+            'fiscal_years'   => $this->exportFiscalYears($user, $properties->pluck('id')->flip()->all()),
+            'documents'      => $this->exportDocuments($user, $properties, $files),
         ];
+    }
+
+    /**
+     * @param  array<int, int>  $propertyIndex  identifiant du bien => position dans l'archive
+     * @return list<array<string, mixed>>
+     */
+    private function exportFiscalYears(User $user, array $propertyIndex): array
+    {
+        return $this->fiscalYears($user)->map(fn (FiscalYear $exercise) => $this->pick($exercise, self::FISCAL_YEAR_COLUMNS, 'Y-m-d H:i:s') + [
+            // Témoin : ce qu'un recalcul donne ICI, à comparer après l'import. Jamais écrit.
+            'computed' => app(FiscalYearService::class)->computeTotals($exercise),
+            'entries' => AccountingEntry::withoutGlobalScopes()->where('fiscal_year_id', $exercise->id)->orderBy('id')->get()
+                ->map(fn (AccountingEntry $entry) => $this->pick($entry, self::ENTRY_COLUMNS) + [
+                    'property' => $propertyIndex[$entry->property_id ?? 0] ?? null,
+                ])->values()->all(),
+        ])->values()->all();
+    }
+
+    /** @return \Illuminate\Support\Collection<int, FiscalYear> */
+    private function fiscalYears(User $user): \Illuminate\Support\Collection
+    {
+        return FiscalYear::withoutGlobalScopes()->where('user_id', $user->id)->orderBy('year')->get()
+            ->each(fn (FiscalYear $exercise) => $exercise->setRelation('user', $user));
+    }
+
+    /**
+     * Justificatifs, chacun désigné par la position de son porteur.
+     *
+     * @param  \Illuminate\Support\Collection<int, Property>  $properties
+     * @return list<array<string, mixed>>
+     */
+    private function exportDocuments(User $user, \Illuminate\Support\Collection $properties, DossierFiles $files): array
+    {
+        $rows = [];
+
+        foreach ($properties as $i => $property) {
+            foreach (self::DOCUMENT_LISTS as $owner => $list) {
+                $positions = $property->{$list}->pluck('id')->flip();
+                $documents = Document::where('documentable_type', DocumentOwners::classFor($owner))
+                    ->whereIn('documentable_id', $positions->keys())
+                    ->orderBy('sort_order')->orderBy('id')->get()
+                    ->sortBy(fn (Document $document) => $positions[$document->documentable_id])->values();
+
+                foreach ($documents as $document) {
+                    $rows[] = ['property' => $i, 'owner' => $owner, 'item' => $positions[$document->documentable_id]]
+                        + $this->pick($document, self::DOCUMENT_COLUMNS)
+                        + ($files->describe($document->file_path, $user) ?? ['file' => null, 'sha256' => null]);
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Fichiers annoncés par l'archive, photos comprises.
+     *
+     * @return array{available: int, missing: int}
+     */
+    public static function announcedFiles(array $payload): array
+    {
+        $entries = collect($payload['documents'] ?? [])
+            ->merge(collect($payload['properties'] ?? [])->pluck('photo'))
+            ->filter(fn ($entry) => filled($entry['file'] ?? null));
+        $available = $entries->filter(fn ($entry) => filled($entry['sha256'] ?? null))->count();
+
+        return ['available' => $available, 'missing' => $entries->count() - $available];
     }
 
     /**
      * Recrée le dossier décrit par l'archive sur le compte indiqué.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{properties: int, components: int, works: int, furniture: int, leases: int, incomes: int, expenses: int, loans: int}
+     * @param  string|null  $documentsDirectory  dossier `documents/` produit par l'export
+     * @param  bool  $withoutDocuments  importer sans les justificatifs que l'archive annonce
+     * @return array<string, int>
      *
      * @throws \RuntimeException archive illisible, version inconnue, ou appartenance en défaut
      */
-    public function import(User $user, array $payload, bool $allowForeignOwner = false): array
+    public function import(User $user, array $payload, bool $allowForeignOwner = false, ?string $documentsDirectory = null, bool $withoutDocuments = false): array
     {
         $version = $payload['schema_version'] ?? null;
 
@@ -222,63 +345,253 @@ class DossierArchive
             ));
         }
 
+        $this->assertCompatible($user, $payload);
+
+        $withFiles = ! $withoutDocuments && self::announcedFiles($payload)['available'] > 0;
+
+        if ($withFiles) {
+            if ($documentsDirectory === null) {
+                throw new \RuntimeException(
+                    'Cette archive annonce des justificatifs. Indiquez leur dossier avec --documents, '
+                    . 'ou importez sans eux avec --sans-documents.'
+                );
+            }
+
+            DossierFiles::assertWritable($user);
+
+            // Tous les fichiers sont contrôlés AVANT la première écriture.
+            $this->assertFiles($payload, $documentsDirectory);
+        }
+
         $counts = array_fill_keys(
-            ['properties', 'components', 'works', 'furniture', 'leases', 'incomes', 'expenses', 'loans'],
+            ['properties', 'components', 'works', 'furniture', 'leases', 'incomes', 'expenses', 'loans', 'fiscal_years', 'documents'],
             0,
         );
+        $stored = [];
+        $store = function (?array $entry, string $folder) use ($withFiles, $documentsDirectory, $user, &$stored): ?string {
+            if (! $withFiles || blank($entry['sha256'] ?? null)) {
+                return null;
+            }
+
+            return $stored[] = DossierFiles::store(DossierFiles::locate($documentsDirectory, $entry), $entry['file'], $folder, $user);
+        };
 
         // Tout ou rien : une comptabilité à moitié importée est pire qu'un import refusé.
-        DB::transaction(function () use ($user, $payload, &$counts) {
-            foreach ($payload['properties'] ?? [] as $row) {
-                $property = Property::forceCreate(
-                    ['user_id' => $user->id] + $this->only($row, self::COLUMNS['properties']),
-                );
-                $counts['properties']++;
+        try {
+            DB::transaction(function () use ($user, $payload, $store, &$counts) {
+                $this->restore($user, $payload, $store, $counts);
+            });
+        } catch (\Throwable $exception) {
+            // La base est revenue en arrière, les fichiers doivent suivre.
+            Storage::disk('local')->delete($stored);
 
-                foreach ($row['components'] ?? [] as $child) {
-                    $this->write(PropertyComponent::class, $property, $child, self::COLUMNS['components']);
-                    $counts['components']++;
-                }
-
-                foreach ($row['works'] ?? [] as $child) {
-                    $this->write(PropertyWork::class, $property, $child, self::COLUMNS['works']);
-                    $counts['works']++;
-                }
-
-                foreach ($row['furniture'] ?? [] as $child) {
-                    $this->write(Furniture::class, $property, $child, self::COLUMNS['furniture']);
-                    $counts['furniture']++;
-                }
-
-                // Les baux avant les recettes : un loyer se rattache au sien par sa position.
-                $leaseIds = [];
-
-                foreach ($row['leases'] ?? [] as $child) {
-                    $leaseIds[] = $this->write(Lease::class, $property, $child, self::COLUMNS['leases'])->id;
-                    $counts['leases']++;
-                }
-
-                foreach ($row['incomes'] ?? [] as $child) {
-                    $this->write(Income::class, $property, $child, self::COLUMNS['incomes'], [
-                        'lease_id' => $this->leaseId($child, $leaseIds, $property),
-                    ]);
-                    $counts['incomes']++;
-                }
-
-                foreach ($row['expenses'] ?? [] as $child) {
-                    $this->write(Expense::class, $property, $child, self::COLUMNS['expenses']);
-                    $counts['expenses']++;
-                }
-
-                foreach ($row['loans'] ?? [] as $child) {
-                    $loan = $this->write(Loan::class, $property, $child, self::COLUMNS['loans']);
-                    $this->restoreSchedule($loan, $child['payments'] ?? []);
-                    $counts['loans']++;
-                }
-            }
-        });
+            throw $exception;
+        }
 
         return $counts;
+    }
+
+    /**
+     * Refuse ce qui mélangerait deux dossiers : même exercice des deux côtés, ou identité
+     * différente déjà remplie sur le compte de destination.
+     */
+    public function assertCompatible(User $user, array $payload): void
+    {
+        $years = array_column($payload['fiscal_years'] ?? [], 'year');
+
+        if (count($years) !== count(array_unique($years))) {
+            throw new \RuntimeException('Archive invalide : deux exercices portent la même année.');
+        }
+
+        $existing = FiscalYear::withoutGlobalScopes()->where('user_id', $user->id)->whereIn('year', $years)->orderBy('year')->pluck('year')->all();
+
+        if ($existing !== []) {
+            throw new \RuntimeException(sprintf(
+                'Le compte %s a déjà un exercice %s. Importez dans un compte qui ne l\'a pas encore.',
+                $user->email,
+                implode(', ', $existing),
+            ));
+        }
+
+        foreach ($this->only($payload['profile'] ?? [], self::PROFILE_COLUMNS) as $column => $value) {
+            $current = $user->{$column};
+
+            // Un dossier individuel n'entre pas non plus dans le compte d'une indivision.
+            if (! empty($current) && (! empty($value) || $column === 'is_indivision') && $current != $value) {
+                throw new \RuntimeException(sprintf(
+                    'L\'identité du dossier (%s) est déjà remplie dans le compte %s et diffère de celle de l\'archive.',
+                    ['siren' => 'SIREN', 'is_indivision' => 'indivision', 'co_owners' => 'indivisaires', 'loan_fees_spread_from' => 'étalement des frais d\'emprunt'][$column],
+                    $user->email,
+                ));
+            }
+        }
+    }
+
+    /** Chaque fichier annoncé est présent et identique à celui de l'export. */
+    public function assertFiles(array $payload, string $directory): void
+    {
+        foreach ([...($payload['documents'] ?? []), ...array_column($payload['properties'] ?? [], 'photo')] as $entry) {
+            filled($entry['sha256'] ?? null) && DossierFiles::locate($directory, $entry);
+        }
+    }
+
+    /**
+     * @param  callable(?array, string): ?string  $store
+     * @param  array<string, int>  $counts
+     */
+    private function restore(User $user, array $payload, callable $store, array &$counts): void
+    {
+        $propertyIds = [];
+        $ids = [];
+
+        foreach ($payload['properties'] ?? [] as $row) {
+            $property = Property::forceCreate(
+                ['user_id' => $user->id, 'photo_path' => $store($row['photo'] ?? null, 'photos-biens')]
+                    + $this->only($row, self::COLUMNS['properties']),
+            );
+            $i = count($propertyIds);
+            $propertyIds[] = $property->id;
+            $counts['properties']++;
+
+            foreach ($row['components'] ?? [] as $child) {
+                $this->write(PropertyComponent::class, $property, $child, self::COLUMNS['components']);
+                $counts['components']++;
+            }
+
+            foreach ($row['works'] ?? [] as $child) {
+                $ids[$i]['works'][] = $this->write(PropertyWork::class, $property, $child, self::COLUMNS['works'])->id;
+                $counts['works']++;
+            }
+
+            foreach ($row['furniture'] ?? [] as $child) {
+                $ids[$i]['furniture'][] = $this->write(Furniture::class, $property, $child, self::COLUMNS['furniture'])->id;
+                $counts['furniture']++;
+            }
+
+            // Les baux avant les recettes : un loyer se rattache au sien par sa position.
+            $leaseIds = [];
+
+            foreach ($row['leases'] ?? [] as $child) {
+                $leaseIds[] = $this->write(Lease::class, $property, $child, self::COLUMNS['leases'])->id;
+                $counts['leases']++;
+            }
+
+            $ids[$i]['leases'] = $leaseIds;
+
+            foreach ($row['incomes'] ?? [] as $child) {
+                $ids[$i]['incomes'][] = $this->write(Income::class, $property, $child, self::COLUMNS['incomes'], [
+                    'lease_id' => $this->leaseId($child, $leaseIds, $property),
+                ])->id;
+                $counts['incomes']++;
+            }
+
+            foreach ($row['expenses'] ?? [] as $child) {
+                $ids[$i]['expenses'][] = $this->write(Expense::class, $property, $child, self::COLUMNS['expenses'])->id;
+                $counts['expenses']++;
+            }
+
+            foreach ($row['loans'] ?? [] as $child) {
+                $loan = $this->write(Loan::class, $property, $child, self::COLUMNS['loans']);
+
+                // Avant le tableau : ses échéances portent l'assurance en vigueur à leur date.
+                foreach ($child['insurance_periods'] ?? [] as $period) {
+                    LoanInsurancePeriod::forceCreate(['loan_id' => $loan->id] + $this->only($period, self::INSURANCE_COLUMNS));
+                }
+
+                $this->restoreSchedule($loan, $child['payments'] ?? []);
+                $counts['loans']++;
+            }
+        }
+
+        $counts['documents'] = $this->restoreDocuments($payload['documents'] ?? [], $ids, $store);
+
+        $profile = array_filter($this->only($payload['profile'] ?? [], self::PROFILE_COLUMNS), fn ($value) => ! empty($value));
+        $profile === [] || $user->forceFill($profile)->save();
+
+        // En dernier : aucune écriture ci-dessus ne doit pouvoir les recalculer.
+        foreach ($payload['fiscal_years'] ?? [] as $row) {
+            $this->restoreFiscalYear($user, $row, $propertyIds);
+            $counts['fiscal_years']++;
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<int, array<string, list<int>>>  $ids  identifiants recréés, par bien et par liste
+     * @param  callable(?array, string): ?string  $store
+     */
+    private function restoreDocuments(array $rows, array $ids, callable $store): int
+    {
+        $count = 0;
+
+        foreach ($rows as $row) {
+            $list = self::DOCUMENT_LISTS[$row['owner'] ?? ''] ?? null;
+            $id = $ids[$row['property'] ?? -1][$list ?? ''][$row['item'] ?? -1]
+                ?? throw new \RuntimeException('Archive invalide : un justificatif désigne un élément que l\'archive ne contient pas.');
+
+            if (($path = $store($row, 'pieces-comptables')) === null) {
+                continue;
+            }
+
+            // Sans événement : une pièce reprise n'est pas une pièce nouvelle.
+            Document::withoutEvents(fn () => Document::forceCreate([
+                'documentable_type' => DocumentOwners::classFor($row['owner']),
+                'documentable_id' => $id,
+                'file_path' => $path,
+            ] + $this->only($row, self::DOCUMENT_COLUMNS)));
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /** @param  list<int>  $propertyIds */
+    private function restoreFiscalYear(User $user, array $row, array $propertyIds): void
+    {
+        // Sans événement : un exercice repris clôturé n'est pas une clôture faite aujourd'hui.
+        $exercise = FiscalYear::withoutEvents(fn () => FiscalYear::forceCreate(
+            ['user_id' => $user->id] + $this->only($row, self::FISCAL_YEAR_COLUMNS),
+        ));
+
+        foreach ($row['entries'] ?? [] as $entry) {
+            $index = $entry['property'] ?? null;
+
+            AccountingEntry::forceCreate([
+                'fiscal_year_id' => $exercise->id,
+                'property_id' => $index === null ? null : ($propertyIds[$index]
+                    ?? throw new \RuntimeException('Archive invalide : une écriture désigne un bien que l\'archive ne contient pas.')),
+            ] + $this->only($entry, self::ENTRY_COLUMNS));
+        }
+    }
+
+    /**
+     * Compare, sans rien écrire, un recalcul fait ici à celui fait à l'export.
+     *
+     * Un écart veut dire qu'une donnée s'est perdue en route, que le compte portait déjà
+     * d'autres biens, ou que les deux installations ne calculent pas avec la même version.
+     *
+     * @return list<array{year: int, column: string, source: mixed, here: mixed}>
+     */
+    public function differences(User $user, array $payload): array
+    {
+        $expected = collect($payload['fiscal_years'] ?? [])->keyBy('year');
+        $differences = [];
+
+        foreach ($this->fiscalYears($user) as $exercise) {
+            $source = $expected[$exercise->year]['computed'] ?? null;
+
+            if ($source === null) {
+                continue;
+            }
+
+            foreach (app(FiscalYearService::class)->computeTotals($exercise) as $column => $here) {
+                if (array_key_exists($column, $source) && $source[$column] != $here) {
+                    $differences[] = ['year' => (int) $exercise->year, 'column' => $column, 'source' => $source[$column], 'here' => $here];
+                }
+            }
+        }
+
+        return $differences;
     }
 
     /**
@@ -364,7 +677,7 @@ class DossierArchive
      *
      * @return array<string, mixed>
      */
-    private function pick(object $model, array $columns): array
+    private function pick(object $model, array $columns, string $dateFormat = 'Y-m-d'): array
     {
         $data = [];
 
@@ -372,7 +685,7 @@ class DossierArchive
             $value = $model->$column;
 
             $data[$column] = $value instanceof \DateTimeInterface
-                ? $value->format('Y-m-d')
+                ? $value->format($dateFormat)
                 : $value;
         }
 

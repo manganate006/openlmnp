@@ -28,6 +28,7 @@ La méthode recommandée est **Docker**. Une installation en environnement de d�
 - [Installation développement (sans Docker)](#installation-développement-sans-docker)
 - [Mise à jour](#mise-à-jour)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
+- [Changer d'installation](#changer-dinstallation)
 
 ## Prérequis
 
@@ -1000,6 +1001,61 @@ Pour restaurer, arrêtez le conteneur, remplacez `/opt/openlmnp-data/database/da
 par l'instantané (renommé) et `storage` par le vôtre, supprimez d'éventuels `-wal`/`-shm`
 résiduels, puis relancez le conteneur (il remet lui-même les fichiers restaurés à
 `www-data`). Voir aussi la [FAQ](FAQ.md) sur les sauvegardes.
+
+## Changer d'installation
+
+Pour déplacer un dossier d'une installation à une autre, par exemple d'un ordinateur vers un
+serveur, ou de l'auto-hébergement vers Cloud Pro. Si vous déplacez toute l'installation, avec
+tous ses comptes, une [sauvegarde restaurée](#sauvegarde-et-restauration) suffit.
+
+Les deux installations doivent être en version 2.7.2 ou plus récente, de préférence la même.
+
+```bash
+# 1. Sur l'ancienne installation : un fichier JSON et un dossier « documents »
+docker exec openlmnp php artisan openlmnp:export-dossier vous@exemple.fr \
+    --documents --output=/var/www/html/storage/app/private/exports/depart/dossier.json
+docker cp openlmnp:/var/www/html/storage/app/private/exports/depart ./depart
+
+# 2. Sur la nouvelle, une fois votre compte créé
+docker cp ./depart openlmnp:/tmp/depart
+docker exec openlmnp chown -R www-data:www-data /tmp/depart
+
+# 3. Contrôle à blanc : exercices, indivisaires et justificatifs trouvés, rien n'est écrit
+docker exec openlmnp php artisan openlmnp:import-dossier vous@exemple.fr \
+    /tmp/depart/dossier.json --documents=/tmp/depart/documents --dry-run
+
+# 4. Import
+docker exec openlmnp php artisan openlmnp:import-dossier vous@exemple.fr \
+    /tmp/depart/dossier.json --documents=/tmp/depart/documents
+```
+
+Si l'adresse e-mail n'est pas la même des deux côtés, ajoutez `--force`.
+
+**Ce qui est repris**
+
+- les biens, composants, travaux, mobilier, baux, recettes, charges et emprunts, avec les
+  changements d'assurance
+- les exercices tels quels, clôturés compris, avec leurs reports, leurs écritures (FEC) et
+  leurs dates de dépôt
+- le SIREN, les indivisaires et leurs quotes-parts
+- les justificatifs et les photos des biens
+
+**Ce qui reste à refaire** : mot de passe, double authentification, jetons MCP, clé d'IA, et
+invitations des autres indivisaires.
+
+L'import se termine par un contrôle : chaque exercice est recalculé sans être modifié, et tout
+écart avec l'ancienne installation est affiché.
+
+- **Coffre-fort actif** sur l'ancienne installation : désactivez-le avant l'export, sinon la
+  commande s'arrête. Les fichiers chiffrés ne se relisent qu'avec votre phrase de passe
+- **Importez dans un compte vide.** L'import ajoute, il ne remplace rien. Il est refusé si le
+  compte a déjà un exercice de la même année ou un autre SIREN
+- **Gardez l'ancienne installation** jusqu'à ce que vous ayez comparé les liasses
+- Le dossier exporté contient votre comptabilité et l'identité des indivisaires : ne l'envoyez
+  pas par e-mail, et supprimez-le des deux côtés (`storage/app/private/exports/depart` et
+  `/tmp/depart`) une fois la vérification faite
+
+---
 
 ## Fichiers en clair laissés par les versions antérieures
 

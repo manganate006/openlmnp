@@ -114,6 +114,13 @@ fichier `database.sqlite-wal` voisin. Arrêter le conteneur avant de copier fonc
 En montant ces répertoires comme volumes Docker, vos données survivent aux mises à jour.
 Voir la section sauvegarde de [INSTALLATION.md](INSTALLATION.md).
 
+### Puis-je changer d'installation sans rien ressaisir ?
+
+Oui, depuis la version 2.7.2. `openlmnp:export-dossier` puis `openlmnp:import-dossier` déplacent
+un dossier entier, d'un ordinateur à un serveur ou vers Cloud Pro : biens, recettes, charges,
+emprunts, exercices clôturés, indivisaires et justificatifs. Voir
+[« Changer d'installation »](INSTALLATION.md#changer-dinstallation).
+
 ### Puis-je exporter mes données ?
 
 Oui. Les recettes, charges et la télédéclaration sont exportables en **CSV**, la liasse en
