@@ -4,6 +4,18 @@ Toutes les évolutions notables d'OpenLMNP. Format inspiré de [Keep a Changelog
 
 ## [Unreleased]
 
+## [2.7.3] - 2027-01-02
+
+### Sécurité
+
+- **Mise à jour de sécurité critique, à installer sans attendre.** Livewire passe de la 4.3.5 à la 4.4.14.
+  Une faille de ce composant (GHSA-cj62-77f8-5j8p) permet à un visiteur, sans compte, d'exécuter du code
+  sur le serveur dès qu'il atteint un écran avec une liste paginée. La démo ou l'inscription ouverte
+  suffisent. Il n'existe pas d'autre remède que la mise à jour.
+  - Aucun calcul, aucun écran et aucune donnée ne changent
+  - Si vous pensez que votre instance a été visée avant la mise à jour, changez les mots de passe et les
+    clés enregistrés dans sa configuration (e-mail, IA, sauvegardes)
+
 ## [2.7.2] - 2027-01-01
 
 ### À savoir
