@@ -147,13 +147,13 @@ it('never imports another user property', function () {
     // ⚠️ `previewPropertyId` est une propriété Livewire PUBLIQUE : le navigateur peut la
     // poser lui-même et sauter tout le formulaire. `confirmImport()` doit donc rechercher
     // le bien sous le scope de l'utilisateur connecté, et pas se fier à l'aperçu.
-    expect(fn () => Livewire::actingAs($intruder)
+    Livewire::actingAs($intruder)
         ->test(ImportCsv::class)
         ->set('previewPropertyId', $this->property->id)
         ->set('previewTarget', CsvProfile::TARGET_EXPENSE)
         ->set('previewFilePath', array_values($file)[0])
-        ->call('confirmImport'))
-        ->toThrow(Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        ->call('confirmImport')
+        ->assertNotFound();
 
     expect(Expense::withoutGlobalScopes()->count())->toBe(0);
 });

@@ -941,7 +941,7 @@ it('never lets one user reprise another user\'s property', function () {
     expect($after)->toBe($before);
 
     // … et l'écriture, elle, est refusée franchement : le bien n'existe pas pour ce compte.
-    expect(fn () => Livewire::actingAs($intruder)
+    Livewire::actingAs($intruder)
         ->test(RepriseDossier::class)
         ->set('propertyId', $property->id)
         ->call('saveComponents', [[
@@ -953,7 +953,7 @@ it('never lets one user reprise another user\'s property', function () {
             'duration' => 10,
             'sortOrder' => 1,
             'enabled' => true,
-        ]]))->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        ]])->assertNotFound();
 
     expect(PropertyComponent::withoutGlobalScopes()->where('name', 'Intrusion')->count())->toBe(0);
 });
